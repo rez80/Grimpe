@@ -1,6 +1,6 @@
 // Généré par outil/grimpe.py à partir de Programme.xlsx — ne pas modifier à la main.
 export const DATA = {
- "genereLe": "15/11/2026 23:12",
+ "genereLe": "01/12/2026 22:57",
  "programmeId": "2026-11-09",
  "dateDebut": "2026-11-09",
  "params": {
@@ -568,14 +568,14 @@ export const DATA = {
    "routine": "Échauffement salle A (classique)",
    "etape": "Mobilisation",
    "duree": 300,
-   "quoi": "10 cercles de poignets dans chaque sens, 10 ouvertures/fermetures de mains, 10 cercles de bras lents avant et arrière, 10 rotations de bassin, 10 balancers de jambes de chaque côté.",
+   "quoi": "« Mobilité articulaire » : 10 cercles de poignets dans chaque sens, 10 ouvertures/fermetures de mains, 10 cercles de bras lents avant et arrière, 10 rotations de bassin, 10 balancers de jambes de chaque côté.",
    "genre": "echauffement"
   },
   {
    "routine": "Échauffement salle A (classique)",
    "etape": "Épaules",
    "duree": 120,
-   "quoi": "10 rotations externes à l'élastique léger, sinon 10 « Y » bras levés en serrant les omoplates.",
+   "quoi": "10 « Rotations externes à l'élastique » (élastique léger), sinon 10 « Élévations en Y » en serrant les omoplates.",
    "genre": "echauffement"
   },
   {
@@ -596,14 +596,14 @@ export const DATA = {
    "routine": "Échauffement salle B (traversée)",
    "etape": "Mobilisation",
    "duree": 300,
-   "quoi": "10 cercles de poignets dans chaque sens, 10 ouvertures/fermetures de mains, 10 cercles de bras lents avant et arrière, 10 rotations de bassin, 10 balancers de jambes de chaque côté.",
+   "quoi": "« Mobilité articulaire » : 10 cercles de poignets dans chaque sens, 10 ouvertures/fermetures de mains, 10 cercles de bras lents avant et arrière, 10 rotations de bassin, 10 balancers de jambes de chaque côté.",
    "genre": "echauffement"
   },
   {
    "routine": "Échauffement salle B (traversée)",
    "etape": "Épaules",
    "duree": 120,
-   "quoi": "10 rotations externes à l'élastique léger, sinon 10 « Y » bras levés en serrant les omoplates.",
+   "quoi": "10 « Rotations externes à l'élastique » (élastique léger), sinon 10 « Élévations en Y » en serrant les omoplates.",
    "genre": "echauffement"
   },
   {
@@ -624,14 +624,14 @@ export const DATA = {
    "routine": "Échauffement salle C (hanches)",
    "etape": "Mobilisation des hanches",
    "duree": 360,
-   "quoi": "90/90 des hanches (5 bascules de chaque côté), fente basse 30 s par côté, grenouille 30 s, puis 10 cercles de bras et de poignets.",
+   "quoi": "« 90/90 des hanches » (5 bascules de chaque côté), « Fente basse » 30 s par côté, « Grenouille » 30 s, puis 10 cercles de bras et de poignets.",
    "genre": "echauffement"
   },
   {
    "routine": "Échauffement salle C (hanches)",
    "etape": "Épaules",
    "duree": 120,
-   "quoi": "10 rotations externes à l'élastique léger, sinon 10 « Y » bras levés en serrant les omoplates.",
+   "quoi": "10 « Rotations externes à l'élastique » (élastique léger), sinon 10 « Élévations en Y » en serrant les omoplates.",
    "genre": "echauffement"
   },
   {
@@ -687,21 +687,21 @@ export const DATA = {
    "routine": "Retour au calme salle",
    "etape": "Étirements doux",
    "duree": 300,
-   "quoi": "30 s chacun, sans forcer : avant-bras (paume vers l'avant puis vers l'arrière), pectoraux contre un mur, dos (position de l'enfant), hanches (fente basse), ischio-jambiers.",
+   "quoi": "30 s chacun, sans forcer : « Étirement des avant-bras », « Étirement des pectoraux au mur », « Position de l'enfant », « Fente basse », « Étirement des ischio-jambiers ».",
    "genre": "recup"
   },
   {
    "routine": "Échauffement maison",
    "etape": "Échauffement",
    "duree": 240,
-   "quoi": "Cercles de poignets, d'épaules et de bassin, puis 20 « Y » bras levés en serrant les omoplates.",
+   "quoi": "Cercles de poignets, d'épaules et de bassin, puis 20 « Élévations en Y » en serrant les omoplates.",
    "genre": "echauffement"
   },
   {
    "routine": "Mobilité",
    "etape": "Étirements de fin",
    "duree": 180,
-   "quoi": "Grenouille, fente basse, étirement des pectoraux contre un mur. Sans forcer.",
+   "quoi": "« Grenouille », « Fente basse », « Étirement des pectoraux au mur ». Sans forcer.",
    "genre": "recup"
   },
   {
@@ -722,7 +722,7 @@ export const DATA = {
    "routine": "Course · après",
    "etape": "Retour au calme",
    "duree": 0,
-   "quoi": "Marche, puis étirements doux des mollets, quadriceps et ischio-jambiers.",
+   "quoi": "« Retour au calme en marchant », puis étirements doux : « Étirement des mollets et du tendon d'Achille », « Étirement des ischio-jambiers ».",
    "genre": "recup"
   },
   {
@@ -841,7 +841,7 @@ export const DATA = {
    "routine": "Pieds après le vendredi",
    "etape": "Étirement des mollets",
    "duree": 120,
-   "quoi": "Mains au mur, jambe tendue derrière, talon au sol : 2 × 45 s par côté.",
+   "quoi": "Mains au mur, jambe tendue derrière, talon au sol : 2 × 45 s par côté (« Étirement des mollets et du tendon d'Achille »).",
    "genre": "recup"
   },
   {
@@ -862,7 +862,7 @@ export const DATA = {
    "routine": "Routine du jeudi",
    "etape": "Rotation externe à l'élastique",
    "duree": 180,
-   "quoi": "Coude au corps, plié à 90° : 3 × 15 lentes.",
+   "quoi": "Coude au corps, plié à 90° : 3 × 15 lentes (« Rotations externes à l'élastique »).",
    "genre": "recup"
   },
   {
@@ -876,7 +876,7 @@ export const DATA = {
    "routine": "Routine du jeudi",
    "etape": "Poignets",
    "duree": 180,
-   "quoi": "Extension puis flexion du poignet avec l'haltère : 2 × 15 chacune.",
+   "quoi": "« Extension du poignet » puis « Flexion du poignet » avec l'haltère : 2 × 15 chacune.",
    "genre": "recup"
   },
   {
@@ -913,7 +913,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Poser les pieds avec précision, pour qu'ils tiennent du premier coup.",
    "erreurs": "Regarder la prise de main suivante au lieu du pied ; poser le pied en le traînant contre le mur.",
-   "facile": "Sur une voie ou un bloc très facile, un seul pied à la fois en t'arrêtant après chaque pose."
+   "facile": "Sur une voie ou un bloc très facile, un seul pied à la fois en t'arrêtant après chaque pose.",
+   "duree": ""
   },
   {
    "categorie": "Pieds",
@@ -926,7 +927,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Ne plus rater ses pieds en grimpant trop vite.",
    "erreurs": "Lever les yeux trop tôt, dès que le pied « touche » la prise.",
-   "facile": "Annonce à voix basse « pied » au moment où il est posé, avant de chercher la main."
+   "facile": "Annonce à voix basse « pied » au moment où il est posé, avant de chercher la main.",
+   "duree": ""
   },
   {
    "categorie": "Pieds",
@@ -939,7 +941,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Placer chaque pied correctement du premier coup.",
    "erreurs": "Tricher en glissant le pied après la pose.",
-   "facile": "Autorise un seul réajustement par pied au début."
+   "facile": "Autorise un seul réajustement par pied au début.",
+   "duree": ""
   },
   {
    "categorie": "Pieds",
@@ -952,7 +955,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Gagner en équilibre en apprenant à tenir sur une seule jambe.",
    "erreurs": "Se tirer sur les bras pour tenir les 2 secondes : c'est le corps qui doit être bien placé.",
-   "facile": "1 seconde au lieu de 2, sur des prises de pied larges."
+   "facile": "1 seconde au lieu de 2, sur des prises de pied larges.",
+   "duree": ""
   },
   {
    "categorie": "Pieds",
@@ -965,7 +969,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Apprendre à chercher et viser de petites prises de pied, comme dans les voies plus dures.",
    "erreurs": "Prendre une prise d'une autre couleur « sans faire exprès ».",
-   "facile": "Autorise les prises de pied d'une autre couleur seulement si elles sont très proches."
+   "facile": "Autorise les prises de pied d'une autre couleur seulement si elles sont très proches.",
+   "duree": ""
   },
   {
    "categorie": "Pieds",
@@ -978,7 +983,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Tenir sur un pied sans prise, grâce au frottement du chausson.",
    "erreurs": "Rester timide sur le pied : un pied peu chargé glisse.",
-   "facile": "Commence avec les mains sur de bonnes prises, pour tester le pied sans risque."
+   "facile": "Commence avec les mains sur de bonnes prises, pour tester le pied sans risque.",
+   "duree": ""
   },
   {
    "categorie": "Pieds",
@@ -991,7 +997,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Choisir le bon côté du chausson selon la position du corps.",
    "erreurs": "Toujours poser la pointe au milieu, quelle que soit la position.",
-   "facile": "Commence par la carre intérieure seule pendant une séance, puis l'extérieure."
+   "facile": "Commence par la carre intérieure seule pendant une séance, puis l'extérieure.",
+   "duree": ""
   },
   {
    "categorie": "Pieds",
@@ -1004,7 +1011,22 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Monter très haut le pied pour éviter de tirer sur les bras.",
    "erreurs": "Tirer sur les bras au lieu de pousser sur la jambe.",
-   "facile": "Pied moins haut, à hauteur de hanche seulement."
+   "facile": "Pied moins haut, à hauteur de hanche seulement.",
+   "duree": ""
+  },
+  {
+   "categorie": "Pieds",
+   "nom": "Mobilisation des orteils",
+   "comment": "Pieds nus, assis.\nÉcarte les orteils le plus possible, tiens 3 s, puis relâche : 10 fois.\nPlie-les vers le bas, puis relève-les : 10 fois.\nÉtire doucement le gros orteil vers le haut avec la main : 20 s par pied.",
+   "securite": "Sans douleur. Plus doucement après une séance en chaussons serrés.",
+   "depuis": "Semaine 1",
+   "semaine": 1,
+   "discipline": "Mobilité",
+   "niveau": "Débutant",
+   "but": "Rendre aux orteils leur mobilité après les chaussons, et entretenir la force du pied.",
+   "erreurs": "Forcer sur un orteil douloureux ; aller trop vite.",
+   "facile": "Moins de répétitions.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1017,7 +1039,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Économiser les bras : le poids repose sur le squelette, pas sur les biceps.",
    "erreurs": "Grimper bras pliés « en traction » : les avant-bras durcissent vite.",
-   "facile": "Sur une voie très facile, compte les fois où tes bras se plient et essaie d'en faire moins."
+   "facile": "Sur une voie très facile, compte les fois où tes bras se plient et essaie d'en faire moins.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1030,7 +1053,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Vérifier que ton équilibre vient des pieds et des hanches, pas des bras.",
    "erreurs": "Plaquer la main sur le mur pour tenir les 2 secondes.",
-   "facile": "Sur dalle ou mur vertical facile uniquement."
+   "facile": "Sur dalle ou mur vertical facile uniquement.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1043,7 +1067,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Trouver l'équilibre à chaque position au lieu de « passer en force ».",
    "erreurs": "Accélérer dans les passages un peu plus durs.",
-   "facile": "Ralentis seulement sur la moitié de la voie."
+   "facile": "Ralentis seulement sur la moitié de la voie.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1056,7 +1081,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Contrôler chaque mouvement jusqu'au bout.",
    "erreurs": "Faire attention aux pieds seulement, et oublier les mains.",
-   "facile": "Silence des pieds seulement, puis ajoute les mains."
+   "facile": "Silence des pieds seulement, puis ajoute les mains.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1069,7 +1095,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Grimper calme et stable, en économisant l'énergie.",
    "erreurs": "Bouger une main et un pied en même temps.",
-   "facile": "Fais-le seulement sur la première moitié de la voie."
+   "facile": "Fais-le seulement sur la première moitié de la voie.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1082,7 +1109,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Trouver les positions instables, celles qui fatiguent.",
    "erreurs": "Choisir le moment de l'arrêt là où c'est confortable.",
-   "facile": "Arrêt de 1 seconde."
+   "facile": "Arrêt de 1 seconde.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1095,7 +1123,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Habituer les doigts à la position la plus sûre pour les poulies.",
    "erreurs": "Arquer « juste un peu » sur une petite prise.",
-   "facile": "Choisis une voie à grosses prises."
+   "facile": "Choisis une voie à grosses prises.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1108,7 +1137,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Ne plus se crisper en retenant sa respiration.",
    "erreurs": "Retenir son souffle dans le passage dur.",
-   "facile": "Expire seulement sur les 3 mouvements les plus durs."
+   "facile": "Expire seulement sur les 3 mouvements les plus durs.",
+   "duree": ""
   },
   {
    "categorie": "Corps et équilibre",
@@ -1121,7 +1151,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Travailler l'équilibre et la confiance dans les pieds.",
    "erreurs": "Coller le ventre au mur : les pieds glissent.",
-   "facile": "Une dalle très facile, avec de grosses prises de pied."
+   "facile": "Une dalle très facile, avec de grosses prises de pied.",
+   "duree": ""
   },
   {
    "categorie": "Dévers",
@@ -1134,7 +1165,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Économiser les bras en dévers en gardant le bassin près du mur.",
    "erreurs": "Rester les fesses en arrière : tout le poids passe dans les bras.",
-   "facile": "Dévers léger, sur de grosses prises."
+   "facile": "Dévers léger, sur de grosses prises.",
+   "duree": ""
   },
   {
    "categorie": "Dévers",
@@ -1147,7 +1179,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Le geste de base du dévers : tourner la hanche pour gagner de l'allonge.",
    "erreurs": "Tourner les épaules mais pas les hanches.",
-   "facile": "Sur un mur vertical d'abord, puis en léger dévers."
+   "facile": "Sur un mur vertical d'abord, puis en léger dévers.",
+   "duree": ""
   },
   {
    "categorie": "Dévers",
@@ -1160,7 +1193,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Une version plus marquée du profil, pour aller loin sans les bras.",
    "erreurs": "Forcer la rotation du genou.",
-   "facile": "Une petite rotation seulement, sans descendre le genou complètement."
+   "facile": "Une petite rotation seulement, sans descendre le genou complètement.",
+   "duree": ""
   },
   {
    "categorie": "Dévers",
@@ -1173,7 +1207,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Garder le bassin près du mur en dévers grâce aux pieds.",
    "erreurs": "Seulement poser le pied, sans action.",
-   "facile": "Sur de grosses prises de pied, en léger dévers."
+   "facile": "Sur de grosses prises de pied, en léger dévers.",
+   "duree": ""
   },
   {
    "categorie": "Dévers",
@@ -1186,7 +1221,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Garder le gainage en dévers.",
    "erreurs": "Accepter que les pieds partent « parce que c'est du dévers ».",
-   "facile": "Dévers léger et très grosses prises de pied."
+   "facile": "Dévers léger et très grosses prises de pied.",
+   "duree": ""
   },
   {
    "categorie": "Dévers",
@@ -1199,7 +1235,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Empêcher le corps de pivoter en dévers.",
    "erreurs": "Tirer très fort sur le crochet.",
-   "facile": "Un crochet sur une grosse prise, près du sol."
+   "facile": "Un crochet sur une grosse prise, près du sol.",
+   "duree": ""
   },
   {
    "categorie": "Dévers",
@@ -1212,7 +1249,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Utiliser la jambe comme un troisième bras pour rapprocher le corps.",
    "erreurs": "Tirer d'un coup sec avec l'arrière de la cuisse.",
-   "facile": "Talon sur une grosse prise basse."
+   "facile": "Talon sur une grosse prise basse.",
+   "duree": ""
   },
   {
    "categorie": "Dévers",
@@ -1225,7 +1263,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Rester collé au mur en dévers grâce au talon.",
    "erreurs": "S'en servir avant de maîtriser le crochet de talon sur le vertical.",
-   "facile": "Le faire d'abord en léger dévers."
+   "facile": "Le faire d'abord en léger dévers.",
+   "duree": ""
   },
   {
    "categorie": "Prises et positions",
@@ -1238,7 +1277,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Libérer une prise de pied pour y mettre l'autre pied.",
    "erreurs": "Sauter brusquement d'un pied sur l'autre.",
-   "facile": "Sur une très grosse prise, mains bien tenues."
+   "facile": "Sur une très grosse prise, mains bien tenues.",
+   "duree": ""
   },
   {
    "categorie": "Prises et positions",
@@ -1251,7 +1291,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Tenir une position sans bonne prise, en poussant d'un côté et tirant de l'autre.",
    "erreurs": "Relâcher la poussée en bougeant.",
-   "facile": "Dans un angle (dièdre), avec les pieds."
+   "facile": "Dans un angle (dièdre), avec les pieds.",
+   "duree": ""
   },
   {
    "categorie": "Prises et positions",
@@ -1264,7 +1305,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Tenir une prise tournée vers le bas.",
    "erreurs": "Garder les pieds bas : l'inversée ne tient pas.",
-   "facile": "Une grosse inversée près d'une bonne prise de pied."
+   "facile": "Une grosse inversée près d'une bonne prise de pied.",
+   "duree": ""
   },
   {
    "categorie": "Prises et positions",
@@ -1277,7 +1319,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Tenir une prise ronde sans bord.",
    "erreurs": "Monter le corps trop haut au-dessus du plat.",
-   "facile": "Un gros plat bien adhérent."
+   "facile": "Un gros plat bien adhérent.",
+   "duree": ""
   },
   {
    "categorie": "Prises et positions",
@@ -1290,7 +1333,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Tenir une prise entre le pouce et les doigts.",
    "erreurs": "Serrer au maximum en permanence.",
-   "facile": "De grosses pinces larges."
+   "facile": "De grosses pinces larges.",
+   "duree": ""
   },
   {
    "categorie": "Prises et positions",
@@ -1303,7 +1347,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Monter le long d'une arête ou d'une prise verticale.",
    "erreurs": "Relâcher l'opposition en bougeant.",
-   "facile": "Une arête bien marquée et des pieds sur prises."
+   "facile": "Une arête bien marquée et des pieds sur prises.",
+   "duree": ""
   },
   {
    "categorie": "Prises et positions",
@@ -1316,7 +1361,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Trouver une position de repos dans un angle.",
    "erreurs": "Ne pas penser à utiliser l'angle pour se reposer.",
-   "facile": "Un dièdre bien ouvert, avec des prises de pied."
+   "facile": "Un dièdre bien ouvert, avec des prises de pied.",
+   "duree": ""
   },
   {
    "categorie": "Prises et positions",
@@ -1329,7 +1375,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Tenir une prise devant le visage en poussant vers l'extérieur.",
    "erreurs": "Tirer brusquement, coude très haut.",
-   "facile": "Un gaston bas et proche du corps."
+   "facile": "Un gaston bas et proche du corps.",
+   "duree": ""
   },
   {
    "categorie": "Apprendre",
@@ -1342,7 +1389,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Prévoir les mouvements pour ne pas improviser dans le passage dur.",
    "erreurs": "Ne lire que les mains.",
-   "facile": "Lis seulement les 5 premiers mouvements."
+   "facile": "Lis seulement les 5 premiers mouvements.",
+   "duree": ""
   },
   {
    "categorie": "Apprendre",
@@ -1355,7 +1403,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Prendre les prises juste du premier coup, pour économiser les avant-bras.",
    "erreurs": "Tâtonner sur la prise ; regarder la prise trop tard.",
-   "facile": "Autorise un repositionnement par voie au début."
+   "facile": "Autorise un repositionnement par voie au début.",
+   "duree": ""
   },
   {
    "categorie": "Apprendre",
@@ -1368,7 +1417,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Planifier avant de bouger, comme en voie.",
    "erreurs": "Partir avant d'avoir repéré les pieds.",
-   "facile": "Deux prises au lieu de trois."
+   "facile": "Deux prises au lieu de trois.",
+   "duree": ""
   },
   {
    "categorie": "Apprendre",
@@ -1381,7 +1431,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Apprendre à lire un passage avant de le grimper.",
    "erreurs": "Annoncer seulement les mains.",
-   "facile": "Annonce seulement les 4 premiers mouvements."
+   "facile": "Annonce seulement les 4 premiers mouvements.",
+   "duree": ""
   },
   {
    "categorie": "Apprendre",
@@ -1394,7 +1445,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Forcer la précision des pieds et la mémoire des prises.",
    "erreurs": "Jeter un coup d'œil « juste une fois ».",
-   "facile": "Autorise un regard sur les prises difficiles."
+   "facile": "Autorise un regard sur les prises difficiles.",
+   "duree": ""
   },
   {
    "categorie": "Apprendre",
@@ -1407,7 +1459,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Développer la créativité et la lecture.",
    "erreurs": "Choisir un bloc trop dur.",
-   "facile": "Interdis seulement une prise précise."
+   "facile": "Interdis seulement une prise précise.",
+   "duree": ""
   },
   {
    "categorie": "Apprendre",
@@ -1420,7 +1473,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Voir ce que l'on ne sent pas en grimpant.",
    "erreurs": "Vouloir tout corriger en même temps.",
-   "facile": "Filme seulement le passage qui te pose problème."
+   "facile": "Filme seulement le passage qui te pose problème.",
+   "duree": ""
   },
   {
    "categorie": "Apprendre",
@@ -1433,7 +1487,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Découvrir de nouvelles façons de bouger.",
    "erreurs": "Copier un mouvement trop dur ou trop dynamique pour toi.",
-   "facile": "Demande-lui simplement de t'expliquer sa méthode."
+   "facile": "Demande-lui simplement de t'expliquer sa méthode.",
+   "duree": ""
   },
   {
    "categorie": "Endurance",
@@ -1446,7 +1501,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Développer l'endurance des avant-bras sans les épuiser.",
    "erreurs": "Monter l'intensité : ça devient de la résistance.",
-   "facile": "5 min, puis repos, deux fois."
+   "facile": "5 min, puis repos, deux fois.",
+   "duree": ""
   },
   {
    "categorie": "Méthode",
@@ -1459,7 +1515,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Sentir l'économie que procure le profil.",
    "erreurs": "Faire la deuxième montée trop vite après la première.",
-   "facile": "Fais seulement la moitié de la voie à chaque fois."
+   "facile": "Fais seulement la moitié de la voie à chaque fois.",
+   "duree": ""
   },
   {
    "categorie": "Méthode",
@@ -1472,7 +1529,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Libérer une prise pour y placer l'autre main.",
    "erreurs": "Le faire sur une petite prise.",
-   "facile": "Sur une très grosse prise uniquement."
+   "facile": "Sur une très grosse prise uniquement.",
+   "duree": ""
   },
   {
    "categorie": "Méthode",
@@ -1485,7 +1543,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Récupérer en cours de voie.",
    "erreurs": "Se reposer bras plié.",
-   "facile": "Repose-toi sur la plus grosse prise de la voie."
+   "facile": "Repose-toi sur la plus grosse prise de la voie.",
+   "duree": ""
   },
   {
    "categorie": "Méthode",
@@ -1498,7 +1557,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Réussir une voie inconnue du premier coup.",
    "erreurs": "Choisir une voie trop dure.",
-   "facile": "Une voie deux niveaux sous ton maximum."
+   "facile": "Une voie deux niveaux sous ton maximum.",
+   "duree": ""
   },
   {
    "categorie": "Endurance",
@@ -1511,7 +1571,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Doubler le volume et travailler les pieds.",
    "erreurs": "Oublier de prévenir l'assureur.",
-   "facile": "Redescends seulement la moitié de la voie."
+   "facile": "Redescends seulement la moitié de la voie.",
+   "duree": ""
   },
   {
    "categorie": "Endurance",
@@ -1524,7 +1585,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Améliorer le rythme et économiser l'énergie.",
    "erreurs": "Confondre fluide et rapide.",
-   "facile": "Fais-le sur une voie que tu connais déjà."
+   "facile": "Fais-le sur une voie que tu connais déjà.",
+   "duree": ""
   },
   {
    "categorie": "En tête et falaise",
@@ -1537,7 +1599,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Découvrir l'escalade en extérieur.",
    "erreurs": "Croire que les cotations sont les mêmes qu'en salle.",
-   "facile": "Une falaise école très fréquentée, avec des voies courtes."
+   "facile": "Une falaise école très fréquentée, avec des voies courtes.",
+   "duree": ""
   },
   {
    "categorie": "En tête et falaise",
@@ -1550,7 +1613,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Mousquetonner sans se fatiguer, en sécurité.",
    "erreurs": "Mousquetonner bras au-dessus de la tête, dans une position instable.",
-   "facile": "Entraîne-toi au sol sur une dégaine accrochée au mur."
+   "facile": "Entraîne-toi au sol sur une dégaine accrochée au mur.",
+   "duree": ""
   },
   {
    "categorie": "En tête et falaise",
@@ -1563,7 +1627,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Grimper en tête sereinement.",
    "erreurs": "Le faire seul, sans encadrement.",
-   "facile": "Des chutes en moulinette d'abord."
+   "facile": "Des chutes en moulinette d'abord.",
+   "duree": ""
   },
   {
    "categorie": "Méthode",
@@ -1576,7 +1641,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Travailler la lecture, le contrôle des pieds, et protéger les genoux.",
    "erreurs": "Sauter du haut du bloc par habitude.",
-   "facile": "Désescalade par un bloc plus facile à côté."
+   "facile": "Désescalade par un bloc plus facile à côté.",
+   "duree": ""
   },
   {
    "categorie": "Méthode",
@@ -1589,7 +1655,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Enrichir ton répertoire de mouvements.",
    "erreurs": "Changer seulement un détail minuscule.",
-   "facile": "Deux façons seulement."
+   "facile": "Deux façons seulement.",
+   "duree": ""
   },
   {
    "categorie": "Méthode",
@@ -1602,7 +1669,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Sortir en haut d'un bloc ou passer au-dessus d'une prise.",
    "erreurs": "Essayer de monter le genou sur la prise.",
-   "facile": "Sur une prise basse, avec de bons pieds."
+   "facile": "Sur une prise basse, avec de bons pieds.",
+   "duree": ""
   },
   {
    "categorie": "Jeux et endurance",
@@ -1615,7 +1683,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Endurance et précision des pieds, avec peu de risque.",
    "erreurs": "Monter trop haut au fil de la traversée.",
-   "facile": "1 à 2 minutes, sur de grosses prises."
+   "facile": "1 à 2 minutes, sur de grosses prises.",
+   "duree": ""
   },
   {
    "categorie": "Jeux et endurance",
@@ -1628,7 +1697,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Mémoire, lecture et endurance, en jouant.",
    "erreurs": "Ajouter des mouvements trop durs.",
-   "facile": "Seules les prises de main comptent, pieds libres."
+   "facile": "Seules les prises de main comptent, pieds libres.",
+   "duree": ""
   },
   {
    "categorie": "Jeux et endurance",
@@ -1641,7 +1711,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Tenir le bassin et les pieds en dévers sur la durée.",
    "erreurs": "Laisser partir les pieds ; tirer avec les bras.",
-   "facile": "Aller simple, 2 séries."
+   "facile": "Aller simple, 2 séries.",
+   "duree": ""
   },
   {
    "categorie": "Jeux et endurance",
@@ -1654,7 +1725,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Préparer la continuité des voies longues.",
    "erreurs": "Augmenter trop vite le nombre de mouvements.",
-   "facile": "Commence à 30 mouvements."
+   "facile": "Commence à 30 mouvements.",
+   "duree": ""
   },
   {
    "categorie": "Dynamique",
@@ -1667,7 +1739,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Atteindre une prise juste hors de portée.",
    "erreurs": "Lâcher les pieds : ça devient un jeté.",
-   "facile": "Une prise à peine hors de portée, très grosse."
+   "facile": "Une prise à peine hors de portée, très grosse.",
+   "duree": ""
   },
   {
    "categorie": "Dynamique",
@@ -1680,7 +1753,8 @@ export const DATA = {
    "niveau": "Avancé",
    "but": "Attraper une prise sans à-coup grâce au bon timing.",
    "erreurs": "Attraper trop tôt ou trop tard, avec un choc sur le bras.",
-   "facile": "Sur de grosses prises, distance courte."
+   "facile": "Sur de grosses prises, distance courte.",
+   "duree": ""
   },
   {
    "categorie": "Méthodes de séance",
@@ -1693,7 +1767,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Comprendre une voie difficile sans s'épuiser.",
    "erreurs": "Vouloir absolument enchaîner dès le premier essai.",
-   "facile": "Une voie seulement un niveau au-dessus de tes voies faciles."
+   "facile": "Une voie seulement un niveau au-dessus de tes voies faciles.",
+   "duree": ""
   },
   {
    "categorie": "Méthodes de séance",
@@ -1706,7 +1781,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Travailler l'endurance en enchaînant plusieurs blocs faciles.",
    "erreurs": "Choisir des blocs trop durs : le circuit devient une série de projets.",
-   "facile": "3 blocs au lieu de 4, ou un repos plus long."
+   "facile": "3 blocs au lieu de 4, ou un repos plus long.",
+   "duree": ""
   },
   {
    "categorie": "Méthodes de séance",
@@ -1719,7 +1795,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Progresser sur une voie ou un bloc un peu au-dessus de ton niveau, en plusieurs séances.",
    "erreurs": "Choisir un projet beaucoup trop dur.",
-   "facile": "Un projet seulement un demi-niveau au-dessus."
+   "facile": "Un projet seulement un demi-niveau au-dessus.",
+   "duree": ""
   },
   {
    "categorie": "Méthodes de séance",
@@ -1732,7 +1809,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Grimper beaucoup de voies faciles pour automatiser les bons gestes.",
    "erreurs": "Grimper le volume trop dur et finir épuisé.",
-   "facile": "Moins de voies, mais toutes propres."
+   "facile": "Moins de voies, mais toutes propres.",
+   "duree": ""
   },
   {
    "categorie": "Méthodes de séance",
@@ -1745,7 +1823,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Laisser le corps et les tendons récupérer, sans arrêter de grimper.",
    "erreurs": "En profiter pour essayer plus dur.",
-   "facile": "Ne fais que la moitié de la séance."
+   "facile": "Ne fais que la moitié de la séance.",
+   "duree": ""
   },
   {
    "categorie": "Méthodes de séance",
@@ -1758,7 +1837,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Revenir frais sur l'essai suivant.",
    "erreurs": "Repartir dès que les mains ne brûlent plus.",
-   "facile": "Allonge le repos si tu es fatigué."
+   "facile": "Allonge le repos si tu es fatigué.",
+   "duree": ""
   },
   {
    "categorie": "Méthodes de séance",
@@ -1771,7 +1851,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Monter progressivement en difficulté pendant la séance.",
    "erreurs": "Commencer directement par le plus dur.",
-   "facile": "Moins de niveaux : facile puis moyen."
+   "facile": "Moins de niveaux : facile puis moyen.",
+   "duree": ""
   },
   {
    "categorie": "Méthodes de séance",
@@ -1784,7 +1865,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Tenter de grimper une voie du bas jusqu'en haut sans « sec » ni chute.",
    "erreurs": "Enchaîner les essais sans repos.",
-   "facile": "Choisis une voie que tu as déjà travaillée au point."
+   "facile": "Choisis une voie que tu as déjà travaillée au point.",
+   "duree": ""
   },
   {
    "categorie": "Gainage",
@@ -1797,7 +1879,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Renforcer le gainage, indispensable pour garder les pieds au mur en dévers.",
    "erreurs": "Fesses trop hautes, ou bas du dos qui se creuse.",
-   "facile": "Genoux au sol."
+   "facile": "Genoux au sol.",
+   "duree": ""
   },
   {
    "categorie": "Gainage",
@@ -1810,7 +1893,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Renforcer les côtés du tronc, pour éviter de pivoter au mur.",
    "erreurs": "Laisser tomber le bassin.",
-   "facile": "Genoux pliés au sol."
+   "facile": "Genoux pliés au sol.",
+   "duree": ""
   },
   {
    "categorie": "Gainage",
@@ -1823,7 +1907,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Gainer le ventre en gardant le dos protégé.",
    "erreurs": "Le bas du dos qui décolle du sol.",
-   "facile": "Ne bouge que les jambes, bras immobiles."
+   "facile": "Ne bouge que les jambes, bras immobiles.",
+   "duree": ""
   },
   {
    "categorie": "Gainage",
@@ -1836,7 +1921,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Gainage complet, très proche de la tension du corps en dévers.",
    "erreurs": "Le bas du dos qui se creuse.",
-   "facile": "Genoux pliés, bras le long du corps."
+   "facile": "Genoux pliés, bras le long du corps.",
+   "duree": ""
   },
   {
    "categorie": "Gainage",
@@ -1849,7 +1935,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Gainage du bas du ventre, en suspension comme au mur.",
    "erreurs": "Se balancer pour monter les genoux.",
-   "facile": "Pieds au sol sur une chaise, ou genoux à hauteur de hanches seulement."
+   "facile": "Pieds au sol sur une chaise, ou genoux à hauteur de hanches seulement.",
+   "duree": ""
   },
   {
    "categorie": "Haut du corps",
@@ -1862,7 +1949,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Équilibrer les épaules en renforçant les muscles qui poussent.",
    "erreurs": "Le bassin qui s'affaisse ; les coudes très écartés.",
-   "facile": "Mains sur une table ou un mur, puis au sol sur les genoux."
+   "facile": "Mains sur une table ou un mur, puis au sol sur les genoux.",
+   "duree": ""
   },
   {
    "categorie": "Haut du corps",
@@ -1875,7 +1963,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Renforcer le dos, les muscles qui tirent.",
    "erreurs": "Tirer avec les bras seulement, sans serrer les omoplates.",
-   "facile": "Genoux plus pliés, ou élastique attaché à une porte fermée."
+   "facile": "Genoux plus pliés, ou élastique attaché à une porte fermée.",
+   "duree": ""
   },
   {
    "categorie": "Haut du corps",
@@ -1888,7 +1977,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Préparer les épaules à la suspension et aux tractions.",
    "erreurs": "Plier les bras : ce n'est pas une traction.",
-   "facile": "Garde une partie du poids sur la chaise."
+   "facile": "Garde une partie du poids sur la chaise.",
+   "duree": ""
   },
   {
    "categorie": "Haut du corps",
@@ -1901,7 +1991,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Apprendre la traction sans surcharger coudes et épaules.",
    "erreurs": "Tirer d'un coup sec ; redescendre en se laissant tomber.",
-   "facile": "Plus d'aide des pieds."
+   "facile": "Plus d'aide des pieds.",
+   "duree": ""
   },
   {
    "categorie": "Haut du corps",
@@ -1914,7 +2005,8 @@ export const DATA = {
    "niveau": "Intermédiaire",
    "but": "Force de traction, sans à-coup.",
    "erreurs": "Se balancer ; ne pas redescendre complètement.",
-   "facile": "Reviens aux tractions assistées."
+   "facile": "Reviens aux tractions assistées.",
+   "duree": ""
   },
   {
    "categorie": "Prévention",
@@ -1927,7 +2019,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Équilibrer les muscles qui ferment la main, très sollicités en escalade.",
    "erreurs": "Un élastique trop dur.",
-   "facile": "Écarte simplement les doigts sans élastique."
+   "facile": "Écarte simplement les doigts sans élastique.",
+   "duree": ""
   },
   {
    "categorie": "Prévention",
@@ -1940,7 +2033,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Protéger les épaules.",
    "erreurs": "Décoller le coude du corps.",
-   "facile": "Sans élastique, juste le mouvement."
+   "facile": "Sans élastique, juste le mouvement.",
+   "duree": ""
   },
   {
    "categorie": "Prévention",
@@ -1953,7 +2047,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Renforcer l'arrière des épaules, souvent faible chez les grimpeurs.",
    "erreurs": "Hausser les épaules ; tirer avec le dos cambré.",
-   "facile": "Élastique plus léger, 2 × 10."
+   "facile": "Élastique plus léger, 2 × 10.",
+   "duree": ""
   },
   {
    "categorie": "Prévention",
@@ -1966,7 +2061,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Contrôler les omoplates, base d'une épaule stable.",
    "erreurs": "Plier les coudes : ce n'est pas une pompe.",
-   "facile": "Mains contre un mur."
+   "facile": "Mains contre un mur.",
+   "duree": ""
   },
   {
    "categorie": "Prévention",
@@ -1979,7 +2075,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Protéger le coude (épicondyle) en renforçant les extenseurs.",
    "erreurs": "Charge trop lourde ; mouvement rapide.",
-   "facile": "Sans haltère, ou bouteille d'eau."
+   "facile": "Sans haltère, ou bouteille d'eau.",
+   "duree": ""
   },
   {
    "categorie": "Prévention",
@@ -1992,7 +2089,22 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Équilibrer les muscles de l'avant-bras et protéger le coude.",
    "erreurs": "Bouger tout l'avant-bras.",
-   "facile": "Sans haltère."
+   "facile": "Sans haltère.",
+   "duree": ""
+  },
+  {
+   "categorie": "Prévention",
+   "nom": "Mobilité articulaire",
+   "comment": "Debout, pieds à largeur de hanches.\nFais 20 cercles lents des épaules, vers l'avant puis vers l'arrière.\nFais 20 cercles des poignets, mains jointes ou doigts écartés.\nFais 20 cercles de chaque cheville, pointe posée au sol.\nFinis par 10 rotations du bassin et 10 balancers de chaque jambe.",
+   "securite": "Amplitude progressive, sans forcer ni à-coups. Une articulation qui fait mal ce jour-là, on la mobilise doucement sans insister.",
+   "depuis": "Semaine 1",
+   "semaine": 1,
+   "discipline": "Mobilité",
+   "niveau": "Débutant",
+   "but": "Préparer les articulations à la grimpe et sentir s'il y a une gêne avant de commencer.",
+   "erreurs": "Aller trop vite ; faire de petits gestes raides au lieu de grands cercles lents.",
+   "facile": "10 cercles de chaque au lieu de 20.",
+   "duree": ""
   },
   {
    "categorie": "Allure et technique",
@@ -2005,7 +2117,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Construire l'endurance sans fatiguer les tendons.",
    "erreurs": "Partir trop vite les premières minutes.",
-   "facile": "Alterne course et marche."
+   "facile": "Alterne course et marche.",
+   "duree": ""
   },
   {
    "categorie": "Allure et technique",
@@ -2018,7 +2131,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Réduire les chocs sur les genoux et les tibias.",
    "erreurs": "De grandes enjambées, talon en premier.",
-   "facile": "Concentre-toi sur la foulée seulement 1 minute sur 5."
+   "facile": "Concentre-toi sur la foulée seulement 1 minute sur 5.",
+   "duree": ""
   },
   {
    "categorie": "Allure et technique",
@@ -2031,7 +2145,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Garder le cœur actif entre deux fractions de course.",
    "erreurs": "S'arrêter complètement entre les fractions.",
-   "facile": "Marche normale pour les premières fractions."
+   "facile": "Marche normale pour les premières fractions.",
+   "duree": ""
   },
   {
    "categorie": "Récupération",
@@ -2044,7 +2159,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Détendre les mollets après la course.",
    "erreurs": "Rebondir pendant l'étirement.",
-   "facile": "Écarte moins les pieds."
+   "facile": "Écarte moins les pieds.",
+   "duree": ""
   },
   {
    "categorie": "Récupération",
@@ -2057,7 +2173,64 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Éviter l'arrêt brutal après la course.",
    "erreurs": "S'asseoir tout de suite.",
-   "facile": "Marche plus lentement."
+   "facile": "Marche plus lentement.",
+   "duree": ""
+  },
+  {
+   "categorie": "Récupération",
+   "nom": "Étirement des pectoraux au mur",
+   "comment": "Avant-bras contre un mur ou un montant de porte, coude à hauteur d'épaule.\nTourne doucement le buste du côté opposé, jusqu'à sentir l'étirement devant l'épaule.\nTiens 30 s en respirant, puis change de côté.",
+   "securite": "Étirement doux. Arrête en cas de picotements dans le bras ou de douleur dans l'épaule.",
+   "depuis": "Semaine 1",
+   "semaine": 1,
+   "discipline": "Mobilité",
+   "niveau": "Débutant",
+   "but": "Ouvrir l'avant des épaules, qui se ferment à force de tirer.",
+   "erreurs": "Tourner trop fort d'un coup ; hausser l'épaule.",
+   "facile": "Coude plus bas que l'épaule.",
+   "duree": ""
+  },
+  {
+   "categorie": "Récupération",
+   "nom": "Étirement des avant-bras",
+   "comment": "Bras tendu devant toi, paume vers l'avant, doigts vers le haut.\nAvec l'autre main, tire doucement les doigts vers toi : 30 s.\nPuis paume vers toi, doigts vers le bas, tire doucement le dos de la main : 30 s.\nChange de bras.",
+   "securite": "Sans douleur au poignet ni aux doigts. Après une séance dure, très doucement.",
+   "depuis": "Semaine 1",
+   "semaine": 1,
+   "discipline": "Mobilité",
+   "niveau": "Débutant",
+   "but": "Détendre les fléchisseurs et les extenseurs des doigts, très sollicités en grimpe.",
+   "erreurs": "Tirer fort sur les doigts ; bloquer le coude en hyperextension.",
+   "facile": "Coude légèrement plié.",
+   "duree": ""
+  },
+  {
+   "categorie": "Récupération",
+   "nom": "Étirement des ischio-jambiers",
+   "comment": "Debout, un talon posé sur une marche basse, jambe tendue, pointe vers le haut.\nDos droit, penche-toi en avant depuis les hanches jusqu'à sentir l'arrière de la cuisse.\nTiens 30 s en respirant, puis change de jambe.",
+   "securite": "Dos droit, pas de rebonds. Aucune douleur derrière le genou.",
+   "depuis": "Semaine 1",
+   "semaine": 1,
+   "discipline": "Mobilité",
+   "niveau": "Débutant",
+   "but": "Garder de la souplesse à l'arrière des cuisses pour les pieds hauts et les jambes tendues.",
+   "erreurs": "Arrondir le dos pour aller plus bas ; faire des rebonds.",
+   "facile": "Genou légèrement fléchi.",
+   "duree": ""
+  },
+  {
+   "categorie": "Récupération",
+   "nom": "Position de l'enfant",
+   "comment": "À genoux, assieds-toi sur les talons.\nPenche-toi vers l'avant, front au sol, bras tendus devant toi.\nRelâche les épaules et respire lentement dans le dos.\nTiens 30 à 60 s.",
+   "securite": "Coussin sous les genoux, ou entre les fesses et les talons si ça tire.",
+   "depuis": "Semaine 1",
+   "semaine": 1,
+   "discipline": "Mobilité",
+   "niveau": "Débutant",
+   "but": "Détendre le dos et les épaules en fin de séance.",
+   "erreurs": "Garder les épaules crispées ; retenir sa respiration.",
+   "facile": "Genoux écartés, ou coussin sous le front.",
+   "duree": ""
   },
   {
    "categorie": "Hanches",
@@ -2070,7 +2243,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Ouvrir les hanches pour le profil et les pieds hauts.",
    "erreurs": "Forcer en rebondissant.",
-   "facile": "Écarte moins les genoux."
+   "facile": "Écarte moins les genoux.",
+   "duree": ""
   },
   {
    "categorie": "Hanches",
@@ -2083,7 +2257,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Mobilité des hanches dans les deux sens de rotation.",
    "erreurs": "S'aider des mains en forçant.",
-   "facile": "Mains au sol derrière toi pour t'aider."
+   "facile": "Mains au sol derrière toi pour t'aider.",
+   "duree": ""
   },
   {
    "categorie": "Hanches",
@@ -2096,7 +2271,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Gagner de la souplesse de cheville, utile pour les petits pieds et les pieds hauts.",
    "erreurs": "Décoller le talon.",
-   "facile": "Pied plus proche du mur."
+   "facile": "Pied plus proche du mur.",
+   "duree": ""
   },
   {
    "categorie": "Hanches",
@@ -2109,7 +2285,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Ouvrir les adducteurs pour les écarts et les pieds hauts.",
    "erreurs": "Décoller le talon de la jambe pliée.",
-   "facile": "Mains sur une chaise, amplitude réduite."
+   "facile": "Mains sur une chaise, amplitude réduite.",
+   "duree": ""
   },
   {
    "categorie": "Hanches",
@@ -2122,7 +2299,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Assouplir l'avant de la hanche pour coller le bassin au mur.",
    "erreurs": "Cambrer le bas du dos.",
-   "facile": "Genou plus loin du mur."
+   "facile": "Genou plus loin du mur.",
+   "duree": ""
   },
   {
    "categorie": "Hanches",
@@ -2135,7 +2313,22 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Détendre les pieds après de longues heures en chaussons.",
    "erreurs": "Appuyer trop fort.",
-   "facile": "Assis, pression légère."
+   "facile": "Assis, pression légère.",
+   "duree": ""
+  },
+  {
+   "categorie": "Hanches",
+   "nom": "Fente basse",
+   "comment": "Un genou au sol, l'autre pied devant, genou avant au-dessus de la cheville.\nBuste droit, avance doucement le bassin vers l'avant.\nTu sens l'étirement à l'avant de la hanche du genou posé.\nTiens 30 s, respire, puis change de côté.",
+   "securite": "Coussin sous le genou. Aucune douleur dans le genou ni dans le bas du dos.",
+   "depuis": "Semaine 1",
+   "semaine": 1,
+   "discipline": "Mobilité",
+   "niveau": "Débutant",
+   "but": "Assouplir l'avant de la hanche pour coller le bassin au mur et monter les pieds haut.",
+   "erreurs": "Cambrer le bas du dos au lieu d'avancer le bassin ; genou avant qui dépasse loin devant le pied.",
+   "facile": "Mains posées sur la cuisse avant ou sur une chaise.",
+   "duree": ""
   },
   {
    "categorie": "Épaules et dos",
@@ -2148,7 +2341,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Mobiliser le haut du dos.",
    "erreurs": "Laisser les genoux se séparer.",
-   "facile": "Amplitude réduite."
+   "facile": "Amplitude réduite.",
+   "duree": ""
   },
   {
    "categorie": "Épaules et dos",
@@ -2161,7 +2355,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Entretenir la mobilité des épaules.",
    "erreurs": "Mains trop rapprochées ; plier les coudes.",
-   "facile": "Bâton ou serviette, mains très écartées."
+   "facile": "Bâton ou serviette, mains très écartées.",
+   "duree": ""
   },
   {
    "categorie": "Épaules et dos",
@@ -2174,7 +2369,22 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Détendre les fléchisseurs de l'avant-bras après la grimpe.",
    "erreurs": "Tirer trop fort.",
-   "facile": "15 s seulement."
+   "facile": "15 s seulement.",
+   "duree": ""
+  },
+  {
+   "categorie": "Épaules et dos",
+   "nom": "Élévations en Y",
+   "comment": "Debout, légèrement penché en avant, dos droit, genoux un peu fléchis.\nBras tendus le long du corps, pouces vers le haut.\nMonte les bras en « Y » jusqu'à hauteur de tête en serrant les omoplates.\nTiens 1 seconde, puis redescends lentement.",
+   "securite": "Sans charge au début. Mouvement lent, sans douleur à l'épaule.",
+   "depuis": "Semaine 1",
+   "semaine": 1,
+   "discipline": "Muscu",
+   "niveau": "Débutant",
+   "but": "Activer le bas des trapèzes et les muscles qui stabilisent l'omoplate, souvent faibles chez les grimpeurs.",
+   "erreurs": "Hausser les épaules vers les oreilles ; cambrer le dos pour monter les bras plus haut.",
+   "facile": "Debout bien droit, bras moins hauts.",
+   "duree": ""
   },
   {
    "categorie": "Tests",
@@ -2187,7 +2397,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Suivre ta mobilité dans le temps.",
    "erreurs": "Faire les tests à froid : échauffe-toi 5 min avant.",
-   "facile": "Fais seulement les tests confortables."
+   "facile": "Fais seulement les tests confortables.",
+   "duree": ""
   },
   {
    "categorie": "Peau",
@@ -2200,7 +2411,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Garder des durillons fins, plats et souples, qui ne s'arrachent pas.",
    "erreurs": "Laisser épaissir la corne ; trop de magnésie ; crème juste avant de grimper.",
-   "facile": "Seulement la crème du soir."
+   "facile": "Seulement la crème du soir.",
+   "duree": ""
   },
   {
    "categorie": "Peau",
@@ -2213,7 +2425,8 @@ export const DATA = {
    "niveau": "Débutant",
    "but": "Savoir reconnaître ce qu'il faut entretenir.",
    "erreurs": "Vouloir des mains lisses : un peu de corne protège.",
-   "facile": "Commence par observer, sans limer."
+   "facile": "Commence par observer, sans limer.",
+   "duree": ""
   }
  ],
  "listes": {

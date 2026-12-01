@@ -16,12 +16,13 @@ import * as progres from "./ecrans/progres.js";
 import * as plus from "./ecrans/plus.js";
 import * as mur from "./ecrans/mur.js";
 import * as fenetres from "./ecrans/fenetres.js";
+import { ecran as editeurEcran } from "./ecrans/editeur.js";
 
-export const APP_VERSION = "8.40";
-const ECRANS = { seance, programme, progres, plus, salle: mur };
+export const APP_VERSION = "8.41";
+const ECRANS = { seance, programme, progres, plus, salle: mur, editeur: editeurEcran };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
-const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
-const SOUS_ECRANS = ["biblio", "salle", "historique", "assistant", "calendrier", "reglages", "aide", "sauvegarde"];
+const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", editeur: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
+const SOUS_ECRANS = ["biblio", "salle", "historique", "assistant", "calendrier", "reglages", "aide", "sauvegarde", "editeur"];
 
 const state = { vue: "seance", seanceId: null, semaineVue: null, ouverts: new Set(), modal: null, scroll: {}, pile: [], salleId: null, toast: null, filtre: {}, dernierSecteur: "",
   origine: null,          // « programme » : la séance a été ouverte depuis le programme → la flèche ‹ y ramène
@@ -74,6 +75,7 @@ function ouvrir(vue, params = {}) {
 const SECTION_AIDE = { seance: "seance", programme: "programme", assistant: "bloc", progres: "progres", salle: "salles", salles: "salles", historique: "programme", sauvegarde: "donnees", reglages: "seance" };
 function retour() { const pile = state.pile, v = pile.pop() || ONGLET_DE[state.vue] || "seance"; state.pile = []; state.parRetour = true; ouvrir(v); state.pile = pile; }
 
+let suiviEtape = {};
 function rendre(enHaut = false) {
   const y = window.scrollY;
   // Le champ en cours de saisie garde le clavier, le curseur et la sélection si l'écran est redessiné (copier-coller, fin d'un repos…)
@@ -96,7 +98,7 @@ function rendre(enHaut = false) {
   glisserActif = !!r.glisser && !state.modal;
   $("suiv").style.visibility = r.fleches && !versProgramme ? "visible" : "hidden";                   // séance voisine : en glissant
   rendreBande();
-  $("btn-menu").style.visibility = ["aide", "assistant"].includes(state.vue) ? "hidden" : "visible";                       // « Options » partout : les actions de l'écran, et Annuler
+  $("btn-menu").style.visibility = ["aide", "assistant", "editeur"].includes(state.vue) ? "hidden" : "visible";                       // « Options » partout : les actions de l'écran, et Annuler
   // Un écran sans action à lui (Plus, Réglages, Sauvegarde…) : le bouton devient « ↶ Annuler », grisé s'il n'y a rien à annuler
   { const ecr = ECRANS[state.vue] || plus, m = state.vue === "seance" ? { items: [1] } : (ecr.menuEcran ? ecr.menuEcran(ctx) : null), seul = !(m && m.items && m.items.length), b = $("btn-menu");
     b.dataset.act = seul ? "annuler" : "menuEcran"; b.classList.toggle("annuler-seul", seul); b.disabled = seul && !store.annulable;
@@ -108,18 +110,25 @@ function rendre(enHaut = false) {
   let contenuModal = "";
   if (state.modal) { try { contenuModal = String(fenetres.rendre(ctx)); } catch (e) { contenuModal = fenetreEnErreur(e); } }
   $("modal").innerHTML = contenuModal;
-  $("modal").classList.toggle("plein", !!state.modal && state.modal.type === "editeur");          // B6 : l'éditeur de séance occupe tout l'écran, comme l'assistant
   const pastille = $("pastille-plus"), sync = store.doc.derniereSync, refSauvegarde = Math.max(store.doc.dernierExport ? new Date(store.doc.dernierExport).getTime() : 0, sync && sync.ok ? new Date(sync.quand).getTime() : 0),
     joursExport = refSauvegarde ? (Date.now() - refSauvegarde) / 864e5 : 99;   // A5 : un envoi GitHub réussi compte comme une sauvegarde
   pastille.style.display = joursExport > 7 ? "" : "none";
   // Changer de page : en haut, pour ne rien rater ; le retour ‹ ramène où l'on était
   if (enHaut) { window.scrollTo(0, state.parRetour ? state.scroll[state.vue] || 0 : 0); state.parRetour = false; } else window.scrollTo(0, y);
+  // R14 (8.41) : quand l'étape en cours change (✓ Fait, Suivante…), l'écran la place juste sous l'en-tête ; une nouvelle sous-étape reste visible
+  if (state.vue !== "seance") suiviEtape = {};
+  else if (!state.modal) { const c = document.querySelector(".ec-courante"), cle = c ? `${state.seanceId}|${c.dataset.k}` : null, sousK = c ? c.dataset.sous : "";
+    if (c && !enHaut && suiviEtape.cle && suiviEtape.cle.split("|")[0] === String(state.seanceId)) {
+      if (suiviEtape.cle !== cle) window.scrollTo({ top: Math.max(0, window.scrollY + c.getBoundingClientRect().top - $("entete").offsetHeight - 6), behavior: "smooth" });
+      else if (suiviEtape.sous !== sousK) montrer(c.querySelector(".ss-ici"));
+    }
+    suiviEtape = { cle, sous: sousK }; }
   if (cleChamp) { const el = document.querySelector(`${dansModal ? "#modal" : "#ecran"} ${cleChamp}`); if (el && el !== document.activeElement) { el.focus({ preventScroll: true }); if (selection) try { el.setSelectionRange(...selection); } catch { /* type sans sélection */ } } }
   minuteur.maj();
 }
 // Une section qu'on ouvre s'affiche en entier : la page défile juste assez (au plus, son titre vient sous la barre du haut)
 function montrer(bloc) {
-  if (!bloc) return; const haut = $("entete").offsetHeight + 6, bas = window.innerHeight - ($("onglets").offsetHeight || 0) - 8, r = bloc.getBoundingClientRect();
+  if (!bloc) return; const barre = document.querySelector(".barre-seance"), haut = $("entete").offsetHeight + 6, bas = window.innerHeight - ($("onglets").offsetHeight || 0) - (barre ? barre.offsetHeight : 0) - 8, r = bloc.getBoundingClientRect();
   if (r.bottom <= bas && r.top >= haut) return;
   const dy = Math.min(r.bottom - bas, r.top - haut); if (dy > 0 || r.top < haut) window.scrollTo({ top: window.scrollY + (r.top < haut ? r.top - haut : dy), behavior: "smooth" });
 }
@@ -143,8 +152,7 @@ function rendreBande() {
   const chrono = T ? `${T.type === "repos" ? "Repos" : (T.phases[T.phase] || {}).label || "Chrono"} ${minuteur.resteTexte()} · ` : "";
   b.dataset.activite = nom; b.style.display = "flex"; document.body.classList.add("avec-bande");
   // B6 : pas d'« étape 0/0 » sur une séance sans étapes. A6 : le bouton reste le même, seul son texte change (un appui n'est plus perdu)
-  const cE = act.length && sa.mode !== "noter" ? seance.etapeCourante(sa, act) : null, mE = cE ? Math.floor((Date.now() - seance.debutEtape(sa, cE)) / 60000) : 0;   // R3 : le temps de l'étape
-  const nT = (sa.tentatives || []).length, etat = sa.mode === "noter" ? ` · noter seulement · ${nT} passage${nT > 1 ? "s" : ""}` : act.length ? ` · étape ${Math.min(faites + 1, act.length)}/${act.length}${cE ? ` (${mE} min)` : ""}` : "";   // N1
+  const nT = (sa.tentatives || []).length, etat = sa.mode === "noter" ? ` · noter seulement · ${nT} passage${nT > 1 ? "s" : ""}` : act.length ? ` · ${Math.min(faites + 1, act.length)}/${act.length}` : "";   // N1 ; H5 (8.41) : « Bloc · 3/7 · 42 min »
   const txt = String(h`<b>${chrono}${nomSeance(s, sa)}</b>${etat} · ${min} min`), btn = b.querySelector(`button[data-id="${s.id}"]`);
   if (btn) { const t = btn.querySelector(".bande-txt"); if (t.innerHTML !== txt) t.innerHTML = txt; }
   else b.innerHTML = String(h`<button data-act="bandeOuvrir" data-id="${s.id}"><span class="bande-pt">▶</span><span class="bande-txt">${brut(txt)}</span><span class="bande-go">›</span></button>`);
@@ -163,8 +171,11 @@ setInterval(() => { const now = Date.now();
 function rendreToast() {
   const t = $("toast"); if (!state.toast) { t.style.display = "none"; return; }
   t.innerHTML = String(h`<span>${state.toast.texte}</span>${state.toast.bouton ? h`<button data-act="toastBouton">${state.toast.bouton.label}</button>` : ""}${state.toast.annuler ? h`<button data-act="toastAnnuler">Annuler</button>` : ""}`); t.style.display = "flex"; t.classList.toggle("sur-modal", !!state.modal);   // au-dessus d'une fenêtre ouverte (ex. ✕ dans l'historique d'une voie)
-  clearTimeout(rendreToast.timer); rendreToast.timer = setTimeout(() => { state.toast = null; rendreToast(); }, 8000);
+  // R13 (8.41) : 3 s pour un message simple, 5 s avec un bouton (Annuler…) ; un appui ailleurs le ferme
+  clearTimeout(rendreToast.timer); rendreToast.timer = setTimeout(() => { state.toast = null; rendreToast(); }, state.toast.bouton || state.toast.annuler ? 5000 : 3000);
 }
+
+document.addEventListener("pointerdown", e => { if (state.toast && !e.target.closest("#toast")) { state.toast = null; rendreToast(); } }, true);
 
 // --- Actions : chaque écran exporte { rendre, actions } ; un seul écouteur pour tout ---
 const ACTIONS = {
@@ -175,7 +186,9 @@ const ACTIONS = {
     ouvrir(d.onglet); },
   retour: () => retour(),
   bandeOuvrir: (c, d) => { state.seanceId = d.id; state.origine = "programme"; ouvrir("seance"); },
-  retourProgramme: () => { const s = ctx.seance(state.seanceId); if (s) state.semaineVue = s.semaine; state.origine = null; state.parRetour = true; ouvrir("programme"); },
+  retourProgramme: () => { const o = state.origine; state.origine = null; state.parRetour = true;
+    if (o && o !== "programme" && o !== "seance" && o !== "aide" && ONGLET_DE[o]) { ouvrir(o); return; }     // R18 (8.41) : retour à l'écran d'origine (Progrès…)
+    const s = ctx.seance(state.seanceId); if (s) state.semaineVue = s.semaine; ouvrir("programme"); },
   aideContexte: () => { state.filtre.aide = SECTION_AIDE[state.vue] || "principe"; state.filtre.aideRecherche = ""; forcerOuvert(`aide-${state.filtre.aide}`); ouvrir("aide"); },
   replier: (c, d) => { basculer(d.cle, d.defaut === "1"); rendre(false);                             // blocs repliables : l'état est retenu
     const t = document.querySelector(`#ecran [data-act=replier][data-cle="${CSS.escape(d.cle)}"]`);
@@ -203,7 +216,8 @@ document.addEventListener("click", e => {
   e.preventDefault(); f(ctx, b.dataset, b);
 });
 // Champs de saisie : « data-champ » met à jour l'état de la fenêtre (ou appelle une action « data-act » au changement)
-document.addEventListener("input", e => { const el = e.target; if (el.dataset.champ && state.modal) state.modal[el.dataset.champ] = el.type === "number" ? (el.value === "" ? "" : +el.value) : el.value;
+document.addEventListener("input", e => { const el = e.target, cible = state.modal || (state.vue === "editeur" ? state.editeur : null);   // B15 : l'éditeur (écran) garde aussi ses champs
+  if (el.dataset.champ && cible) cible[el.dataset.champ] = el.type === "number" ? (el.value === "" ? "" : +el.value) : el.value;
   if (el.dataset.frappe && ACTIONS[el.dataset.frappe]) ACTIONS[el.dataset.frappe](ctx, el.dataset, el); });                       // « data-frappe » : enregistré à chaque frappe, sans redessiner
 document.addEventListener("change", e => { const el = e.target; if (el.dataset.act && ACTIONS[el.dataset.act]) ACTIONS[el.dataset.act](ctx, el.dataset, el); });
 

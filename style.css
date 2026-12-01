@@ -856,7 +856,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.40"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.41"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -869,7 +869,6 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .maintenant-grand .genre { width: 12px; height: 12px; border-radius: 50%; flex: none; }
 .btn-info-etape { width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 50%; font: italic 700 17px/1 Georgia, serif; background: rgba(255,255,255,.18); color: #fff; border: 1.5px solid rgba(255,255,255,.8); flex: none; }
 .btn-info-etape.ouvert { background: #fff; color: var(--b, var(--accent)); }
-.rappel-consigne { margin: 2px 0 6px; padding: 6px 10px; border-radius: var(--r-m); background: rgba(255,255,255,.16); color: #fff; font-size: var(--t-m); } .rappel-consigne .exo { color: #fff; }
 .bas-etape { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
 .bas-etape .gros { margin: 0; min-height: 56px; padding: 8px 10px; }
 .carte.encours .btn-fait { background: var(--ok); color: #fff; border: 2px solid #fff; }
@@ -1264,3 +1263,93 @@ html.sombre .pli-consignes .pli-titre, html.sombre .pli-consignes .pli-resume { 
 /* R8 : effort et douleur, du vert au rouge ; la valeur choisie, pleine et entourée */
 .echelle-c button { background: color-mix(in srgb, var(--e) 16%, var(--carte)); border: none; border-bottom: 4px solid var(--e); color: var(--texte); font-weight: 600; }
 .echelle-c button.choisi { background: var(--e); color: #fff; border: 2px solid var(--texte); font-weight: 800; }
+
+/* ===== 8.41 · harmonisation (retours de Red sur la 8.40) ===== */
+/* R11 : Commencer et Noter seulement à la même hauteur ; Noter seulement en contour fin */
+.depart-2 .gros { min-height: var(--h-grand); height: var(--h-grand); padding: 0 10px; margin: 0; }
+.depart-2 .gros.contour-blanc { border-width: 1.5px; background: transparent; }
+/* R15 : les étapes passées en une ligne fine */
+.pli-bloc.ec-faites { margin: 6px 0; border: none; background: none; box-shadow: none; }
+.pli-bloc.ec-faites > .pli-tete { min-height: var(--h-petit); padding: 4px 6px; border: none; font-size: var(--t-m); font-weight: 600; color: var(--texte-2); }
+.pli-bloc.ec-faites.ouvert > .pli-tete { border-bottom: 1px solid var(--trait); }
+.saut-coche { color: var(--texte-2); }
+/* H10 : la suite tient sur une ligne */
+button.carte.ec-avenir .titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ec-avenir .fois { white-space: nowrap; flex: none; }
+/* H4 : ✎ Plan en petit bouton */
+.ec-modifier .plan-modifier { min-height: var(--h-petit); }
+/* R23 : nom d'une sous-étape relié à sa fiche ; un appui sur la ligne montre ce qu'il faut faire */
+.ss-liste .ss-ligne { cursor: pointer; }
+.ss-liste .exo, .liste-verif .exo, .carte.encours .routine .exo { color: #fff; }
+.exo.exo-titre { font-weight: 700; }
+/* R13 : avec le chrono en plein écran, le message se met sous le ✕ */
+#minuteur.plein ~ #toast { top: calc(64px + var(--haut)); }
+/* R21 : les trois boutons du haut du Programme, identiques (+ Séance en ocre) */
+.barre-prog { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.barre-prog .btn-prog { height: var(--h-grand); min-height: var(--h-grand); padding: 0 6px; border-radius: var(--rayon); font-size: var(--t-m); font-weight: 600; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; overflow: hidden; }
+.barre-prog .btn-prog.btn-nav { background: var(--carte); color: var(--texte); border: 1.5px solid var(--trait); }
+.barre-prog .btn-prog.btn-ajout { background: color-mix(in srgb, var(--ocre) 14%, var(--carte)); color: var(--accent); border: 1.5px solid var(--ocre); }
+.barre-prog .btn-prochaine .petit { font-size: var(--t-xs); font-weight: 400; color: var(--texte-2); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* R22 + H1 : le bloc en cours en évidence (en-tête ocre, texte blanc lisible) ; passés et à venir sur une ligne, atténués */
+#ecran .bloc-prog { padding: 0; }
+#ecran .bloc-prog > .pli-corps { padding: 0 12px 8px; }
+#ecran .bloc-prog.bloc-en-cours { border: 2px solid var(--ocre); border-left: 6px solid var(--ocre); background: var(--carte); box-shadow: var(--ombre); }
+#ecran .bloc-prog.bloc-en-cours > .pli-tete { background: var(--ocre); color: #fff; margin: 0; padding: 10px 12px; border-radius: 0; }
+#ecran .bloc-prog.bloc-en-cours > .pli-tete *, #ecran .bloc-prog.bloc-en-cours > .pli-tete .petit { color: #fff; }
+#ecran .bloc-prog.bloc-en-cours .tag-encours { background: #fff; color: #8A5F18; font-weight: 700; font-size: var(--t-xs); border-radius: 10px; padding: 1px 8px; }
+#ecran .bloc-prog.bloc-en-cours .jauge-mini { background: rgba(255,255,255,.35); }
+#ecran .bloc-prog.bloc-termine, #ecran .bloc-prog.bloc-avenir { opacity: .75; background: transparent; box-shadow: none; border: 1px solid var(--trait); }
+#ecran .bloc-prog.bloc-avenir { border-style: dashed; }
+#ecran .bloc-prog.bloc-termine > .pli-tete, #ecran .bloc-prog.bloc-avenir > .pli-tete { background: transparent; min-height: 40px; padding: 6px 12px; }
+#ecran .bloc-prog.bloc-termine:not(.ouvert) .bloc-sous, #ecran .bloc-prog.bloc-avenir:not(.ouvert) .bloc-sous { display: none; }
+#ecran .bloc-prog.bloc-termine .bloc-nom, #ecran .bloc-prog.bloc-avenir .bloc-nom { font-size: var(--t-n); }
+html.sombre #ecran .bloc-prog.bloc-en-cours > .pli-tete { background: #8A5F18; }
+/* H2 : une semaine sur une ligne */
+.semaine-tete .sem-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.a-faire .item > span:first-child { min-width: 0; } .a-faire .item .petit { white-space: nowrap; }
+/* R17 */
+.jours-aide { text-align: center; margin: 4px 0 0; }
+/* H3 : cartes du haut — un seul style d'action principale, « Plus tard » identique partout */
+.carte-sauvegarde .ed-rangee button, .carte-modele .ed-rangee button, .carte-restaurer .ed-rangee button, .carte-bilan-bloc .ed-rangee button, .hier-btns button { flex: 1; min-height: var(--h-moyen); font-size: var(--t-n); }
+.carte-sauvegarde .ed-rangee button:not(.principal), .carte-modele .ed-rangee button:not(.principal), .carte-restaurer .ed-rangee button:not(.principal), .carte-bilan-bloc .ed-rangee button:not(.principal), .hier-btns button:not(.principal) { background: var(--carte); color: var(--texte); border: 1px solid var(--trait); font-weight: 500; }
+.carte-preciser .principal { min-height: var(--h-moyen); }
+/* R19 : Progrès — le conseil en une ligne, puis trois onglets */
+.ligne-conseil { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; margin: 10px 0 4px; padding: 8px 12px; min-height: var(--h-moyen); border-radius: var(--rayon); background: color-mix(in srgb, var(--ocre) 12%, var(--carte)); border: 1.5px solid var(--ocre); color: var(--texte); font-size: var(--t-m); font-weight: 500; }
+.ligne-conseil .lc-ico { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ocre); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.ligne-conseil .lc-ico .ico-svg { width: 16px; height: 16px; color: #fff; }
+.ligne-conseil .lc-txt { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ligne-conseil .lc-go { flex: none; font-size: var(--t-xl); color: var(--accent); }
+.pg-onglets { position: sticky; top: calc(52px + var(--haut)); z-index: 6; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 10px -12px 8px; padding: 6px 12px; background: var(--fond); border-bottom: 1px solid var(--trait); }
+.pg-onglets button { min-height: var(--h-moyen); border-radius: var(--rayon); border: 1.5px solid var(--trait); background: var(--carte); color: var(--texte-2); font-weight: 600; font-size: var(--t-n); }
+.pg-onglets button.actif { background: var(--texte); color: var(--fond); border-color: var(--texte); }
+.ligne-forme .petit-btn { margin-top: 6px; }
+/* R20 : Salles plus compactes — en-tête de secteur sur une ligne, petits boutons ✎ et +, le mot du profil retiré des tuiles (le symbole le dit) */
+#ecran .secteur { padding: 4px 10px; margin: 6px 0; }
+#ecran .secteur-tete { margin-bottom: 4px; gap: 6px; }
+#ecran .secteur.replie .secteur-tete { margin-bottom: 0; }
+#ecran .secteur-tete .secteur-plier { min-height: var(--h-petit); padding: 4px 0; }
+#ecran .secteur-plier .sect-nom { -webkit-line-clamp: 1; white-space: nowrap; display: block; }
+#ecran .secteur-tete .ed-outils button { width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; font-size: var(--t-m); border-radius: var(--r-m); }
+#ecran .secteur-tete .ed-outils button.btn-ajout.rond { border-radius: 50%; }
+#ecran .zone-depot .tuile-voie { min-height: 0; padding: 5px 6px 6px; }
+#ecran .zone-depot.tuiles { gap: 5px; padding-bottom: 4px; }
+/* H8 + H13 : Plus — sans petits titres en majuscules ; symbole blanc dans la pastille de couleur ; une tuile en alerte prend sa couleur partout */
+.menu-plus { margin-top: 4px; }
+.menu-plus .tuile .ico .ico-svg, html.sombre .menu-plus .tuile .ico .ico-svg { color: #fff; }
+.menu-plus .tuile.attention { --t: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--carte)); border: 1.5px solid var(--orange); }
+.version-courte { margin-top: 2px; }
+.tb-ico .ico-svg, .pli-ico .ico-svg { color: #fff; }
+/* H6 : les bouts de l'échelle d'effort et de douleur */
+.echelle-bornes { display: flex; justify-content: space-between; margin: -2px 2px 8px; color: var(--texte-2); }
+/* H11 : le bouton de droite de l'en-tête a toujours la même forme (Options ▾ ou ↶ Annuler) */
+#entete #btn-menu.annuler-seul, html.sombre #entete #btn-menu.annuler-seul { background: var(--ocre); color: #261F30; border: none; }
+html.sombre #entete #btn-menu.annuler-seul { background: #E3B45A; }
+#entete #btn-menu.annuler-seul:disabled { opacity: .45; }
+/* H12 : un seul modèle d'en-tête de section (Progrès, Bibliothèque, Programme, secteurs du mur) : même hauteur, flèche, icône, résumé à droite */
+.pli-bloc.carte > .pli-tete { min-height: 44px; padding: 8px 12px; }
+#ecran .secteur-tete .secteur-plier { min-height: 40px; font-size: var(--t-n); }
+.pli-tete .pli-resume, .secteur-plier .sect-resume { color: var(--texte-2); font-weight: 500; }
+.pli-consignes .pli-tete .pli-resume { color: #6b4a10; } html.sombre .pli-consignes .pli-tete .pli-resume { color: #FFD48A; }
+/* B15 : l'éditeur du plan est un écran ; ses boutons restent en bas, au-dessus des onglets (et de la bande « En cours ») */
+.editeur-ecran .ed-actions { position: sticky; bottom: calc(var(--hauteur-onglets, 56px) + var(--bas) + 6px); z-index: 5; margin: 12px -12px 0; padding: 8px 12px; background: var(--fond); border-top: 1px solid var(--trait); }
+body.avec-bande .editeur-ecran .ed-actions { bottom: calc(var(--hauteur-onglets, 56px) + var(--bas) + 44px); }

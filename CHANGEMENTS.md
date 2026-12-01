@@ -2,6 +2,29 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.41 — harmonisation, Progrès en onglets
+- **Séance** :
+  - « Commencer » et « Noter seulement » ont la même taille ;
+  - après ✓ Fait ou Suivante, l'écran place l'étape en cours juste sous l'en-tête ;
+  - les étapes passées tiennent sur une ligne fine (« ✓ 1 · ⤼ 3 sautées ▸ ») ;
+  - la consigne n'est plus répétée dans l'étape : les consignes sont seulement en haut ;
+  - la suite tient sur une ligne par étape ; « ✎ Plan » est un petit bouton ;
+  - les messages restent 3 s (5 s avec un bouton) et disparaissent dès qu'on touche ailleurs ; avec le chrono en plein écran, ils ne cachent plus le ✕ ;
+  - la bande « En cours » est plus courte : « Bloc · 3/7 · 42 min ».
+- **Le plan se modifie dans un écran à part** (‹ pour revenir), avec son titre dans l'en-tête : il défile normalement sur l'iPhone.
+- **Fiches d'exercice** : dans une routine (échauffement, routine maison), le nom d'une sous-étape qui a une fiche s'ouvre avec ⓘ, et un appui sur une ligne montre ce qu'il faut faire. 8 nouvelles fiches (Mobilité articulaire, Élévations en Y, Fente basse, Étirement des pectoraux au mur, Étirement des avant-bras, Étirement des ischio-jambiers, Position de l'enfant, Mobilisation des orteils) ; les routines citent leurs fiches (Rotations externes, poignets, mollets…).
+- **Progrès en onglets** : en haut, les 4 tuiles et le conseil en une ligne ; dessous, **Niveau** (niveau, feux verts, projets, meilleures cotations), **Semaine** (forme, charge, à travailler, prochaine séance dure), **Corps** (douleurs, mesures). Le dernier onglet est retenu ; une tuile ouvre le bon.
+- **Retour au bon écran** : une séance ouverte depuis Progrès (« Prochaine séance dure ») ramène à Progrès avec ‹.
+- **Programme** :
+  - les trois boutons du haut ont la même forme ;
+  - le bloc en cours est mis en évidence (en-tête ocre lisible, « en cours ») ; les blocs passés et à venir tiennent sur une ligne ;
+  - « Semaine 2 · en cours », « Semaine 3 · 23/11 » ; « Appui long : options » sous la bande des jours ;
+  - cartes du haut : un seul style de bouton principal, « Plus tard » partout pareil, phrases plus courtes (« Faite » au lieu de « Faite → bilan »).
+- **Salles** : en-tête de secteur sur une ligne, ✎ et + plus petits, moins de blanc ; le mot du profil a quitté les tuiles (le symbole le dit).
+- **Bilan** : « Effort » et « Douleur après » avec leurs bouts écrits sous l'échelle ; « + Cote » ; plus de phrase « Choisis l'effort ».
+- **Plus** : sans petits titres en majuscules, symboles blancs lisibles dans les pastilles, version courte (le détail est dans Aide › Données).
+- **Partout** : le bouton en haut à droite (Options ou Annuler) a toujours la même forme ; en-têtes de section de même hauteur.
+
 ## 8.40 — lisibilité
 - **Consignes en évidence** : tout en haut de la séance, avant, pendant et après, dans une carte ocre avec leur nombre ; ouvertes avant la séance, repliées pendant. Repliées, l'étape en cours rappelle la consigne qui la concerne.
 - **Chrono visible** : en haut de la séance, le temps total en grand, et « Étape 2/7 · 6 min / 16 » à droite. Le segment de l'étape en cours se remplit dans la frise, avec son temps quand il y a la place ; la bande « En cours » affiche aussi le temps de l'étape. La fin estimée est donnée avant de commencer (« fin vers 19:40 »).

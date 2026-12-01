@@ -13,6 +13,8 @@ import * as editeur from "./editeur.js";
 
 export const PROFILS = ["Dalle", "Vertical", "Léger dévers", "Dévers", "Surplomb", "Fort dévers", "Toit"];      // l'inclinaison ; arête, traversée… sont des caractéristiques
 const STYLES = ["À vue", "Flash", "Après travail"];
+// H6 (8.41) : les deux bouts d'une échelle de 0 ou 1 à 10, écrits sous ses extrémités
+const bornes = (a, b) => h`<div class="echelle-bornes petit"><span>${a}</span><span>${b}</span></div>`;
 const CAUSES = ["Lecture", "Pieds", "Placement ou gainage", "Force", "Endurance", "Peur"];
 const MESURES = [["planche", "Planche (s)"], ["course", "Course continue (min)"], ["tractions", "Tractions"], ["genou", "Genou contre le mur (cm)"], ["squat", "Squat profond (s)"], ["notes", "Notes"]];
 export const choixProfil = (act, actuel) => h`<div class="choix profils">${PROFILS.map(p => h`<button data-act="${act}" data-valeur="${p}" class="${actuel === p ? "choisi" : ""}">${dessinProfil(p)}${p}</button>`)}</div>`;
@@ -185,17 +187,17 @@ export function rendre(ctx) {
       const presentes = [...new Set([...etapesSeance(s, sa).filter(e => e.grimpe && e.grimpe.cot && e.grimpe.disc === gd).flatMap(e => cotesSalleProches(salleB, gd, e.grimpe.cot, data.echelles[gd] || [])), ...Object.keys(M.grille).filter(deGd).map(k => k.split("|")[0])])].filter(Boolean).sort((a, b) => cots.indexOf(a) - cots.indexOf(b));
       return h`<h2>Bilan · ${court(M.jour || s.date)} · ${nomSeance(s, sa)}</h2>
       <label class="champ">Forme du jour <span class="petit">${M.formeAvant ? "notée au début, à corriger si besoin" : "facultatif"}</span></label>${choix("mChamp", [["bien", "🙂 Bien"], ["moyen", "😐 Moyen"], ["pastop", "😣 Pas top"]], M.forme || "", { data: { champ: "forme" } })}
-      <label class="champ">Effort (1 = très facile, 10 = maximal)${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}
-      <label class="champ">Douleur après (0 = aucune)</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}
+      <label class="champ">Effort${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}${bornes("très facile", "maximal")}
+      <label class="champ">Douleur après</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}${bornes("aucune", "maximale")}
       ${si(M.apres > 0, () => liste("zone", data.zones.filter(z => z !== "Aucune"), M.zone, { label: "Zone", vide: "Choisir…" }))}
       ${si(estGrimpe, h`<label class="champ">En gros, ce que tu as grimpé <span class="petit">${precises ? `en plus des ${precises} passages déjà notés` : "(approximatif)"}</span></label>
         ${si(mixteB, h`<div class="segment disc-saisie">${["Voie", "Bloc"].map(x => h`<button data-act="mChamp" data-champ="gDisc" data-valeur="${x}" class="${gd === x ? "choisi" : ""}">${x}</button>`)}</div>`)}
         <div class="grille">${presentes.map(c => h`<div class="grille-ligne"><b>${deuxCot(salleB, gd, "", c)}</b>${["ok", "ko"].map(r => h`<span class="compteur"><button data-act="mGrille" data-k="${cle(c, r)}" data-pas="-1">−</button><span>${M.grille[cle(c, r)] || 0} ${r === "ok" ? "✓" : "✗"}</span><button data-act="mGrille" data-k="${cle(c, r)}" data-pas="1">+</button></span>`)}</div>`)}
-        <button class="fiche-ligne" data-act="mPlier" data-k="autresCots"><span>Une autre cotation</span><span class="val">${M.autresCots ? "▾" : "›"}</span></button>
+        <button class="fiche-ligne" data-act="mPlier" data-k="autresCots"><span>+ Cote</span><span class="val">${M.autresCots ? "▾" : "›"}</span></button>
         ${si(M.autresCots, () => h`<div class="fiche-contenu"><div class="choix compact">${cots.filter(c => !presentes.includes(c)).map(c => h`<button data-act="mGrille" data-k="${cle(c, "ok")}" data-pas="1">${deuxCot(salleB, gd, "", c)}</button>`)}</div></div>`)}</div>`)}
       <button class="fiche-ligne" data-act="mPlier" data-k="details"><span>Heures, notes</span><span class="val">${M.hDebut} → ${M.hFin}${dureeHeures(M) != null ? ` · ${dureeHeures(M)} min` : ""} ${M.details ? "▾" : "›"}</span></button>
       ${si(M.details, () => h`<div class="fiche-contenu"><div class="ed-rangee"><label class="champ">Début</label><input type="time" data-champ="hDebut" value="${M.hDebut}"><label class="champ">Fin</label><input type="time" data-champ="hFin" value="${M.hFin}"></div><label class="champ">Notes</label><textarea data-champ="notes" rows="3">${M.notes}</textarea></div>`)}
-      ${si(M.effort === "", h`<p class="a-choisir">Choisis l'effort (1 à 10) pour ${sa.fin ? "enregistrer" : "terminer la séance"}.</p>`)}${actionsBas(sa.fin ? "Enregistrer" : "Terminer la séance", "bilanOk", M.effort === "")}`; }
+      ${actionsBas(sa.fin ? "Enregistrer" : "Terminer la séance", "bilanOk", M.effort === "")}`; }
 
     case "preciser": return fenetrePreciser(ctx, M, s, sa);
 
@@ -665,11 +667,10 @@ function fenetrePreciser(ctx, M, s, sa) {
     ${G.length ? G.map(g => h`<div class="prec-reussite"><div class="prec-titre">${pastille(g.t)}<b>${libelleVoie(g.t)}${g.voie ? "" : h` · ${g.t.disc === "Bloc" ? "bloc déjà fait" : "voie déjà faite"}${g.l.length > 1 ? ` × ${g.l.length}` : ""}`}</b><span class="ok-coche">${"✓ ".repeat(Math.min(g.l.length, 5)).trim()}</span></div>
       ${si(g.voie && !g.repetition, () => h`<label class="champ">Comment ?</label>${puces(g, "comment", COMMENT_COURT)}`)}${si(g.repetition, h`<p class="petit">Déjà réussie avant : une répétition.</p>`)}
       <label class="champ">Aisance</label>${puces(g, "aisance", Object.entries(AISANCES))}</div>`) : h`<p class="petit">Aucune réussite notée aujourd'hui.</p>`}
-    <label class="champ">Effort (1 = très facile, 10 = maximal)${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}
-    <label class="champ">Douleur après (0 = aucune)</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}
+    <label class="champ">Effort${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}${bornes("très facile", "maximal")}
+    <label class="champ">Douleur après</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}${bornes("aucune", "maximale")}
     ${si(M.apres > 0, () => liste("zone", ctx.data.zones.filter(z => z !== "Aucune"), M.zone, { label: "Zone", vide: "Choisir…" }))}
     <button class="fiche-ligne" data-act="precComplet"><span>Bilan complet</span><span class="val">›</span></button>
-    ${si(M.effort === "", h`<p class="a-choisir">Choisis l'effort (1 à 10) pour terminer le bilan.</p>`)}
     <div class="actions"><button data-act="precPlusTard">Plus tard</button><button class="principal" data-act="precOk" ${M.effort === "" ? "disabled" : ""}>Terminer le bilan</button></div>`;
 }
 // Enregistre les précisions choisies (style et essais viennent de « Comment ? », comme après une réussite)

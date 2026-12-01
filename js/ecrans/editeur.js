@@ -5,7 +5,9 @@ import { lignesDe, contenuDe, analyserLigne, texteDuree } from "../parseur.js";
 import { nouvelId, correspondanceCles, remapperSaisie } from "../programme.js";
 import { semaineDe, nomJour, duree as dureeTexte } from "../dates.js";
 
-const M = ctx => ctx.state.modal;
+// B15 (8.41) : l'éditeur est un écran à part entière (‹ pour revenir), plus une fenêtre plein écran posée sur la séance :
+// sur l'iPhone, une fenêtre longue ne défilait pas toujours. Son état est dans state.editeur.
+const M = ctx => ctx.state.editeur;
 const REPOS = [30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 420, 480, 600];
 const CHRONOS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600, 900, 1200, 1800, 2700, 3600];
 const FRACTIONS = [15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 420, 480, 600, 900];
@@ -17,9 +19,11 @@ const vide = n => ({ version: { type: "version", nom: "Variante" }, routine: { t
   grimpe: analyserLigne("3× Voie {voie} {effort}"), exo: analyserLigne("2× « Planche » {chrono 30s}"), course: analyserLigne("6× course lente {fractions 2min/2min}"), mesure: analyserLigne("Planche (s) {mesure planche} {récup}") })[n];
 
 export function ouvrir(ctx, { cible = null, contenu = "", date, activite = "Voie" }) {
-  ctx.ouvrirModal({ type: "editeur", cible, date: date || ctx.aujourdhui(), activite, lignes: lignesDe(contenu), texte: false, contenu });
+  ctx.state.editeur = { type: "editeur", cible, date: date || ctx.aujourdhui(), activite, lignes: lignesDe(contenu), texte: false, contenu };
+  ctx.ouvrir("editeur");
 }
 
+export const ecran = { rendre: ctx => M(ctx) ? { html: rendre(ctx), titre: h`<b>${M(ctx).cible ? "Modifier le plan" : "Nouvelle séance"}</b>` } : { html: h`<p class="petit centre">Rien à modifier.</p>`, titre: h`<b>Plan</b>` } };
 export function rendre(ctx) {
   const m = M(ctx), { data } = ctx, routines = [...new Set(data.routines.map(r => r.routine))];
   const pas = (i, champ, valeur, texte, pasMoins, pasPlus) => h`<span class="compteur"><button data-act="edNum" data-i="${i}" data-champ="${champ}" data-pas="${pasMoins}">−</button><span>${texte}</span><button data-act="edNum" data-i="${i}" data-champ="${champ}" data-pas="${pasPlus}">+</button></span>`;
@@ -46,12 +50,12 @@ export function rendre(ctx) {
           ${R("Genre", h`<select data-act="edGenreListe" data-i="${i}">${GENRES.map(([k, l]) => h`<option value="${k}" ${(e.genre || "") === k ? "selected" : ""}>${l}</option>`)}</select>`)}
           ${R("Durée", duree(i, "duree", e.duree, DUREES, "auto"))}
           ${si(e.erreurs && e.erreurs.length, h`<p class="petit rouge-txt">${e.erreurs.join(" · ")}</p>`)}`}</div>`; };
-  return h`<h2>${m.cible ? "Modifier le plan" : "Nouvelle séance"}</h2>
-    ${si(!m.cible, () => h`<div class="carte ed-entete">${R("Date", h`<input type="date" data-champ="date" value="${m.date}">`)}${R("Activité", liste("activite", data.listes.Activités || ["Voie", "Bloc", "Maison", "Course"], m.activite, { vide: null }))}</div>`)}
+  return h`<div class="editeur-ecran">
+    ${si(!m.cible, () => h`<div class="carte ed-entete">${R("Date", h`<input type="date" data-champ="date" value="${m.date}">`)}${R("Activité", liste("activite", data.listes.Activités || ["Voie", "Bloc", "Maison", "Course"], m.activite, { vide: null, act: "edListe" }))}</div>`)}
     ${m.texte ? h`<textarea data-champ="contenu" rows="12" class="code">${m.contenu}</textarea><p class="petit"><button class="lien" data-act="ouvrirAide" data-k="syntaxe">Syntaxe</button></p>`
       : h`<h3 class="ed-titre">Étapes</h3><div class="ed-lignes">${m.lignes.map(ligne)}${si(!m.lignes.length, h`<p class="petit">Aucune étape : ajoute-en une ci-dessous.</p>`)}</div>
         <div class="ed-ajout">${R("Ajouter", h`<select data-act="edAjoutListe"><option value="">+ une étape…</option>${Object.entries(NATURES).map(([k, l]) => h`<option value="${k}">${l}</option>`)}</select>`)}</div>`}
-    <div class="actions"><button data-act="edMode">${m.texte ? "Formulaire" : "Texte"}</button><button data-act="mFermer">Annuler</button><button class="principal" data-act="edOk">Enregistrer</button></div>`;
+    <div class="actions ed-actions"><button data-act="edMode">${m.texte ? "Formulaire" : "Texte"}</button><button data-act="edAnnuler">Annuler</button><button class="principal" data-act="edOk">Enregistrer</button></div></div>`;
 }
 
 const L = (ctx, d) => M(ctx).lignes[+d.i];
@@ -81,5 +85,7 @@ export const actions = {
     if (m.cible) { const map = correspondanceCles(ctx.seance(m.cible).contenu, contenu);          // les saisies déjà faites suivent leur ligne
       ctx.modifier("plan modifié", d => { d.ops.push({ id: nouvelId("o"), op: "set", cible: m.cible, contenu }); remapperSaisie(d.seances[m.cible], map); }); }
     else { const id = nouvelId("l"), sem = semaineDe(debut, m.date); ctx.modifier("séance créée", d => { d.ops.push({ id: nouvelId("o"), op: "set", cible: id, semaine: sem, jour: nomJour(m.date), activite: m.activite, phase: "Séance créée", contenu }); if (sem < 1) d.ops.push({ id: nouvelId("o"), op: "date", cible: id, date: m.date }); }); ctx.state.seanceId = id; }
-    ctx.fermerModal(); ctx.ouvrir("seance"); },
+    ctx.state.editeur = null; ctx.ouvrir("seance"); },
+  edAnnuler: ctx => { ctx.state.editeur = null; ctx.agir("retour"); },
+  edListe: (ctx, d, el) => { M(ctx)[d.champ] = el.value; },
 };
