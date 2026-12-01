@@ -5,7 +5,7 @@ import { programmeEffectif, clotureAutomatique, etapesSeance, activiteAffichee, 
 import { bilanComplet as calculerBilan } from "./analyse.js";
 import { construireExport } from "./export.js";
 import { creerSync, lireJeton, configValide } from "./sync.js";
-import { aujourdhui as dateDuJour, semaineDe } from "./dates.js";
+import { aujourdhui as dateDuJour, semaineDe, hm } from "./dates.js";
 import { $, h, brut, basculer, forcerOuvert, ico } from "./html.js";
 import { PALETTE } from "./salles.js";
 import { exercicesEffectifs } from "./bibliotheque.js";
@@ -17,7 +17,7 @@ import * as plus from "./ecrans/plus.js";
 import * as mur from "./ecrans/mur.js";
 import * as fenetres from "./ecrans/fenetres.js";
 
-export const APP_VERSION = "8.39";
+export const APP_VERSION = "8.40";
 const ECRANS = { seance, programme, progres, plus, salle: mur };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
 const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
@@ -42,7 +42,8 @@ const ctx = {
   seance: id => ctx.programme.find(s => s.id === id),
   saisie: id => store.doc.seances[id] || {},
   // Modifier la saisie d'une séance (crée l'entrée au besoin)
-  modifierSeance: (id, libelle, fn, opt) => store.modifier(libelle, d => { d.seances[id] = d.seances[id] || {}; fn(d.seances[id], d); }, opt),
+  modifierSeance: (id, libelle, fn, opt) => store.modifier(libelle, d => { d.seances[id] = d.seances[id] || {}; fn(d.seances[id], d);
+    try { seance.suivreEtape(ctx.programme.find(s => s.id === id), d.seances[id]); } catch { /* le suivi du temps d'étape ne doit jamais bloquer */ } }, opt),   // R3 : début de chaque étape
   modifier: (libelle, fn, opt) => store.modifier(libelle, fn, opt),
   rendre, ouvrir, ouvrirModal: m => { state.modal = m; rendre(false); }, fermerModal: () => { state.modal = null; rendre(false); },
   toast: (texte, annuler, bouton) => { state.toast = { texte, annuler, bouton, t: Date.now() }; rendreToast(); },    // bouton : { label, action } (ex. « Nouvelle voie »)
@@ -142,14 +143,23 @@ function rendreBande() {
   const chrono = T ? `${T.type === "repos" ? "Repos" : (T.phases[T.phase] || {}).label || "Chrono"} ${minuteur.resteTexte()} · ` : "";
   b.dataset.activite = nom; b.style.display = "flex"; document.body.classList.add("avec-bande");
   // B6 : pas d'« étape 0/0 » sur une séance sans étapes. A6 : le bouton reste le même, seul son texte change (un appui n'est plus perdu)
-  const nT = (sa.tentatives || []).length, etat = sa.mode === "noter" ? ` · noter seulement · ${nT} passage${nT > 1 ? "s" : ""}` : act.length ? ` · étape ${Math.min(faites + 1, act.length)}/${act.length}` : "";   // N1
+  const cE = act.length && sa.mode !== "noter" ? seance.etapeCourante(sa, act) : null, mE = cE ? Math.floor((Date.now() - seance.debutEtape(sa, cE)) / 60000) : 0;   // R3 : le temps de l'étape
+  const nT = (sa.tentatives || []).length, etat = sa.mode === "noter" ? ` · noter seulement · ${nT} passage${nT > 1 ? "s" : ""}` : act.length ? ` · étape ${Math.min(faites + 1, act.length)}/${act.length}${cE ? ` (${mE} min)` : ""}` : "";   // N1
   const txt = String(h`<b>${chrono}${nomSeance(s, sa)}</b>${etat} · ${min} min`), btn = b.querySelector(`button[data-id="${s.id}"]`);
   if (btn) { const t = btn.querySelector(".bande-txt"); if (t.innerHTML !== txt) t.innerHTML = txt; }
   else b.innerHTML = String(h`<button data-act="bandeOuvrir" data-id="${s.id}"><span class="bande-pt">▶</span><span class="bande-txt">${brut(txt)}</span><span class="bande-go">›</span></button>`);
   if (!bandeTick) bandeTick = setInterval(rendreBande, 1000);
 }
 // A10 : le temps de la séance avance tout seul (seul ce texte change, toutes les 15 s)
-setInterval(() => { for (const el of document.querySelectorAll("[data-chrono-debut]")) { const t = seance.texteChrono(+el.dataset.chronoDebut, +el.dataset.chronoPause, +el.dataset.chronoDuree); if (el.textContent !== t) el.textContent = t; } }, 15000);
+// R3 (8.40) : aussi le temps de la séance et de l'étape, l'heure de fin, et le remplissage de la frise et de la barre d'étape
+const ecrire = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+setInterval(() => { const now = Date.now();
+  for (const el of document.querySelectorAll("[data-chrono-debut]")) ecrire(el, seance.texteChrono(+el.dataset.chronoDebut, +el.dataset.chronoPause, +el.dataset.chronoDuree));
+  for (const el of document.querySelectorAll("[data-temps-depuis]")) ecrire(el, hm((now - +el.dataset.tempsDepuis - (+el.dataset.tempsPause || 0)) / 1000));
+  for (const el of document.querySelectorAll("[data-fin-debut]")) ecrire(el, seance.texteFin(+el.dataset.finDebut, +el.dataset.finPause, +el.dataset.finDuree));
+  for (const el of document.querySelectorAll("[data-remplir]")) el.style.width = `${Math.min(100, Math.round(100 * (now - +el.dataset.remplir) / 1000 / Math.max(60, +el.dataset.remplirDuree)))}%`;
+  for (const el of document.querySelectorAll("[data-remplir-lab]")) ecrire(el, `${Math.floor((now - +el.dataset.remplirLab) / 60000)}/${Math.round(+el.dataset.remplirDuree / 60)}`);
+}, 15000);
 function rendreToast() {
   const t = $("toast"); if (!state.toast) { t.style.display = "none"; return; }
   t.innerHTML = String(h`<span>${state.toast.texte}</span>${state.toast.bouton ? h`<button data-act="toastBouton">${state.toast.bouton.label}</button>` : ""}${state.toast.annuler ? h`<button data-act="toastAnnuler">Annuler</button>` : ""}`); t.style.display = "flex"; t.classList.toggle("sur-modal", !!state.modal);   // au-dessus d'une fenêtre ouverte (ex. ✕ dans l'historique d'une voie)

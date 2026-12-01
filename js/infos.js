@@ -13,7 +13,7 @@ export const INFOS = {
     "C'est la sauvegarde, et l'entrée de l'outil PC (grimpe.py rapport fichier.json).",
     "Dans Mail, vérifie que la pièce jointe « Grimpe-sauvegarde-….json » est bien là avant d'envoyer."]],
   lignesCot: ["Noter vite pendant la séance", [
-    "Une ligne par cotation prévue (et celles ajoutées avec « + une autre cotation »). Les pastilles sont les voies ou blocs en place de cette cotation dans la salle : touche-en une pour Réussi ou Raté. Le passage va dans son historique et compte pour la cotation.",
+    "Une ligne par cotation prévue (et celles ajoutées avec « + Cote »). Les pastilles sont les voies ou blocs en place de cette cotation dans la salle : touche-en une pour Réussi ou Raté. Le passage va dans son historique et compte pour la cotation.",
     "Repères : ✓ déjà réussie, ✗ et le nombre d'essais pour un projet, ★ à essayer. Bord plus épais : déjà grimpée aujourd'hui.",
     "Les petits ✓ ✗ en bout de ligne : une voie ou un bloc qui n'est pas (encore) dans l'app. « + Nouvelle voie » l'ajoute pour de bon ; « Autre voie… » cherche dans toute la salle (couleur, état, niveau)."]],
   feux: ["Feux verts", [

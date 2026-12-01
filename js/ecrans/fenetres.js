@@ -668,7 +668,7 @@ function fenetrePreciser(ctx, M, s, sa) {
     <label class="champ">Effort (1 = très facile, 10 = maximal)${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}
     <label class="champ">Douleur après (0 = aucune)</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}
     ${si(M.apres > 0, () => liste("zone", ctx.data.zones.filter(z => z !== "Aucune"), M.zone, { label: "Zone", vide: "Choisir…" }))}
-    <button class="fiche-ligne" data-act="precComplet"><span>Bilan complet (heures, notes, grille)</span><span class="val">›</span></button>
+    <button class="fiche-ligne" data-act="precComplet"><span>Bilan complet</span><span class="val">›</span></button>
     ${si(M.effort === "", h`<p class="a-choisir">Choisis l'effort (1 à 10) pour terminer le bilan.</p>`)}
     <div class="actions"><button data-act="precPlusTard">Plus tard</button><button class="principal" data-act="precOk" ${M.effort === "" ? "disabled" : ""}>Terminer le bilan</button></div>`;
 }

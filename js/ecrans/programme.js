@@ -19,7 +19,7 @@ export function rendre(ctx) {
   // Un bout du programme de départ qui porte le même nom qu'un bloc construit (ex. semaine 1 avant B1) : à part, « Avant le bloc »
   for (const ph of phases) ph.avant = !ph.id && phases.some(x => x.id && x.bloc === ph.bloc);
   const proch = prochaineSeance(ctx, auj);
-  let out = h`<div class="barre-prog"><button class="petit-btn btn-nav" data-act="semaineAujourdhui">Cette semaine</button>${proch ? h`<button class="petit-btn btn-nav btn-prochaine" data-act="ouvrirSeance" data-id="${proch.id}">Prochaine séance <span class="petit">${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</span></button>` : ""}<button class="petit-btn btn-ajout" data-act="creationOuvrir">+ Séance</button></div>${carteRestaurer(ctx)}${carteSauvegarde(ctx)}${carteModele(ctx, wNow)}${carteBilanBloc(ctx, wNow)}${carteHier(ctx)}${cartesAPreciser(ctx)}${carteAujourdhui(ctx, auj)}`;   // la barre d'abord : toujours en haut
+  let out = h`<div class="barre-prog"><button class="petit-btn btn-nav" data-act="semaineAujourdhui">Cette semaine</button>${proch ? h`<button class="petit-btn btn-nav btn-prochaine" data-act="ouvrirSeance" data-id="${proch.id}">Prochaine <span class="petit">${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</span></button>` : ""}<button class="petit-btn btn-ajout" data-act="creationOuvrir">+ Séance</button></div>${carteRestaurer(ctx)}${carteSauvegarde(ctx)}${carteModele(ctx, wNow)}${carteBilanBloc(ctx, wNow)}${carteHier(ctx)}${cartesAPreciser(ctx)}${carteAujourdhui(ctx, auj)}`;   // la barre d'abord : toujours en haut
   // Les blocs (B1, B2…) : une carte par bloc, son état se voit (en cours : ouvert, bord ocre ; terminé : atténué ; à venir : pointillés).
   // Dedans, une ligne par semaine, avec la phase en pastille de couleur (mêmes couleurs que l'assistant).
   for (const ph of phases) {
@@ -146,15 +146,16 @@ function semaineDetail(ctx, w, sem, auj) {
   const dim = ajouterJours(lundi, 6), hors = (doc.passagesAnciens || []).filter(p => p.date && p.date >= lundi && p.date <= dim);
   const ligneHors = hors.length ? h`<button class="item ligne-hors" data-act="ouvrirVue" data-vue="historique"><span>Hors séance · ${hors.length} passage${hors.length > 1 ? "s" : ""}${(n => n ? ` · ${n} réussi${n > 1 ? "s" : ""}` : "")(hors.filter(p => p.res === "ok").length)}</span><span class="petit">voir ›</span></button>` : "";
   return h`${si(bilanSem, h`<p class="bilan-sem">${bilanSem}</p>`)}${ligneHors}${si(aFaire.length, () => h`<div class="a-faire"><b>À faire</b><div class="liste">${aFaire}</div></div>`)}<div class="jours">${jours.map(x => h`<div class="jour ${x.d === auj ? "auj" : ""}">${x.seances.length === 1 ? h`<button class="jour-nom jour-btn" data-act="ouvrirSeance" data-id="${x.seances[0].id}">${x.j.slice(0, 3)}<br><span class="petit">${x.d.slice(8, 10)}</span></button>` : h`<div class="jour-nom">${x.j.slice(0, 3)}<br><span class="petit">${x.d.slice(8, 10)}</span></div>`}
-      ${x.seances.map(s => { const e = etatSeance(s, ctx.saisie(s.id), auj); const a = activiteAffichee(s, ctx.saisie(s.id)); return h`<button class="pastille-seance etat-${e}" data-act="ouvrirSeance" data-appui="seanceMenu" data-id="${s.id}" data-activite="${a}" aria-label="${nomSeance(s, ctx.saisie(s.id))}">${ICONE[e] || a[0]}</button>`; })}</div>`)}</div>
-    ${(() => { const cle = `liste-sem-${w}`, ouverte = ctx.state.ouverts.has(cle);       // D4 : la bande des jours d'abord ; la liste des séances, repliée, en dessous
-      return h`<button class="liste-sem-pli" data-act="plier" data-k="${cle}" aria-expanded="${ouverte ? "true" : "false"}"><span class="pli-fleche">${ouverte ? "▾" : "▸"}</span> ${ouverte ? "Masquer le détail" : `Détail des ${sem.length} séance${sem.length > 1 ? "s" : ""}`}</button>${si(ouverte, () => h`${sem.map(s => { const sa = ctx.saisie(s.id), e = etatSeance(s, sa, auj), t = sa.tentatives || [], et = etapesSeance(s, sa);
-      const a = activiteAffichee(s, sa);
-      return h`<div class="carte-seance-cadre"><button class="carte-seance etat-${e}" data-act="ouvrirSeance" data-appui="seanceMenu" data-id="${s.id}" data-activite="${a}">
-        <span class="cs-gauche"><b>${nomSeance(s, sa)}${s.bonus ? h` <span class="tag-bonus">bonus</span>` : ""}</b><span class="petit">${court(s.date)}${s.dateFixee ? " (déplacée)" : ""} · ≈ ${hm(dureeSeance(s, et, data, doc.reglages))}</span></span>
-        <span class="cs-droite">${e === "faite" ? h`✓ ${sa.effort ? `effort ${sa.effort}` : ""}${t.length ? ` · ${t.filter(reussi).length}/${t.length}` : ""}` : e === "abilan" ? "✓ bilan ?" : e === "sautee" ? "✗ sautée" : e === "encours" ? "● en cours" : e === "passee" ? "? passée" : e === "aujourdhui" ? "aujourd'hui" : ""}</span></button><button class="cs-menu" data-act="seanceMenu" data-id="${s.id}" aria-label="Options de la séance">⋯</button></div>`; })}`)}`; })()}
+      ${x.seances.map(s => { const sa = ctx.saisie(s.id), e = etatSeance(s, sa, auj), a = activiteAffichee(s, sa), t = sa.tentatives || [];
+        // R4 (8.40) : la bande dit tout — durée (prévue, ou réelle si faite), résultat, bonus, déplacée ; appui long : le menu de la séance
+        const dur = (e === "faite" || e === "abilan") && sa.debut && sa.fin ? Math.round(sa.duree != null ? sa.duree * 60 : (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 1000) : dureeSeance(s, etapesSeance(s, sa), data, doc.reglages);
+        return h`<div class="jour-seance"><button class="pastille-seance etat-${e} ${s.bonus ? "bonus" : ""}" data-act="ouvrirSeance" data-appui="seanceMenu" data-id="${s.id}" data-activite="${a}" aria-label="${nomSeance(s, sa)}">${ICONE[e] || a[0]}</button>
+          <span class="jour-duree">${hmCourt(dur)}</span>${si(e === "faite" && t.length, h`<span class="jour-res">${t.filter(reussi).length}/${t.length}</span>`)}${si(s.bonus, h`<span class="jour-mot">bonus</span>`)}${si(s.dateFixee, h`<span class="jour-mot">déplacée</span>`)}</div>`; })}</div>`)}</div>
+    <p class="petit jours-aide">Appui : ouvrir · appui long : options (bilan, déplacer, copier…)</p>
 `;
 }
+// « 1 h 22 » → « 1h22 », « 37 min » → « 37 min » : tient sous une pastille
+const hmCourt = sec => hm(sec).replace(" h ", "h");
 
 export function menuEcran(ctx) { const carte = !!document.querySelector("#ecran .carte-modele [data-act=assistantOuvrir], #ecran .carte-bilan-bloc [data-act=assistantOuvrir]");   // pas de doublon avec la page
   return { titre: "Programme", items: [{ label: "Hors séance…", act: "ouvrirVue", data: { vue: "historique" } },

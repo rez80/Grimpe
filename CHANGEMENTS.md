@@ -2,6 +2,15 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.40 — lisibilité
+- **Consignes en évidence** : tout en haut de la séance, avant, pendant et après, dans une carte ocre avec leur nombre ; ouvertes avant la séance, repliées pendant. Repliées, l'étape en cours rappelle la consigne qui la concerne.
+- **Chrono visible** : en haut de la séance, le temps total en grand, et « Étape 2/7 · 6 min / 16 » à droite. Le segment de l'étape en cours se remplit dans la frise, avec son temps quand il y a la place ; la bande « En cours » affiche aussi le temps de l'étape. La fin estimée est donnée avant de commencer (« fin vers 19:40 »).
+- **Barre de progression de l'étape** : sous son titre, ce qui est noté sur ce qui est prévu, ou le temps écoulé pour une étape chronométrée.
+- **Boutons harmonisés** : trois tailles (principal, secondaire, petit) et noms plus courts : « Noter seulement », « Déjà faite », « ✎ Plan », « + Cote », « + Nouveau », « Autres… », « Bilan complet ».
+- **Semaine** : la bande des jours remplace la liste détaillée des séances. Sous chaque séance : sa durée (réelle si faite), le résultat (réussis/total), « bonus » ou « déplacée ». Appui : ouvrir ; appui long : le menu (bilan, déplacer, copier…). La semaine en cours est teintée, le jour du jour encadré.
+- **Couleurs** : Progrès en tuiles teintées avec icônes, sections repliables avec en-tête de couleur ; même traitement pour Plus, la Bibliothèque et l'Aide.
+- **Effort et douleur** : les échelles de 0 à 10 vont du vert au rouge.
+
 ## 8.39 — documentation, restauration annulable, app plus légère
 - **LISEZMOI réécrit** : il décrit l'app telle qu'elle est ; l'historique des versions est dans ce fichier.
 - **Annuler une restauration** : avant de remplacer tes données par une sauvegarde (fichier, texte collé ou GitHub), l'app garde une copie de ce qu'elle avait, à part, sur le téléphone. Juste après, le message « Sauvegarde restaurée » propose « Annuler la restauration » ; plus tard, le bouton est dans Plus › Sauvegarde › Fichier. Une seule fois : la copie est effacée quand on s'en sert.

@@ -16,7 +16,14 @@ export const choix = (act, valeurs, actuel, extra = {}) => h`<div class="choix $
   const [val, label] = Array.isArray(v) ? v : [v, v];
   return h`<button data-act="${act}" data-valeur="${val}" ${brut(Object.entries(extra.data || {}).map(([k, x]) => `data-${k}="${esc(x)}"`).join(" "))} class="${String(actuel) === String(val) ? "choisi" : ""}">${label}</button>`; })}</div>`;
 // Échelle 0..n
-export const echelle = (act, n, actuel, { de = 1, data = {} } = {}) => choix(act, Array.from({ length: n - de + 1 }, (_, i) => String(i + de)), actuel, { classe: "echelle", data });
+// R8 (8.40) : chaque valeur a sa couleur, du vert (facile, aucune douleur) au rouge (maximal) ; la valeur choisie est pleine et entourée
+const DEGRADE = [[0x2E, 0x9E, 0x6B], [0xE8, 0xB0, 0x4B], [0xC9, 0x48, 0x3B]];
+export const couleurEchelle = (i, de, n) => { const t = n > de ? (i - de) / (n - de) : 0, [a, b, u] = t <= .5 ? [DEGRADE[0], DEGRADE[1], t / .5] : [DEGRADE[1], DEGRADE[2], (t - .5) / .5];
+  return "#" + a.map((x, k) => Math.round(x + (b[k] - x) * u).toString(16).padStart(2, "0")).join(""); };
+// (les échelles sur 10 sont l'effort et la douleur ; les autres, des nombres, restent neutres)
+export const echelle = (act, n, actuel, { de = 1, data = {} } = {}) => n !== 10 ? choix(act, Array.from({ length: n - de + 1 }, (_, i) => String(i + de)), actuel, { classe: "echelle", data })
+  : h`<div class="choix echelle echelle-c">${Array.from({ length: n - de + 1 }, (_, k) => k + de).map(v =>
+  h`<button data-act="${act}" data-valeur="${v}" ${brut(Object.entries(data).map(([k, x]) => `data-${k}="${esc(x)}"`).join(" "))} class="${String(actuel) === String(v) ? "choisi" : ""}" style="--e:${couleurEchelle(v, de, n)}">${v}</button>`)}</div>`;
 // Liens « Exercice » → boutons vers la fiche
 export const lier = (texte, exercices) => brut(esc(texte).replace(/«\s*(.+?)\s*»/g, (tout, nom) => {
   const n = nom.toLowerCase(), k = exercices.findIndex(x => x.nom.toLowerCase() === n || (x.base && x.base.toLowerCase() === n));   // une fiche renommée garde son ancien nom
@@ -67,9 +74,11 @@ export const ouvert = (cle, defaut = false) => { const r = lireReplis(); return 
 export function basculer(cle, defaut = false) { const r = lireReplis(); r[cle] = !ouvert(cle, defaut); try { localStorage.setItem(CLE_REPLIS, JSON.stringify(r)); } catch { /* ignore */ } }
 export function forcerOuvert(cle) { const r = lireReplis(); r[cle] = true; try { localStorage.setItem(CLE_REPLIS, JSON.stringify(r)); } catch { /* ignore */ } }
 // pli(clé, ouvert par défaut ?, titre, contenu (fonction), { resume, classe, toujours })  — « toujours » : ouvert de force (mode Ranger, recherche…)
+// R5 (8.40) : les sections de Progrès ont une icône dans une pastille de leur couleur
+const ICONES_PLI = { "pg-projets": "prise", "pg-feux": "cible", "pg-niveau": "progres", "pg-travailler": "ampoule", "pg-charge": "repos", "pg-meilleures": "calendrier", "pg-douleurs": "alerte", "pg-mesures": "regle" };
 export function pli(cle, defaut, titre, contenu, { resume = "", classe = "", toujours = false } = {}) {
-  const o = toujours || ouvert(cle, defaut);
-  return h`<section class="pli-bloc ${classe} ${o ? "ouvert" : ""}"><button class="pli-tete" data-act="replier" data-cle="${cle}" data-defaut="${defaut ? "1" : ""}" aria-expanded="${o ? "true" : "false"}"><span class="pli-fleche">${o ? "▾" : "▸"}</span><span class="pli-titre">${titre}</span>${resume ? h`<span class="pli-resume">${resume}</span>` : ""}</button>${o ? h`<div class="pli-corps">${contenu()}</div>` : ""}</section>`;
+  const o = toujours || ouvert(cle, defaut), ic = ICONES_PLI[cle];
+  return h`<section class="pli-bloc ${classe} ${o ? "ouvert" : ""}"><button class="pli-tete" data-act="replier" data-cle="${cle}" data-defaut="${defaut ? "1" : ""}" aria-expanded="${o ? "true" : "false"}"><span class="pli-fleche">${o ? "▾" : "▸"}</span>${ic ? h`<span class="pli-ico">${ico(ic)}</span>` : ""}<span class="pli-titre">${titre}</span>${resume ? h`<span class="pli-resume">${resume}</span>` : ""}</button>${o ? h`<div class="pli-corps">${contenu()}</div>` : ""}</section>`;
 }
 
 // =====================================================================

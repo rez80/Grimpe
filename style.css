@@ -856,7 +856,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.39"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.40"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1207,3 +1207,60 @@ body:has(.barre-seance .bs-etape) #toast { bottom: calc(var(--hauteur-onglets, 5
 .noter-seul-cotes .ligne-cot .anon.n2 { grid-template-columns: 52px 52px; } .noter-seul-cotes .ligne-cot .anon.n3 { grid-template-columns: 46px 46px 46px; }
 .noter-seul-cotes .cot-lib { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .noter-seul-cotes .cot-voir { min-height: 30px; padding: 2px 8px; font-size: var(--t-s); font-weight: 600; background: var(--carte); color: var(--accent); border: 1.5px solid var(--accent); border-radius: var(--r-s); }
+
+/* ===== 8.40 · lisibilité (retours de Red) ===== */
+/* R2 : trois tailles de boutons — grand 48 px (barre du bas, bouton principal), moyen 40 px, petit 32 px (puces, outils) */
+:root { --h-grand: 48px; --h-moyen: 40px; --h-petit: 32px; }
+button.gros, .depart-2 .gros, .barre-seance .bs-etape button { min-height: var(--h-grand); }
+.barre-seance .bs-ligne:not(.bs-etape) button, .liens-bandeau .petit-blanc, .barre-prog .petit-btn { min-height: var(--h-moyen); }
+.petit-btn, .btn-voile, .voies-outils .btn-voile, .noter-seul-outils .petit-btn, .ec-outils button, .plan-int > .plan-modifier, .cot-voir { min-height: var(--h-petit); }
+/* R1 : les consignes, une carte ocre, toujours tout en haut, avec leur nombre */
+.pli-bloc.carte.pli-consignes { --lis: var(--ocre); background: color-mix(in srgb, var(--ocre) 22%, var(--carte)); border: 1.5px solid var(--ocre); }
+.pli-bloc.carte.pli-consignes > .pli-tete { background: none; }
+.pli-consignes .pli-titre { display: flex; align-items: center; gap: 6px; color: #6b4a10; }
+.pli-consignes .nb-consignes { font-size: var(--t-s); font-weight: 700; background: var(--carte); color: #6b4a10; border-radius: 10px; padding: 0 8px; }
+.pli-consignes .pli-resume { color: #6b4a10; }
+.pli-consignes .consignes .info { padding: 4px 0; }
+html.sombre .pli-bloc.carte.pli-consignes { background: color-mix(in srgb, var(--ocre) 25%, var(--carte)); }
+html.sombre .pli-consignes .pli-titre, html.sombre .pli-consignes .pli-resume { color: #FFD48A; } html.sombre .pli-consignes .nb-consignes { color: #FFD48A; }
+/* R3 : le temps de la séance en grand, l'étape à droite ; la frise se remplit sur l'étape en cours */
+.ec-chrono { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 6px 0 4px; color: #fff; }
+.ec-chrono .petit { display: block; font-size: var(--t-xs); color: rgba(255,255,255,.9); }
+.ec-chrono .ec-ch-g b { font-size: 32px; line-height: 1; font-weight: 800; }
+.ec-chrono .ec-ch-d { text-align: right; } .ec-chrono .ec-ch-d b { font-size: var(--t-xl); line-height: 1.05; }
+.ec-chrono small { font-size: var(--t-m); font-weight: 600; opacity: .9; }
+.carte.encours.ec-tete-seance .frise { height: 20px; }
+.frise-seg.remplie { position: relative; background: color-mix(in srgb, var(--g) 35%, #fff) !important; opacity: 1 !important; }
+.frise-seg .frise-rempli { position: absolute; left: 0; top: 0; bottom: 0; background: var(--g); transition: width .6s; }
+.frise-seg .frise-lab { position: relative; font-weight: 700; }
+/* R10 : la barre d'avancement de l'étape en cours */
+.ec-prog { height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; margin: 6px 0 2px; }
+.ec-prog i { display: block; height: 100%; background: #fff; transition: width .6s; }
+/* R4 · R9 : la semaine en cours bien marquée ; la bande des jours dit tout (durée, résultat, bonus) */
+.bloc-prog .semaine.courante { border: 1.5px solid var(--ocre); border-radius: var(--r-m); background: color-mix(in srgb, var(--ocre) 14%, var(--carte)); }
+.jours .jour.auj { background: var(--carte); outline: 2px solid var(--accent); outline-offset: -2px; }
+.jours .jour.auj .jour-nom { color: var(--accent); font-weight: 700; }
+.jour-seance { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.jour-duree { font-size: 10px; line-height: 1.15; color: var(--texte-2); white-space: nowrap; }
+.jour-res { font-size: 10px; font-weight: 700; color: var(--ok-txt); }
+.jour-mot { font-size: 10px; color: var(--texte-2); }
+.pastille-seance.bonus { border-style: dashed !important; }
+.jours-aide { text-align: center; margin: 2px 0 6px; }
+/* R5 · R6 : les couleurs se voient — en-têtes et tuiles teintés, icône dans une pastille de couleur */
+.pli-bloc.carte { border: 1.5px solid color-mix(in srgb, var(--lis, var(--ocre)) 75%, transparent); border-left-width: 1.5px; overflow: hidden; }
+.pli-bloc.carte > .pli-tete { background: color-mix(in srgb, var(--lis, var(--ocre)) 14%, var(--carte)); border-radius: 0; }
+.pli-ico { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--lis, var(--ocre)); color: #fff; }
+.pli-ico .ico-svg { width: 16px; height: 16px; }
+.tuile-bord { background: color-mix(in srgb, var(--t) 13%, var(--carte)); border: 1.5px solid var(--t); }
+.tuile-bord .tb-titre { display: flex; align-items: center; gap: 8px; }
+.tb-ico { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--t); color: #fff; }
+.tb-ico .ico-svg { width: 16px; height: 16px; }
+.menu-plus .tuile { background: color-mix(in srgb, var(--t, var(--ocre)) 12%, var(--carte)); border: 1.5px solid var(--t, var(--ocre)); box-shadow: none; }
+.menu-plus .tuile .ico { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; background: var(--t, var(--ocre)); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.menu-plus .tuile .ico .ico-svg { width: 18px; height: 18px; }
+.menu-plus .tuile[data-vue="biblio"] { --t: #3FA066; } .menu-plus .tuile[data-vue="sauvegarde"] { --t: var(--voie); }
+.menu-plus .tuile[data-vue="reglages"] { --t: var(--gris); } .menu-plus .tuile[data-vue="aide"] { --t: var(--ocre); } .menu-plus .tuile[data-vue="calendrier"] { --t: #7B5EA7; }
+.cat-bloc .pli-bloc.carte > .pli-tete { background: color-mix(in srgb, var(--cat) 14%, var(--carte)); }
+/* R8 : effort et douleur, du vert au rouge ; la valeur choisie, pleine et entourée */
+.echelle-c button { background: color-mix(in srgb, var(--e) 16%, var(--carte)); border: none; border-bottom: 4px solid var(--e); color: var(--texte); font-weight: 600; }
+.echelle-c button.choisi { background: var(--e); color: #fff; border: 2px solid var(--texte); font-weight: 800; }
