@@ -81,7 +81,8 @@ function idb(nom = "grimpe") {
   const ouvrir = () => new Promise((ok, ko) => { const r = indexedDB.open(nom, 1);
     r.onupgradeneeded = () => r.result.createObjectStore("docs"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
   const req = (mode, f) => ouvrir().then(db => new Promise((ok, ko) => { const tx = db.transaction("docs", mode), q = f(tx.objectStore("docs"));
-    q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); tx.oncomplete = () => db.close(); }));
+    q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); tx.oncomplete = () => db.close();
+    tx.onabort = () => { ko(tx.error || new Error("écriture annulée")); try { db.close(); } catch { /* déjà fermée */ } }; }));   // A3 : stockage plein → la transaction est annulée (sans ça, la promesse restait en attente)
   return { async lire() { return (await req("readonly", s => s.get("doc"))) || null; },
            async ecrire(d) { await req("readwrite", s => s.put(d, "doc")); } };
 }
@@ -91,12 +92,13 @@ export async function adaptateurParDefaut() {
   return memoire();
 }
 
-export async function ouvrirStore(adaptateur, { instantanes = 30 } = {}) {
+export async function ouvrirStore(adaptateur, { instantanes = 30, surErreur = null } = {}) {
   const ad = adaptateur || await adaptateurParDefaut();
   let doc = migrer((await ad.lire()) || documentVide());
   const pile = [], abonnes = [];
   let chaine = Promise.resolve();
-  const sauver = () => { chaine = chaine.then(() => ad.ecrire(doc)).catch(e => console.error("Sauvegarde impossible", e)); return chaine; };
+  // A3 : un échec d'écriture sur le téléphone est signalé (surErreur), plus seulement écrit dans la console
+  const sauver = () => { chaine = chaine.then(() => ad.ecrire(doc)).catch(e => { console.error("Enregistrement impossible", e); if (surErreur) try { surErreur(e); } catch { /* ignore */ } }); return chaine; };
   const prevenir = l => abonnes.forEach(f => f(doc, l));
   const store = {
     get doc() { return doc; },

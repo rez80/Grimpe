@@ -51,11 +51,20 @@ function demarrerTick() { clearInterval(tick); tick = setInterval(() => { if (!T
 
 export function maj() {
   const m = $("minuteur"); if (!m) return;
-  if (!T) { m.classList.remove("plein", "pastille", "repos"); m.innerHTML = ""; return; }
+  if (!T) { m.classList.remove("plein", "pastille", "repos"); m.innerHTML = ""; delete m.dataset.cle; return; }
   if (!m.classList.contains("plein") && !m.classList.contains("pastille")) m.classList.add("pastille");
   const r = reste(), p = T.phases[T.phase], frac = T.total ? 1 - r / T.total : 0, circ = 2 * Math.PI * 27;
   m.classList.toggle("repos", T.type === "repos");
   const suivant = T.phase + 1 < T.phases.length ? T.phases[T.phase + 1].label : T.boucle < T.boucles ? `${T.phases[0].label} (${T.boucle + 1}/${T.boucles})` : "";
+  // A6 : 4 fois par seconde, seuls le temps, l'anneau et l'heure de fin changent. Les boutons ne sont redessinés que si la phase, la pause
+  // ou le type changent : un appui sur −30, Pause, +30 ou Passer n'est plus perdu entre l'appui et le relâchement.
+  const cle = JSON.stringify([T.type, T.phase, T.boucle, T.boucles, p.label, suivant, T.restePause != null, !!heureFin()]);
+  if (m.dataset.cle === cle && m.querySelector(".mn-temps")) {
+    m.querySelector(".mn-temps").textContent = mmss(Math.ceil(r));
+    m.querySelector(".mn-anneau .arc").style.strokeDashoffset = circ * (1 - frac);
+    const f = m.querySelector(".mn-fin"); if (f && heureFin()) f.textContent = `jusqu'à ${hhmm(heureFin())}`;
+    return; }
+  m.dataset.cle = cle;
   m.innerHTML = h`
     <button class="mn-x" data-act="mnArreter" aria-label="Arrêter">✕</button>
     <div class="mn-corps" data-act="mnPlein">

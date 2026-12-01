@@ -26,6 +26,8 @@ export function courant(ctx) {
   if (s) state.seanceId = s.id;
   return s;
 }
+// A10 : le temps de la séance (« 42 min · fin ≈ 20:10 »), recalculé chaque minute par app.js sans redessiner l'écran
+export const texteChrono = (debut, pause, duree) => { const ecoule = (Date.now() - debut - pause) / 1000; return `${hm(ecoule)} · fin ≈ ${hhmm(Date.now() + Math.max(0, duree - ecoule) * 1000)}`; };
 export const actives = etapes => etapes.filter(e => e.type !== "info");
 // Une étape se coche (case ✓) ; une action répétée hors grimpe se compte en ronds (2/3) ; une étape de grimpe est faite quand on la coche
 // ou quand tous ses passages sont notés. Rien n'est obligatoire : c'est un repère, les analyses n'en dépendent pas.
@@ -107,7 +109,7 @@ export function rendre(ctx) {
     const emoji = ({ vert: "🙂", orange: "😐", rouge: "😣" })[fj] || "";
     out = h`${out}${consignes()}<div class="carte encours" data-activite="${nom}">
       <div class="encours-tete"><span class="encours-nom">${sa.recup && emoji ? h`<span class="forme-choisie" aria-label="Forme du jour">${emoji}</span> ` : ""}<b>${nomSeance(s, sa)}</b> <span class="petit">${s.phase}</span></span>${choixSalleListe()}</div>
-      <div class="encours-temps"><span class="petit">${hm(ecoule)} · fin ≈ ${hhmm(Date.now() + Math.max(0, duree - ecoule) * 1000)}</span>${si(!sa.recup, h`<span class="forme-mini"><span class="petit">Forme ?</span><button data-act="forme" data-f="bien" aria-label="Bien">🙂</button><button data-act="forme" data-f="moyen" aria-label="Moyen">😐</button><button data-act="forme" data-f="pastop" aria-label="Pas top">😣</button></span>`)}</div>
+      <div class="encours-temps"><span class="petit" data-chrono-debut="${sa.debut}" data-chrono-pause="${sa.pauseTotale || 0}" data-chrono-duree="${duree}">${texteChrono(sa.debut, sa.pauseTotale || 0, duree)}</span>${si(!sa.recup, h`<span class="forme-mini"><span class="petit">Forme ?</span><button data-act="forme" data-f="bien" aria-label="Bien">🙂</button><button data-act="forme" data-f="moyen" aria-label="Moyen">😐</button><button data-act="forme" data-f="pastop" aria-label="Pas top">😣</button></span>`)}</div>
       ${frise(ctx, s, sa, etapes, toutFait ? null : courante)}
       ${toutFait || !courante ? h`<div class="tout-fait"><b>✓ Toutes les étapes sont faites</b><span class="petit">Bravo ! Il reste le bilan : effort, douleur, et ce que tu as grimpé.</span></div>
           <button class="gros principal" data-act="bilanOuvrir">${ico("stop")} Terminer la séance</button>`
@@ -179,7 +181,7 @@ function badgeCot(ctx, g) { const s = courant(ctx), sa = s ? ctx.saisie(s.id) : 
 const titreDe = e => e.type === "routine" ? e.nom : titreAction(e);
 function detailEtape(ctx, e) { const { data } = ctx;
   return e.type === "routine" ? h`<ol class="routine">${data.routines.filter(r => r.routine === e.nom).map(r => h`<li><b>${r.etape}</b>${r.duree ? h` <span class="petit">${hm(r.duree)}</span>` : ""}<div class="petit">${lier(r.quoi, data.exercices)}</div></li>`)}</ol>`
-    : h`<div class="texte">${e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(e.texte, data.exercices)}${e.grimpe && e.grimpe.cot ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}${e.feu ? feuBadge(ctx, e.feu) : ""}</div>`; }
+    : h`<div class="texte">${e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(e.texte, data.exercices)}${e.grimpe && e.grimpe.cot ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}</div>`; }
 function ligneEtape(ctx, s, sa, e, num, actuelle, enCours) {
   const { data, state } = ctx, ouverte = state.ouverts.has("e" + e.k), finie = etapeFinie(sa, e);
   const genre = e.type === "routine" ? e.genre || "echauffement" : e.genre, titre = e.type === "routine" ? e.nom : titreAction(e), duree = dureeEtape(e, s, data, ctx.doc.reglages);
@@ -195,13 +197,9 @@ function ligneEtape(ctx, s, sa, e, num, actuelle, enCours) {
     </div>
     ${si(ouverte, h`<div class="etape-detail">
       ${e.type === "routine" ? h`<ol class="routine">${data.routines.filter(r => r.routine === e.nom).map(r => h`<li><b>${r.etape}</b>${r.duree ? h` <span class="petit">${hm(r.duree)}</span>` : ""}<div class="petit">${lier(r.quoi, data.exercices)}</div></li>`)}</ol>`
-        : h`<div class="texte">${e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(e.texte, data.exercices)}${e.grimpe && e.grimpe.cot ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}${e.feu ? feuBadge(ctx, e.feu) : ""}</div>`}
+        : h`<div class="texte">${e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(e.texte, data.exercices)}${e.grimpe && e.grimpe.cot ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}</div>`}
       <div class="actions-etape">${boutonsEtape(ctx, s, sa, e, false)}${si(enCours && !actuelle, h`<button data-act="allerA" data-k="${e.k}">J'en suis là</button>`)}</div></div>`)}
   </div>`;
-}
-function feuBadge(ctx, cible) {
-  const f = ctx.bilan.feux.find(x => ({ "5c": "voie5c", "6a": "voie6a", "6A": "bloc6" })[cible] === x.id); if (!f) return "";
-  return h` <span class="badge ${f.ok ? "vert" : "gris"}">${f.ok ? "feu vert ✓" : "feu vert pas encore"} ${cible}</span>`;
 }
 
 // --- Frise : le déroulé prévu, une case par étape, largeur = durée, couleur = type ; faites atténuées, en cours entourée ---
@@ -232,13 +230,17 @@ function cotationsBase(ctx, etapes, disc, salle = null) {
   const cibles = [...new Set(etapes.filter(e => e.grimpe && e.grimpe.disc === disc && e.grimpe.cot).map(e => e.grimpe.cot))];
   if (cibles.length) return cibles;
   // Pas de cible de cette discipline dans la séance (ex. des blocs dans une séance voie) : 4 cotations autour de ton niveau
+  const { l, i } = niveauDans(ctx, disc, salle);
+  return l.slice(Math.max(0, i - 1), Math.max(0, i - 1) + 4);
+}
+// Ton niveau et sa place dans la liste des cotes (celles de la salle, sinon l'échelle de l'app)
+function niveauDans(ctx, disc, salle) {
   const ech = ctx.data.echelles[disc] || [], bloc = (ctx.doc.blocs || []).filter(b => b.plan && b.plan.depart).pop();
   const niv = (ctx.bilan.consolides[`${disc}-Vertical`] || {}).niveau || (bloc && bloc.plan.depart[disc]) || (disc === "Bloc" ? "4" : "5a");
   const c = salle ? cotationDe(salle, disc) : null;
   const l = c && c.mode === "liste" && c.liste.length ? [...new Set(c.liste.filter(x => x.app).map(x => String(x.app)))].sort((a, b) => ech.indexOf(a) - ech.indexOf(b))   // celles de la salle
     : ech.filter(x => !x.endsWith("+") || x === niv);
-  const i = Math.max(0, l.findIndex(x => ech.indexOf(x) >= ech.indexOf(niv)));
-  return l.slice(Math.max(0, i - 1), Math.max(0, i - 1) + 4);
+  return { l, i: Math.max(0, l.findIndex(x => ech.indexOf(x) >= ech.indexOf(niv))) };
 }
 // --- La carte des voies, courte : la salle · « + Noter un passage » · tes cibles · voie déjà faite (cotations, un appui) · aujourd'hui, par voie · le mur ---
 const tuileVoie = (ctx, salle, v, auj, voies, disc = "", court = false) => { const hv = voies.find(x => x.voieId === v.id), t = auj.filter(x => x.voieId === v.id), hex = hexDe(ctx.doc, v.couleur, salle), sec = secteurDe(salle, v);
@@ -303,10 +305,10 @@ export function cibleSous(ss, disc) {
 }
 // Ton niveau et celui juste en dessous (ou les deux en dessous pour l'échauffement), dans l'échelle de la salle
 function cotesAutourNiveau(ctx, s, sa, disc, sous = 1) {
-  const ech = ctx.data.echelles[disc] || [], salle = salleCourante(ctx, s, sa, disc), base = cotationsBase(ctx, [], disc, salle), niv = base[1] || base[0];
-  const l = (salle && cotationDe(salle, disc).mode === "liste" ? [...new Set(cotationDe(salle, disc).liste.filter(x => x.app).map(x => String(x.app)))] : ech.filter(x => !x.endsWith("+"))).sort((a, b) => ech.indexOf(a) - ech.indexOf(b));
-  const i = l.indexOf(niv); if (i < 0) return base.slice(0, 2);
-  return sous === 2 ? (i > 0 ? l.slice(Math.max(0, i - 2), i) : base.slice(0, 2)) : l.slice(Math.max(0, i - 1), i + 1);
+  // B5 : le niveau est cherché dans la liste (avant : la 2ᵉ case des cotes de base, fausse quand ton niveau est le plus bas de la salle)
+  const salle = salleCourante(ctx, s, sa, disc), { l, i } = niveauDans(ctx, disc, salle);
+  if (!l.length) return [];
+  return sous === 2 ? (i > 0 ? l.slice(Math.max(0, i - 2), i) : l.slice(0, 1)) : l.slice(Math.max(0, i - 1), i + 1);
 }
 function aNoterEtape(ctx, s, sa, e) {
   if (!e) return null;
@@ -427,6 +429,10 @@ export function ajouterTentative(ctx, s, t) {
     ctx.modifierSeance(s.id, "rond", x => { x.faites = x.faites || {}; x.faites[e.k] = nbFait(x, e) + 1; if (x.faites[e.k] >= e.n && cour && cour.k === e.k) avancer(x, etapes, e.k); }, { annulable: false });
     if (nbFait(ctx.saisie(s.id), e) < e.n && ctx.doc.reglages.reposAuto) lancerRepos(ctx, s, ctx.saisie(s.id), e);
     return; }
+  // B13 : exercice de grimpe fait une seule fois (« Point mort » sans « × 3 ») : le passage noté coche l'étape
+  if (e && e.type === "action" && !e.grimpe && (e.n || 1) <= 1 && !etapeFinie(ctx.saisie(s.id), e)) { const sa1 = ctx.saisie(s.id), etapes = etapesSeance(s, sa1), cour = etapeCourante(sa1, etapes);
+    ctx.modifierSeance(s.id, "étape faite", x => { x.faites = x.faites || {}; x.faites[e.k] = 1; if (cour && cour.k === e.k) avancer(x, etapes, e.k); }, { annulable: false });
+    return; }
   if (e && ctx.doc.reglages.reposAuto && (e.repos || e.grimpe)) lancerRepos(ctx, s, ctx.saisie(s.id), e);
 }
 
@@ -441,7 +447,7 @@ export const actions = {
     ctx.modifierSeance(s.id, "étape faite", x => { demarrerSiBesoin(x); x.faites = x.faites || {}; if (!avecRonds(c)) x.faites[c.k] = Math.max(1, x.faites[c.k] || 0);
       avancer(x, etapes, c.k); }); ctx.rendre(); proposerFin(ctx, s); },
   // Dernière étape : « ✓ Fait » et on passe au bilan
-  suivantFin: ctx => { actions.suivant(ctx); ctx.state.toast = null; ctx.agir("bilanOuvrir"); },
+  suivantFin: ctx => { actions.suivant(ctx); ctx.fermerToast(); ctx.agir("bilanOuvrir"); },
   // Case ✓ : coche ou décoche ; cocher l'étape en cours fait avancer
   cocher: (ctx, d) => { const s = courant(ctx), sa = ctx.saisie(s.id), etapes = etapesSeance(s, sa), e = etapes.find(x => x.k === d.k), finie = etapeFinie(sa, e), cour = etapeCourante(sa, etapes);
     ctx.modifierSeance(s.id, finie ? "étape décochée" : "étape faite", x => { x.faites = x.faites || {};
@@ -522,11 +528,12 @@ export const actions = {
   sauterOuvrir: ctx => ctx.ouvrirModal({ type: "sauter", seanceId: courant(ctx).id, raison: "" }),
   bilanOuvrir: (ctx, d) => { const s = d && d.id ? ctx.seance(d.id) : courant(ctx), sa = ctx.saisie(s.id), disc = discipline(s, sa);
     // Heures proposées : celles de la séance si elle a été suivie, sinon la durée prévue finissant maintenant (aujourd'hui) ou à partir de 18 h (un autre jour)
-    const prevue = dureeSeance(s, etapesSeance(s, sa), ctx.data, ctx.doc.reglages) * 1000, jour = sa.dateReelle || s.date, auj = ctx.aujourdhui();
+    // B9 : une séance prévue plus tard mais faite aujourd'hui (« Déjà faite → bilan ») est datée d'aujourd'hui, jamais dans le futur
+    const prevue = dureeSeance(s, etapesSeance(s, sa), ctx.data, ctx.doc.reglages) * 1000, auj = ctx.aujourdhui(), jour = (sa.dateReelle || s.date) > auj ? auj : sa.dateReelle || s.date;
     let debut = sa.debut, fin = sa.fin || (sa.debut ? Date.now() : null);
     if (!debut) { if (jour === auj) { fin = Date.now(); debut = fin - prevue; } else { debut = new Date(`${jour}T18:00:00`).getTime(); fin = debut + prevue; } }
     if (sa.duree != null && sa.debut) fin = sa.debut + sa.duree * 60000;
-    ctx.ouvrirModal({ type: "bilan", seanceId: s.id, disc, effort: sa.effort ?? "", apres: (sa.douleur || {}).apres ?? 0, zone: (sa.douleur || {}).zone || "", notes: sa.notes || "", hDebut: hhmm(debut), hFin: hhmm(fin), jour,
+    ctx.ouvrirModal({ type: "bilan", seanceId: s.id, disc, effort: sa.effort ?? "", apres: (sa.douleur || {}).apres ?? 0, zone: (sa.douleur || {}).zone || "", notes: sa.notes || "", hDebut: hhmm(debut), hFin: hhmm(fin), jour, dateReelle: jour !== s.date ? jour : "",
       grille: Object.fromEntries([...new Set((sa.tentatives || []).filter(t => t.approx).map(t => `${t.cot}|${t.res}|${t.disc || disc}`))].map(k => [k, (sa.tentatives || []).filter(t => t.approx && `${t.cot}|${t.res}|${t.disc || disc}` === k).length])), details: false,
       ...(f => ({ forme: f, formeAvant: f }))(sa.recup ? ({ vert: "bien", orange: "moyen", rouge: "pastop" })[forme(sa, ctx.data.params)] || "" : "") }); },
   hierBilan: (ctx, d) => actions.bilanOuvrir(ctx, { id: d.id }),                                   // on reste sur la séance du jour

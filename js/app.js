@@ -6,7 +6,7 @@ import { bilanComplet as calculerBilan } from "./analyse.js";
 import { construireExport } from "./export.js";
 import { creerSync, lireJeton, configValide } from "./sync.js";
 import { aujourdhui as dateDuJour, semaineDe } from "./dates.js";
-import { $, h, basculer, forcerOuvert, ico } from "./html.js";
+import { $, h, brut, basculer, forcerOuvert, ico } from "./html.js";
 import { PALETTE } from "./salles.js";
 import { exercicesEffectifs } from "./bibliotheque.js";
 import * as minuteur from "./minuteur.js";
@@ -17,7 +17,7 @@ import * as plus from "./ecrans/plus.js";
 import * as mur from "./ecrans/mur.js";
 import * as fenetres from "./ecrans/fenetres.js";
 
-export const APP_VERSION = "8.36";
+export const APP_VERSION = "8.37";
 const ECRANS = { seance, programme, progres, plus, salle: mur };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
 const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
@@ -46,6 +46,7 @@ const ctx = {
   modifier: (libelle, fn, opt) => store.modifier(libelle, fn, opt),
   rendre, ouvrir, ouvrirModal: m => { state.modal = m; rendre(false); }, fermerModal: () => { state.modal = null; rendre(false); },
   toast: (texte, annuler, bouton) => { state.toast = { texte, annuler, bouton, t: Date.now() }; rendreToast(); },    // bouton : { label, action } (ex. « Nouvelle voie »)
+  fermerToast: () => { state.toast = null; rendreToast(); },      // B3 : retire aussi le message de l'écran, pas seulement de l'état
   minuteur,
   agir: (act, data = {}) => { const f = ACTIONS[act]; if (f) return f(ctx, data); console.warn("action inconnue", act); },
   // Sauvegarde GitHub : silencieuse en automatique, bavarde à la demande
@@ -102,9 +103,13 @@ function rendre(enHaut = false) {
     b.innerHTML = seul ? `${String(ico("annuler"))}<span class="options-txt">Annuler</span>` : `<span class="options-txt">Options</span> <span class="options-fl">▾</span>`; }
   document.body.dataset.activite = r.activite || "";
   $("fond-modal").style.display = state.modal ? "flex" : "none";
-  $("modal").innerHTML = state.modal ? String(fenetres.rendre(ctx)) : "";
+  // B10 : si une fenêtre ne peut pas s'afficher, on le dit (au lieu d'un panneau vide qui bloque l'écran) et l'erreur est gardée (bas de Plus)
+  let contenuModal = "";
+  if (state.modal) { try { contenuModal = String(fenetres.rendre(ctx)); } catch (e) { contenuModal = fenetreEnErreur(e); } }
+  $("modal").innerHTML = contenuModal;
   $("modal").classList.toggle("plein", !!state.modal && state.modal.type === "editeur");          // B6 : l'éditeur de séance occupe tout l'écran, comme l'assistant
-  const pastille = $("pastille-plus"), joursExport = store.doc.dernierExport ? (Date.now() - new Date(store.doc.dernierExport)) / 864e5 : 99;
+  const pastille = $("pastille-plus"), sync = store.doc.derniereSync, refSauvegarde = Math.max(store.doc.dernierExport ? new Date(store.doc.dernierExport).getTime() : 0, sync && sync.ok ? new Date(sync.quand).getTime() : 0),
+    joursExport = refSauvegarde ? (Date.now() - refSauvegarde) / 864e5 : 99;   // A5 : un envoi GitHub réussi compte comme une sauvegarde
   pastille.style.display = joursExport > 7 ? "" : "none";
   // Changer de page : en haut, pour ne rien rater ; le retour ‹ ramène où l'on était
   if (enHaut) { window.scrollTo(0, state.parRetour ? state.scroll[state.vue] || 0 : 0); state.parRetour = false; } else window.scrollTo(0, y);
@@ -121,6 +126,13 @@ ctx.montrer = montrer;
 // --- Bande « En cours » : au-dessus des onglets, sur tous les écrans sauf la séance elle-même ; un appui y ramène ---
 let bandeTick = null;
 function seanceOuverte() { return ctx.programme.find(s => { const sa = store.doc.seances[s.id]; return sa && sa.debut && !sa.fin; }); }
+// B10 : la fenêtre de secours, et la trace de l'erreur (type de fenêtre, message, écran, version)
+function fenetreEnErreur(e) {
+  const trace = `${new Date().toLocaleString("fr-BE")} · ${APP_VERSION} · fenêtre « ${(state.modal && state.modal.type) || "?"} » · écran ${state.vue} · ${e && e.message ? e.message : e}`;
+  console.error("Fenêtre impossible à afficher", e);
+  try { localStorage.setItem("grimpe-derniere-erreur", trace); } catch { /* stockage indisponible */ }
+  return String(h`<h2>Cette fenêtre n'a pas pu s'ouvrir</h2><p class="petit">Tes données ne sont pas touchées. Ferme, puis réessaie ; si ça recommence, fais une capture de ce message.</p><p class="petit">${trace}</p><div class="actions"><button class="principal" data-act="mFermer">Fermer</button></div>`);
+}
 function rendreBande() {
   const b = $("bande-encours"), s = seanceOuverte(); if (!b) return;
   document.documentElement.style.setProperty("--hauteur-onglets", ($("onglets").offsetHeight - (parseFloat(getComputedStyle($("onglets")).paddingBottom) || 0)) + "px");
@@ -129,9 +141,14 @@ function rendreBande() {
   const min = Math.floor((Date.now() - sa.debut - (sa.pauseTotale || 0)) / 60000), T = minuteur.minuteurActif();
   const chrono = T ? `${T.type === "repos" ? "Repos" : (T.phases[T.phase] || {}).label || "Chrono"} ${minuteur.resteTexte()} · ` : "";
   b.dataset.activite = nom; b.style.display = "flex"; document.body.classList.add("avec-bande");
-  b.innerHTML = String(h`<button data-act="bandeOuvrir" data-id="${s.id}"><span class="bande-pt">▶</span><span class="bande-txt"><b>${chrono}${nomSeance(s, sa)}</b> · étape ${Math.min(faites + 1, act.length)}/${act.length} · ${min} min</span><span class="bande-go">›</span></button>`);
+  // B6 : pas d'« étape 0/0 » sur une séance sans étapes. A6 : le bouton reste le même, seul son texte change (un appui n'est plus perdu)
+  const txt = String(h`<b>${chrono}${nomSeance(s, sa)}</b>${act.length ? ` · étape ${Math.min(faites + 1, act.length)}/${act.length}` : ""} · ${min} min`), btn = b.querySelector(`button[data-id="${s.id}"]`);
+  if (btn) { const t = btn.querySelector(".bande-txt"); if (t.innerHTML !== txt) t.innerHTML = txt; }
+  else b.innerHTML = String(h`<button data-act="bandeOuvrir" data-id="${s.id}"><span class="bande-pt">▶</span><span class="bande-txt">${brut(txt)}</span><span class="bande-go">›</span></button>`);
   if (!bandeTick) bandeTick = setInterval(rendreBande, 1000);
 }
+// A10 : le temps de la séance avance tout seul (seul ce texte change, toutes les 15 s)
+setInterval(() => { for (const el of document.querySelectorAll("[data-chrono-debut]")) { const t = seance.texteChrono(+el.dataset.chronoDebut, +el.dataset.chronoPause, +el.dataset.chronoDuree); if (el.textContent !== t) el.textContent = t; } }, 15000);
 function rendreToast() {
   const t = $("toast"); if (!state.toast) { t.style.display = "none"; return; }
   t.innerHTML = String(h`<span>${state.toast.texte}</span>${state.toast.bouton ? h`<button data-act="toastBouton">${state.toast.bouton.label}</button>` : ""}${state.toast.annuler ? h`<button data-act="toastAnnuler">Annuler</button>` : ""}`); t.style.display = "flex"; t.classList.toggle("sur-modal", !!state.modal);   // au-dessus d'une fenêtre ouverte (ex. ✕ dans l'historique d'une voie)
@@ -267,7 +284,10 @@ function regenererBlocs() {
 
 // --- Démarrage ---
 (async () => {
-  store = await ouvrirStore();
+  // A3 : si le téléphone refuse d'enregistrer (stockage plein…), le dire tout de suite et proposer un export (au plus une fois par minute)
+  let alerteStockage = 0;
+  store = await ouvrirStore(undefined, { surErreur: () => { if (Date.now() - alerteStockage < 60000) return; alerteStockage = Date.now();
+    ctx.toast("⚠ Le téléphone n'a pas pu enregistrer (stockage plein ?). Exporte tes données maintenant.", null, { label: "Sauvegarde", action: () => ouvrir("sauvegarde") }); } });
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch { /* demande facultative : l'iPhone n'efface alors plus le stockage de lui-même */ }
   if (store.doc.programmeId && store.doc.programmeId !== DATA.programmeId && Object.keys(store.doc.seances).length)
     state.modal = { type: "nouveauProgramme", bloquant: true };

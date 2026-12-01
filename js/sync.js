@@ -32,7 +32,9 @@ export function creerSync({ config, jeton, fetchFn = (...a) => fetch(...a) }) {
     async pousser(objet, message = "Grimpe : sauvegarde") {
       const existant = await appel("GET");
       const j = await appel("PUT", { message, content: utf8versBase64(JSON.stringify(objet, null, 1)), ...(existant ? { sha: existant.sha } : {}) });
-      return j && j.commit ? j.commit.sha : null;
+      // A1 : à l'écriture, « introuvable » (404) veut dire dépôt mal écrit ou jeton sans accès : c'est un échec, jamais « Sauvegardé »
+      if (!j) throw new Error(`GitHub ne trouve pas le dépôt « ${config.owner}/${config.repo} » : vérifie son nom, et que le jeton y a accès.`);
+      return j.commit ? j.commit.sha : null;
     },
     url,
   };

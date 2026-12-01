@@ -127,7 +127,8 @@ export function remapperSaisie(sa, map) {
   const suit = k => k in map ? map[k] : k;
   for (const t of sa.tentatives || []) if (t.k) { const n = suit(t.k); if (n) t.k = n; else delete t.k; }
   if (sa.curseur) { const n = suit(sa.curseur); if (n) sa.curseur = n; else delete sa.curseur; }
-  if (sa.faites) { const f = {}; for (const [k, v] of Object.entries(sa.faites)) { const n = suit(k); if (n) f[n] = v; } sa.faites = f; }
+  // faites, sautees (B2 : repère « sautée ») et sous (B2 : avancement d'une routine) suivent leur ligne de la même façon
+  for (const champ of ["faites", "sautees", "sous"]) if (sa[champ]) { const f = {}; for (const [k, v] of Object.entries(sa[champ])) { const n = suit(k); if (n) f[n] = v; } sa[champ] = f; }
 }
 
 // --- Copies (séance, semaine) : de nouvelles séances, chacune avec son identifiant ---

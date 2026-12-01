@@ -54,7 +54,7 @@ function cotationSalle(ctx, salle, disc, M) {
 const COMMENT = [["avue", "À vue"], ["flash", "Flash"], ["2", "2ᵉ"], ["3", "3ᵉ"], ["4", "4ᵉ"], ["5+", "5ᵉ+"], ["inconnu", "Inconnu"]];
 // La valeur « Comment ? » d'un passage : choisie, sinon déduite de ce qui est déjà noté (style, essais) ou de l'historique
 export const commentDe = (m, calc = 0) => m.comment !== undefined && m.comment !== null ? m.comment
-  : m.style === "À vue" && (!m.essaisAvant || m.essaisAvant === "1") && m.essaisAvant ? "avue" : m.style === "Flash" ? "flash"
+  : m.style === "À vue" && (!m.essaisAvant || m.essaisAvant === "1") ? "avue" : m.style === "Flash" ? "flash"     // B4 : « À vue » noté d'un appui n'a pas de nombre d'essais
   : m.essaisAvant && m.essaisAvant !== "1" ? m.essaisAvant : calc ? (calc + 1 >= 5 ? "5+" : String(calc + 1)) : "";
 function champsReussite(ctx, M) {
   const ref = M.refTentative || (M.date ? { date: M.date, t: Date.now() } : null), tous = M.voieId ? toutesTentatives(ctx.programme, ctx.doc) : [];
@@ -199,7 +199,7 @@ export function rendre(ctx) {
 
     case "menu": return h`<h2>${court(sa.dateReelle || s.date)} · ${nomSeance(s, sa)}</h2><div class="menu">
       ${si(!M.surPage, h`<button data-act="menuBilan">Bilan / terminer</button>`)}<button data-act="menuEditer">✎ Modifier le plan</button><button data-act="menuDeplacer">${ico("calendrier")} Déplacer</button><button data-act="menuCopier">${ico("copier")} Copier vers une autre date</button>
-      ${si(!(M.surPage && M.avant), h`<button data-act="menuSauter">Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
+      ${si(!(M.surPage && M.avant) && !(sa.debut && !sa.fin), h`<button data-act="menuSauter">Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
       <button class="danger" data-act="menuReinit">Effacer les saisies de cette séance</button>${si(s.libre || s.copie, h`<button class="danger" data-act="menuSupprimerSeance">Supprimer cette séance</button>`)}</div><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 
     case "info": { const [titre, l] = INFOS[M.k] || ["", []]; return h`<h2>${titre}</h2>${l.map(p => h`<p>${p}</p>`)}<div class="actions"><button class="principal" data-act="infoFermer">OK</button></div>`; }
@@ -485,7 +485,7 @@ export const actions = {
     if (d.res === "ok") ouvrirApresReussite(ctx, s, v); else ctx.rendre(); },
   mCotSalle: (ctx, d) => { const m = M(ctx), salle = salleDe(ctx.doc, m.salleEch || m.salle); m.cotSalle = d.valeur || ""; m.cot = d.valeur ? cotApp(salle, m.disc, d.valeur) : ""; ctx.rendre(); },
   resultatOk: ctx => { const m = M(ctx), s = ctx.seance(m.seanceId), t = nettoyer({ t: Date.now(), k: m.k, disc: m.disc, cot: m.cot || "", cotSalle: m.cotSalle, profil: m.profil, res: m.res, sec: m.res === "sec" ? m.sec : undefined, style: m.res === "ok" ? m.style : undefined, cause: m.res === "ko" ? m.cause : undefined, couleur: m.couleur, nom: m.nom, salle: m.salle, voieId: m.voieId, nouvelle: !m.voieId && !m.couleur && !m.nom && m.nouvelle ? true : undefined, ...(m.res === "ok" ? champsTentative(m, ctx) : {}) });
-    if (m.edit !== undefined) { ctx.modifierSeance(s.id, "correction", sa => { const anc = sa.tentatives[m.edit]; sa.tentatives[m.edit] = { ...t, t: anc.t, k: anc.k, approx: anc.approx }; }); ctx.fermerModal(); }
+    if (m.edit !== undefined) { ctx.modifierSeance(s.id, "correction", sa => { const anc = sa.tentatives[m.edit]; sa.tentatives[m.edit] = nettoyer({ ...t, t: anc.t, k: anc.k, approx: anc.approx, sous: anc.sous }); }); ctx.fermerModal(); }   // B1 : la correction garde sa sous-étape
     else { ctx.fermerModal(); ajouterTentative(ctx, s, t); } ctx.rendre(); },
   resultatSupprimer: ctx => { const m = M(ctx); ctx.modifierSeance(m.seanceId, "passage supprimé", sa => { sa.tentatives.splice(m.edit, 1); }); ctx.fermerModal(); },
   douleurOk: ctx => { const m = M(ctx); if (!m.zone) return; ctx.modifierSeance(m.seanceId, "douleur notée", sa => { sa.douleur = sa.douleur || {}; sa.douleur.pendant = sa.douleur.pendant || []; sa.douleur.pendant.push({ t: Date.now(), zone: m.zone, niveau: m.niveau }); }); ctx.fermerModal(); ctx.toast("Douleur notée"); },
@@ -494,6 +494,7 @@ export const actions = {
     if (!minutes) { ctx.toast("Vérifie les heures de début et de fin."); m.details = true; ctx.rendre(); return; }
     ctx.modifierSeance(m.seanceId, "bilan", sa => { const now = Date.now(), debut = new Date(`${m.jour}T${m.hDebut.padStart(5, "0")}:00`).getTime();
       if (!sa.debut) sa.approx = true;
+      if (m.dateReelle) sa.dateReelle = m.dateReelle;                      // B9 : faite un autre jour que prévu (en avance) : datée du jour réel
       sa.debut = debut; sa.fin = debut + minutes * 60000; sa.duree = minutes; delete sa.pauseTotale; delete sa.statut; delete sa.pause;
       sa.effort = +m.effort; sa.douleur = { ...(sa.douleur || {}), apres: +m.apres || 0, zone: +m.apres ? m.zone : "" }; sa.notes = m.notes;
       sa.tentatives = (sa.tentatives || []).filter(t => !t.approx);

@@ -856,7 +856,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.36"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.37"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1108,3 +1108,17 @@ button.liste-sem-pli .pli-fleche { font-size: var(--t-xs); }
 .liste-verif li { padding: 3px 0; font-size: var(--t-m); } .liste-verif li + li { border-top: 1px solid rgba(255,255,255,.18); }
 .liste-verif .petit { color: rgba(255,255,255,.85); }
 .plan-int .pli-plan-int > .pli-tete .pli-titre { white-space: nowrap; } .plan-int .pli-plan-int > .pli-tete .pli-resume { font-size: var(--t-s); text-align: right; }
+
+/* 8.37 · B7 : sur les petites tuiles des lignes de cote, la pastille ✓ cachait la cote et le secteur (et doublait le repère du haut).
+   Grimpée aujourd'hui = un contour : vert si réussie, rouge si échec. */
+.tuiles-cot .tuile-voie.ok-auj::after, .tuiles-cot .tuile-voie.ko-auj::after { content: none; display: none; }
+.tuiles-cot .tuile-voie.ok-auj { box-shadow: 0 0 0 2.5px var(--vert); }
+.tuiles-cot .tuile-voie.ko-auj { box-shadow: 0 0 0 2.5px var(--rouge); }
+.tuiles-cot .tuile-voie.ok-auj .tuile-lieu, .tuiles-cot .tuile-voie.ko-auj .tuile-lieu { padding-right: 0; }
+
+/* 8.37 · B11 : « En bref » en mode sombre. Le bâton d'un niveau à prises noires disparaissait dans le fond, comme le rond
+   « jamais essayés » de la légende : contour et partie claire éclaircis, en mode sombre seulement (les couleurs des niveaux ne changent pas). */
+html.sombre .baton-barre.empile { border-color: color-mix(in srgb, var(--c, #888) 40%, #d8d1c4); }
+html.sombre .seg.jamais { background: color-mix(in srgb, var(--c, #8a8a8a) 25%, #5c564c); }
+html.sombre .seg.reussie { box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+html.sombre .legende-etats i.seg { box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }

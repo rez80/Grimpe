@@ -34,7 +34,7 @@ function menu(ctx) {
     </div><h3 class="titre-groupe">L'app</h3><div class="menu-plus">
     <button class="tuile" data-act="ouvrirVue" data-vue="reglages"><span class="ico">${ico("reglages")}</span><span><b>Réglages</b><br><span class="petit">repos, affichage, minuteur</span></span></button>
     <button class="tuile" data-act="ouvrirVue" data-vue="aide"><span class="ico">${ico("aide")}</span><span><b>Aide</b><br><span class="petit">principe, syntaxe, données</span></span></button>
-    </div><p class="petit centre">Annuler le dernier geste : en haut à droite de chaque écran (« Annuler », ou dans « Options »).</p><p class="petit centre">Grimpe ${ctx.APP_VERSION} · programme du ${data.dateDebut} généré le ${data.genereLe} · document v${doc.version}${ctx.ouverture ? ` · ouverture : ${(ctx.ouverture / 1000).toFixed(1).replace(".", ",")} s` : ""}</p>` };
+    </div><p class="petit centre">Annuler le dernier geste : en haut à droite de chaque écran (« Annuler », ou dans « Options »).</p><p class="petit centre">Grimpe ${ctx.APP_VERSION} · programme du ${data.dateDebut} généré le ${data.genereLe} · document v${doc.version}${ctx.ouverture ? ` · ouverture : ${(ctx.ouverture / 1000).toFixed(1).replace(".", ",")} s` : ""}</p>${(() => { let e = ""; try { e = localStorage.getItem("grimpe-derniere-erreur") || ""; } catch { /* ignore */ } return e ? h`<p class="petit centre">Dernière erreur : ${e}</p>` : ""; })()}` };
 }
 
 function sauvegarde(ctx) {

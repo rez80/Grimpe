@@ -72,7 +72,6 @@ export function niveauxConsolides(ts, echelles, params) {
 export function feuxVerts(ts, programme, doc, params, echelles, aujourdhui, dateDebut) {
   const de = (disc, cot, f = () => true) => ts.filter(t => t.disc === disc && baseCot(t.cot) === cot && f(t));
   const crit = (t, val, cible, pct = false, temps = false) => ({ t, val, cible, pct, temps, ok: val >= cible });   // temps : avance tout seul, pas de projection
-  const v5b = de("Voie", "5b"), b5 = de("Bloc", "5");
   const jours = params.feu_volume_jours ?? 28, limite = ajouterJours(aujourdhui, -jours);
   let dmax = 0;
   for (const s of programme) { const ds = dateDe(s, doc); if (ds < limite || ds > aujourdhui) continue;
@@ -84,20 +83,13 @@ export function feuxVerts(ts, programme, doc, params, echelles, aujourdhui, date
   const prochain = (disc, niv) => differentes(de(disc, niv, t => enDevers(t.profil) && reussi(t)));
   const anciennete = Math.max(0, ecartJours(dateDebut, aujourdhui));
   return [
-    { id: "voie5c", titre: "Projet en voie 5c", criteres: [crit("Voies 5b différentes enchaînées", differentes(v5b.filter(reussi)), params.feu_5c_voies ?? 10),
-                                                           crit("Réussite en 5b", Math.round(taux(v5b) * 100), Math.round((params.feu_5c_taux ?? 0.7) * 100), true)] },
-    { id: "voie6a", titre: "Premier essai en 6a", criteres: [crit("Voies 5c différentes réussies", differentes(de("Voie", "5c", reussi)), params.feu_6a_voies ?? 3)] },
-    { id: "bloc6", titre: "Projet de bloc 6A", criteres: [crit("Réussite en bloc 5", Math.round(taux(b5) * 100), Math.round((params.feu_bloc6_taux ?? 0.8) * 100), true),
-                                                        crit("Blocs 5 différents réussis", differentes(b5.filter(reussi)), params.feu_bloc6_blocs ?? 15),
-                                                        crit("Séances avec un bloc 5 réussi", new Set(b5.filter(reussi).map(t => t.seanceId)).size, params.feu_bloc6_seances ?? 4)] },
+    // B14 : les feux de l'ancien programme (projet en 5c, premier essai en 6a, projet de bloc 6A) sont retirés : ce sont ceux du bloc en cours qui comptent
     { id: "deversVoie", titre: `Voie en dévers : travailler le ${nivVoie}`, info: true, criteres: nivVoie === "6a" ? [] : [crit(`Voies ${nivVoie} différentes réussies en dévers`, prochain("Voie", nivVoie), params.feu_devers ?? 3)] },
     { id: "deversBloc", titre: `Bloc en dévers : travailler le ${nivBloc}`, info: true, criteres: nivBloc === "6A" ? [] : [crit(`Blocs ${nivBloc} différents réussis en dévers`, prochain("Bloc", nivBloc), params.feu_devers ?? 3)] },
     { id: "volume", titre: "Plus de volume", criteres: [crit(`Douleur max sur ${jours} jours ≤ ${params.feu_volume_douleur ?? 2}`, dmax <= (params.feu_volume_douleur ?? 2) ? 1 : 0, 1),
                                                        crit("Jours de programme", anciennete, jours, false, true)] },
   ].map(f => ({ ...f, ok: f.criteres.every(c => c.ok) }));
 }
-// Feu vert cité dans une ligne : « {feu 5c} » → le feu correspondant
-export const feuPour = (feux, cible) => feux.find(f => ({ "5c": "voie5c", "6a": "voie6a", "6A": "bloc6", "6": "bloc6" })[cible] === f.id);
 
 // --- Forme du jour : d'après la dernière récupération notée (doigts, coudes, épaules, énergie, motivation : 1 à 5) et la douleur avant ---
 export function forme(saisie, params) {

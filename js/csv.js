@@ -1,4 +1,4 @@
-// csv.js — export « pour analyse » : un zip de 5 fichiers CSV (Excel, LibreOffice, Python…), chargé seulement à la demande.
+// csv.js — export « pour analyse » : un zip de 7 fichiers CSV (Excel, LibreOffice, Python…), chargé seulement à la demande.
 // Tout se fait sur le téléphone : rien ne part sur Internet. Le jeton GitHub n'est jamais dans le document, donc jamais ici.
 // Séparateur « ; » et BOM UTF-8 : Excel en français ouvre les fichiers directement, accents compris. La sauvegarde reste le JSON.
 
