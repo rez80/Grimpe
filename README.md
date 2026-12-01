@@ -1,4 +1,4 @@
-# Grimpe 8.36 — l'app d'escalade
+# Grimpe 8.37 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -14,6 +14,28 @@ L'app est une page web installée sur l'écran d'accueil (PWA). Elle est écrite
 **Onglets.** En bas : **Programme · Salles · Progrès · Plus**. Une séance s'ouvre depuis la carte « Aujourd'hui » du Programme (et l'app s'ouvre directement sur une séance en cours). Pendant une séance, une **bande « En cours »** dans la couleur de l'activité reste au-dessus des onglets sur tous les écrans, par exemple « ▶ Bloc · étape 3/7 · 42 min », avec le repos ou le chrono qui tourne : un appui ramène à la séance.
 
 **Plus** regroupe le reste en trois parties : Contenu (Bibliothèque), Mes données (Sauvegarde, Calendrier), L'app (Réglages, Aide).
+
+**Nouveautés 8.37** (corrections, après la revue du code et tes captures).
+- **Séance** :
+  - corriger un passage ne le retire plus du compteur de la sous-étape (« 1/2 notés ») ;
+  - modifier le plan d'une séance commencée garde « sautée » et l'avancement des routines sur la bonne étape ;
+  - un exercice de grimpe fait une seule fois (« Point mort » sans « × 3 ») se coche dès le passage noté ;
+  - à la dernière étape, « ✓ Fait » ouvre le bilan sans laisser de message par-dessus ;
+  - l'échauffement ne propose plus une cote trop haute quand ton niveau est le plus bas de la salle ;
+  - « Séance sautée » n'est plus proposé pendant une séance en cours ;
+  - « Déjà faite → bilan » sur une séance prévue plus tard la date d'aujourd'hui (plus jamais dans le futur).
+- **Temps de séance** : « 42 min · fin ≈ » avance tout seul. Les boutons du minuteur (−30, Pause, +30, Passer) et la bande « En cours » ne perdent plus d'appui.
+- **Tuiles des lignes de cote** : grimpée aujourd'hui = un contour vert (rouge si échec), qui ne cache plus la cote ni le secteur.
+- **« Comment ? »** : « À vue » est bien présélectionné après une réussite notée d'un appui.
+- **Mode sombre** : dans « En bref », le bâton des prises noires et le rond « jamais essayés » se voient.
+- **Feux verts** : ceux de l'ancien programme (projet en 5c, premier essai en 6a, projet de bloc 6A) sont retirés ; ce sont ceux de ton bloc qui comptent.
+- **Bande « En cours »** : plus d'« étape 0/0 » sur une séance libre.
+- **Fenêtre qui ne s'ouvre pas** : au lieu d'un panneau vide, un message avec « Fermer » ; l'erreur est notée en bas de Plus.
+- **Données** :
+  - la sauvegarde GitHub n'affiche plus « Sauvegardé » quand le dépôt est introuvable (nom mal écrit, jeton sans accès) : c'est signalé comme une erreur ;
+  - si le téléphone refuse d'enregistrer (stockage plein), l'app le dit et propose d'aller à la Sauvegarde ;
+  - le point rouge de l'onglet Plus tient compte de la sauvegarde GitHub.
+- **Mise à jour** : le numéro de version de l'app fait partie de `sw.js` ; l'iPhone voit une nouvelle version même si `grimpe.py app` n'a pas été relancé.
 
 **Nouveautés 8.36** (passages et compteurs d'étape).
 - **Étapes de grimpe reconnues** : un exercice dont la fiche est en Voie, Bloc ou « Voie et bloc » (Point mort, Traversée basse…) ; une sous-étape de routine qui parle de blocs, voies, grimpe ou traversée (échauffement comme retour au calme : « Grimpe douce »). Sans cote : ton niveau et celui juste en dessous.
