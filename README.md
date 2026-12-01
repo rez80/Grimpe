@@ -1,4 +1,4 @@
-# Grimpe 8.39 — l'app d'escalade
+# Grimpe 8.40 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -22,7 +22,7 @@ En bas : **Programme · Salles · Progrès · Plus**.
 
 ### Programme
 
-- **En haut, toujours visibles** : « Cette semaine » (déplie la semaine en cours), « Prochaine séance » (l'ouvre directement) et « + Séance ».
+- **En haut, toujours visibles** : « Cette semaine » (déplie la semaine en cours), « Prochaine » (la prochaine séance, ouverte directement) et « + Séance ».
 - **Les cartes du haut**, quand il y a lieu :
   - la séance d'hier pas encore réglée (Faite → bilan, Sautée, Plus tard) ;
   - « À préciser », pour une séance « Noter seulement » à compléter ;
@@ -30,8 +30,8 @@ En bas : **Programme · Salles · Progrès · Plus**.
   - le bilan de fin de bloc, avec « Construire le bloc suivant » ;
   - « Aujourd'hui » : la ou les séances du jour, teintées de la couleur de leur activité.
 - **Les blocs d'entraînement** (B1, B2…) sont des cartes : en cours (bord ocre, ouvert), terminé (atténué, avec ses feux verts), à venir (pointillés). Dedans, une ligne par semaine, avec la phase en pastille de couleur et le compte des séances faites.
-- **Une semaine dépliée** : son bilan, « À faire » (séances passées sans nouvelles, mesures du week-end), la bande des jours (un appui ouvre la séance), et le détail des séances, replié.
-- **Le menu d'une séance** (⋯, ou appui long) : bilan, modifier le plan, déplacer, copier vers une autre date, marquer sautée, effacer les saisies, supprimer une séance que tu as créée ou copiée.
+- **Une semaine dépliée** : son bilan, « À faire » (séances passées sans nouvelles, mesures du week-end) et la bande des jours. Sous chaque séance : sa durée (réelle si faite), le résultat (réussis/total), « bonus » ou « déplacée ». Un appui ouvre la séance, un appui long son menu. La semaine en cours est teintée, le jour du jour encadré.
+- **Le menu d'une séance** (appui long sur sa pastille) : bilan, modifier le plan, déplacer, copier vers une autre date, marquer sautée, effacer les saisies, supprimer une séance que tu as créée ou copiée.
 - **Options du Programme** : « Hors séance… » (passages faits sans séance), « Modifier une semaine… » (Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter), « Modifier un bloc… » (assistant, ou Retirer), « + Nouveau bloc (assistant) ».
 - **Repères d'état**, les mêmes partout : ✓ faite, ✗ sautée, ● en cours ou aujourd'hui, ? passée sans nouvelles.
 
@@ -50,22 +50,22 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 ### La séance
 
 **Avant**
-- La bannière, de la couleur de l'activité : le nom, la salle du jour (une liste : tes salles, « Salle inconnue », « + Nouvelle salle… » ; par défaut la dernière choisie), la frise (le déroulé prévu, une couleur par type d'étape, la durée de chaque phase) et le plan de séance (« ✎ Modifier » à droite).
+- La bannière, de la couleur de l'activité : le nom, la salle du jour (une liste : tes salles, « Salle inconnue », « + Nouvelle salle… » ; par défaut la dernière choisie), la frise (le déroulé prévu, une couleur par type d'étape, la durée de chaque phase) et le plan de séance (« ✎ Plan » à droite). Sous la frise : la durée, le nombre d'étapes et l'heure de fin estimée.
 - **▶ Commencer** lance la séance guidée, sans questionnaire. Pour une séance de grimpe, **Noter seulement** (à côté) lance une séance où tu notes juste tes passages.
-- « Sautée » et « Déjà faite → bilan » en petits boutons. Une séance faite un autre jour que prévu est datée du jour réel, jamais dans le futur.
-- **Consignes** : une ligne repliée en haut, avant, pendant et après la séance.
+- « Sautée » et « Déjà faite » (→ bilan) en boutons secondaires. Une séance faite un autre jour que prévu est datée du jour réel, jamais dans le futur.
+- **Consignes** : tout en haut, avant, pendant et après la séance, dans une carte ocre avec leur nombre ; ouvertes avant, repliées pendant. Repliées, l'étape en cours rappelle la consigne qui la concerne.
 
 **Pendant : le plan est l'écran**
-- En haut, la séance : salle, temps écoulé et fin estimée (qui avancent tout seuls), « Forme ? » en un appui (🙂 😐 😣), et la frise avec un repère sur l'étape en cours.
+- En haut, la séance : salle, **temps total en grand**, « Étape 2/7 · 6 min / 16 » à droite, la frise (le segment de l'étape en cours se remplit, avec son temps quand il y a la place), la fin estimée et « Forme ? » en un appui (🙂 😐 😣). Tout avance tout seul.
 - **Les étapes faites ou sautées** sont regroupées en une ligne (« ✓ 2 étapes faites ▸ ») ; un appui les montre, chacune avec sa case ✓, ses ronds et « J'en suis là ».
-- **L'étape en cours** est dépliée à sa place, dans la couleur de la séance : son titre, son compteur (« 2/4 notés », « 1/3 »), son détail, ses boutons (Repos, Chrono, Fractions), et les cotes à noter. Une routine (échauffement) montre ses sous-étapes en liste, celle en cours encadrée. Une routine sans durée (Contrôle des doigts) est une seule étape, avec sa liste de points.
+- **L'étape en cours** est dépliée à sa place, dans la couleur de la séance : son titre, son compteur (« 2/4 notés », « 1/3 ») et une barre de progression (ou de temps, pour une étape chronométrée), son détail, ses boutons (Repos, Chrono, Fractions), et les cotes à noter. Une routine (échauffement) montre ses sous-étapes en liste, celle en cours encadrée. Une routine sans durée (Contrôle des doigts) est une seule étape, avec sa liste de points.
 - **La suite** : une ligne par étape. Un appui l'ouvre en aperçu, avec « Y aller › » ou « Fermer ».
 - **En bas, toujours à la même place** : **✓ Fait** (coche et passe à la suivante ; « ✓ Fait · 2/3 » pour une étape répétée ou une routine) et **Suivante ›** (passe sans cocher : l'étape est notée « sautée »), puis **Douleur** et **Fin de séance**. À la dernière étape, « Terminer › » mène au bilan.
 - **Les passages font avancer l'étape** : sur une étape de grimpe, chaque passage noté compte (« Deux blocs niveau 3 » : 2 passages, échecs compris ; « Point mort × 3 » : un rond par passage ; un exercice de grimpe fait une fois : coché au premier passage). Un passage ne va que dans l'étape en cours ; sinon il compte dans la séance, dans aucune étape.
 
 **Noter seulement**
 - Pour une séance accompagnée, sans suivre le plan : pas de plan, de frise ni de minuteur.
-- Les cotes de la salle autour de ton niveau, une ligne chacune, avec ✓ · sec · ✗ en un appui et les voies de cette cote dépliables ; « + une autre cotation », « + Nouvelle voie », « Autre voie… » ; « Aujourd'hui » ouvert, pour ne rien oublier.
+- Les cotes de la salle autour de ton niveau, une ligne chacune, avec ✓ · sec · ✗ en un appui et les voies de cette cote dépliables ; « + Cote », « + Nouvelle », « Autres… » ; « Aujourd'hui » ouvert, pour ne rien oublier.
 - ✓ sur une voie ne demande rien de plus. « Plan › » revient à la séance guidée ; Options › « Noter seulement » y passe en pleine séance.
 - **À préciser** : à « Fin de séance », pour chaque réussite, « Comment ? » et l'aisance (seulement l'aisance pour une voie déjà faite), puis l'effort et la douleur. « Plus tard » termine la séance et laisse une carte « À préciser » dans le Programme ; « Bilan complet » ouvre le bilan habituel. Ce que tu ne précises pas reste compté.
 
@@ -97,16 +97,16 @@ Pour une voie d'une salle : sa fiche, onglet Historique. Pour un passage sans vo
 
 ### Progrès
 
-- En haut, un tableau de bord (Niveau, Feux verts, Charge de la semaine, Projets) et une carte Conseil. Une douleur récente s'affiche en bandeau rouge.
+- En haut, un tableau de bord en tuiles de couleur avec icône (Niveau, Feux verts, Charge de la semaine, Projets) et une carte Conseil. Une douleur récente s'affiche en bandeau rouge.
 - Quelques phrases : la semaine, le niveau acquis, l'aisance, le point faible, le prochain cap.
-- Dessous, des sections repliables : projets, feux verts (ceux du bloc en cours), niveau consolidé et sa courbe, à travailler, charge, meilleure cotation par semaine, douleurs, mesures. ⓘ explique chaque calcul.
+- Dessous, des sections repliables, chacune avec son icône et son en-tête de couleur : projets, feux verts (ceux du bloc en cours), niveau consolidé et sa courbe, à travailler, charge, meilleure cotation par semaine, douleurs, mesures. ⓘ explique chaque calcul.
 - Progrès reste sur l'échelle de l'app, avec l'équivalent de ta salle habituelle entre parenthèses.
 
 ### Partout
 
 - **Options ▾** en haut de chaque écran : les actions de l'écran et **Annuler** (les 30 derniers gestes). Le « ? » ouvre l'aide de l'écran.
-- **Choix** : 4 options ou moins = des boutons ; au-delà, une liste déroulante.
-- **Boutons** : un seul bouton principal par fenêtre ; les ajouts (« + ») en ocre ; supprimer et effacer en rouge ; les liens soulignés servent seulement à naviguer.
+- **Choix** : 4 options ou moins = des boutons ; au-delà, une liste déroulante. Les échelles d'effort et de douleur (0 à 10) vont du vert au rouge.
+- **Boutons** : trois tailles (principal, secondaire, petit) ; un seul bouton principal par fenêtre ; les ajouts (« + ») en ocre ; supprimer et effacer en rouge ; les liens soulignés servent seulement à naviguer.
 - **Gestes de l'iPhone** : appui long (½ s) sur une séance du Programme (son menu), une voie pendant une séance (sa fiche), un passage d'aujourd'hui (le corriger), une voie du mur (la déplacer), un secteur (le modifier). Glisser depuis le bord gauche : revenir en arrière, sauf sur une séance (séance voisine).
 - **Thème** : Réglages › Affichage › Automatique, Clair ou Sombre. « Grand affichage » agrandit tout.
 - **Repos par défaut** et raccourci iPhone pour le repos : dans Réglages.
