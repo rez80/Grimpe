@@ -195,11 +195,16 @@ export function bilan({ data, doc, programme, aujourdhui }) {
   const feux = bloc && (bloc.feux || []).length ? feuxBloc(bloc, { programme, doc, aujourdhui, dateDebut }) : feuxVerts(tsCalc, programme, doc, params, data.echelles, aujourdhui, dateDebut);
   const sig = signalements(programme, doc), ep = episodes(sig, params, aujourdhui), charge = chargeSemaines(programme, doc, dateDebut, aujourdhui);
   const formeJour = derniereForme(programme, doc, aujourdhui, params);
-  return { aujourdhui, dateDebut, params, nbTentatives: ts.length, feux, bloc: bloc ? { id: bloc.id, nom: bloc.nom, titre: bloc.titre } : null, consolides: niveauxConsolides(tsCalc, data.echelles, params), signalements: sig, episodes: ep,
+  const B = { aujourdhui, dateDebut, params, nbTentatives: ts.length, feux, bloc: bloc ? { id: bloc.id, nom: bloc.nom, titre: bloc.titre } : null, consolides: niveauxConsolides(tsCalc, data.echelles, params), signalements: sig, episodes: ep,
            charge, formeJour, pointsFaibles: pointsFaibles(tsCalc, data.conseils, params, aujourdhui),
            vigilance: vigilance({ programme, doc, params, aujourdhui, formeJour, episodesEnCours: ep.filter(e => !e.fin), charge, feux }),
-           meilleures: meilleuresParSemaine(ts, data.echelles, dateDebut), evolution: evolutionNiveaux(tsCalc, data.echelles, params, dateDebut, aujourdhui) };
+           meilleures: meilleuresParSemaine(ts, data.echelles, dateDebut) };
+  return paresseux(B, "evolution", () => evolutionNiveaux(tsCalc, data.echelles, params, dateDebut, aujourdhui));
 }
+// A9 (8.39) : un calcul fait seulement quand on le lit (puis gardé). La séance lit le bilan à chaque appui sans avoir besoin
+// de l'évolution semaine par semaine, des feux d'il y a 28 jours ni des phrases : ils ne sont plus calculés pour elle.
+// La propriété reste énumérable : JSON.stringify (export, Suivi.xlsx) la calcule et l'écrit comme avant.
+function paresseux(o, nom, calcul) { let v, fait = false; Object.defineProperty(o, nom, { enumerable: true, configurable: true, get() { if (!fait) { v = calcul(); fait = true; } return v; } }); return o; }
 
 // --- Évolution : le niveau consolidé (vertical) à la fin de chaque semaine, depuis la première semaine avec des passages datés ---
 // Un passage sans date (hors séance) compte dès le début.
@@ -285,11 +290,14 @@ export function phrases({ bilan: B, ts, programme, doc, aujourdhui, echelles, pr
 export function bilanComplet(args) {
   const B = bilan(args), { data, doc, programme, aujourdhui } = args, params = B.params;
   const ts = tentatives(programme, doc), avant = ajouterJours(aujourdhui, -28);
-  const blocC = B.bloc && blocEnCours(doc, B.dateDebut, aujourdhui);
-  const feuxAvant = blocC ? feuxBloc(blocC, { programme, doc, aujourdhui: avant, dateDebut: B.dateDebut }) : feuxVerts(avecEssaisDeclares(ts.filter(t => t.date <= avant)), programme, doc, params, data.echelles, avant, B.dateDebut);
-  const projectionFeux = projection(B.feux, feuxAvant), recul = ecartJours(B.dateDebut, aujourdhui) >= 28;     // « à ce rythme » seulement après 4 semaines
-  return { ...B, recul, voies: parVoie(ts), projection: projectionFeux, nouveauxFeux: nouveauxFeux(B.feux, doc.feuxVus),
-           phrases: phrases({ bilan: B, ts, programme, doc, aujourdhui, echelles: data.echelles, projectionFeux }) };
+  B.recul = ecartJours(B.dateDebut, aujourdhui) >= 28;                                   // « à ce rythme » seulement après 4 semaines
+  B.nouveauxFeux = nouveauxFeux(B.feux, doc.feuxVus);
+  paresseux(B, "voies", () => parVoie(ts));
+  paresseux(B, "projection", () => { const blocC = B.bloc && blocEnCours(doc, B.dateDebut, aujourdhui);
+    const feuxAvant = blocC ? feuxBloc(blocC, { programme, doc, aujourdhui: avant, dateDebut: B.dateDebut }) : feuxVerts(avecEssaisDeclares(ts.filter(t => t.date <= avant)), programme, doc, params, data.echelles, avant, B.dateDebut);
+    return projection(B.feux, feuxAvant); });
+  paresseux(B, "phrases", () => phrases({ bilan: B, ts, programme, doc, aujourdhui, echelles: data.echelles, projectionFeux: B.projection }));
+  return B;
 }
 
 // --- Aisance et essais ---

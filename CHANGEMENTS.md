@@ -1,0 +1,205 @@
+# Grimpe — historique des versions
+
+Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
+
+## 8.39 — documentation, restauration annulable, app plus légère
+- **LISEZMOI réécrit** : il décrit l'app telle qu'elle est ; l'historique des versions est dans ce fichier.
+- **Annuler une restauration** : avant de remplacer tes données par une sauvegarde (fichier, texte collé ou GitHub), l'app garde une copie de ce qu'elle avait, à part, sur le téléphone. Juste après, le message « Sauvegarde restaurée » propose « Annuler la restauration » ; plus tard, le bouton est dans Plus › Sauvegarde › Fichier. Une seule fois : la copie est effacée quand on s'en sert.
+- **Plus léger à chaque appui** : le document n'est plus mis en texte qu'une fois par geste (au lieu de deux), et l'évolution semaine par semaine, les feux d'il y a 28 jours et les phrases de Progrès ne sont calculés que quand Progrès (ou l'export) les lit, plus à chaque appui pendant la séance.
+
+## 8.38 — la séance : le plan devient l'écran, et « Noter seulement »
+- **Pendant la séance, le plan est l'écran** :
+  - en haut, la séance (salle, temps, forme, frise) ;
+  - les étapes faites ou sautées sont regroupées en une ligne (« ✓ 2 étapes faites ▸ »), un appui pour les revoir ou les corriger ;
+  - l'étape en cours est dépliée à sa place, avec son détail affiché directement (plus de ⓘ), Repos ou Chrono, et les cotes à noter ; son titre prend toute la largeur ;
+  - un échauffement (routine) montre ses sous-étapes en liste, celle en cours encadrée ;
+  - la suite : une ligne par étape ; un appui l'ouvre en aperçu, avec « Y aller › » et « Fermer » ;
+  - en bas, fixe : **✓ Fait | Suivante**, puis **Douleur | Fin de séance** (Fin de séance en contour rouge).
+- **Noter seulement** (séance accompagnée) :
+  - un bouton à côté de « Commencer », ou Options › « Noter seulement » en pleine séance ; « Plan › » revient à la séance guidée ;
+  - pas de plan, de frise ni de minuteur : les cotes de la salle autour de ton niveau (✓ · sec · ✗ en un appui, voies dépliables), « + une autre cotation », et « Aujourd'hui » ouvert ;
+  - ✓ sur une voie ne demande rien de plus ; les passages ne remplissent aucune étape.
+- **À préciser** : à « Fin de séance », pour chaque réussite, Comment ? et l'aisance (seulement l'aisance pour une voie déjà faite), puis l'effort et la douleur. « Plus tard » termine la séance et laisse une carte « À préciser » dans le Programme ; « Bilan complet » ouvre le bilan habituel. Rien n'est perdu sans précision.
+- Aide intégrée mise à jour ; nouveau parcours de test `tests/navigateur/seance.py`.
+
+## 8.37 — corrections, après la revue du code et tes captures
+- **Séance** :
+  - corriger un passage ne le retire plus du compteur de la sous-étape (« 1/2 notés ») ;
+  - modifier le plan d'une séance commencée garde « sautée » et l'avancement des routines sur la bonne étape ;
+  - un exercice de grimpe fait une seule fois (« Point mort » sans « × 3 ») se coche dès le passage noté ;
+  - à la dernière étape, « ✓ Fait » ouvre le bilan sans laisser de message par-dessus ;
+  - l'échauffement ne propose plus une cote trop haute quand ton niveau est le plus bas de la salle ;
+  - « Séance sautée » n'est plus proposé pendant une séance en cours ;
+  - « Déjà faite → bilan » sur une séance prévue plus tard la date d'aujourd'hui (plus jamais dans le futur).
+- **Temps de séance** : « 42 min · fin ≈ » avance tout seul. Les boutons du minuteur (−30, Pause, +30, Passer) et la bande « En cours » ne perdent plus d'appui.
+- **Tuiles des lignes de cote** : grimpée aujourd'hui = un contour vert (rouge si échec), qui ne cache plus la cote ni le secteur.
+- **« Comment ? »** : « À vue » est bien présélectionné après une réussite notée d'un appui.
+- **Mode sombre** : dans « En bref », le bâton des prises noires et le rond « jamais essayés » se voient.
+- **Feux verts** : ceux de l'ancien programme (projet en 5c, premier essai en 6a, projet de bloc 6A) sont retirés ; ce sont ceux de ton bloc qui comptent.
+- **Bande « En cours »** : plus d'« étape 0/0 » sur une séance libre.
+- **Fenêtre qui ne s'ouvre pas** : au lieu d'un panneau vide, un message avec « Fermer » ; l'erreur est notée en bas de Plus.
+- **Données** :
+  - la sauvegarde GitHub n'affiche plus « Sauvegardé » quand le dépôt est introuvable (nom mal écrit, jeton sans accès) : c'est signalé comme une erreur ;
+  - si le téléphone refuse d'enregistrer (stockage plein), l'app le dit et propose d'aller à la Sauvegarde ;
+  - le point rouge de l'onglet Plus tient compte de la sauvegarde GitHub.
+- **Mise à jour** : le numéro de version de l'app fait partie de `sw.js` ; l'iPhone voit une nouvelle version même si `grimpe.py app` n'a pas été relancé.
+
+## 8.36 — passages et compteurs d'étape
+- **Étapes de grimpe reconnues** : un exercice dont la fiche est en Voie, Bloc ou « Voie et bloc » (Point mort, Traversée basse…) ; une sous-étape de routine qui parle de blocs, voies, grimpe ou traversée (échauffement comme retour au calme : « Grimpe douce »). Sans cote : ton niveau et celui juste en dessous.
+- **Les passages font avancer le compteur** : « Deux blocs niveau 3 » → 2 passages (réussis ou non) font passer à la sous-étape suivante (« 1/2 notés » sous le titre) ; « 1 voie ou 2 blocs » = 2 en bloc, 1 en voie ; sur une étape à ronds (« Point mort × 3 »), chaque passage remplit un rond.
+- **Un passage ne va que dans l'étape en cours** (si elle fait grimper dans cette discipline) ; sinon il compte dans la séance, sans remplir une étape à venir.
+- **Contrôle des doigts, Vérifications croisées** : une seule étape (plus de « 1/3 ») ; les points s'affichent en liste sous le titre, un « ✓ Fait ».
+
+## 8.35 — - **Échauffement** : chaque sous-étape décide. Sans grimpe (Mobilité articulaire…) : pas de lignes de cotes, seulement « + Noter un passage ». « Deux blocs niveau 3 », « Voie en 5a » : cette cote-là, dans l'échelle de la salle (ou les deux niveaux qui l'encadrent
+- **Salle** : toujours à côté du titre de la séance, avant comme pendant.
+- **Plan de séance** : « ✎ Modifier » à droite du titre, tout le temps.
+- **Cohérence** : pas de bouton « Annuler » en haut de l'assistant (la flèche ‹ suffit) ; page « Hors séance » (même nom que l'entrée d'Options) ; « En bref » du mur avec son liseré ; Progrès › Niveau : « pas encore » en grand.
+
+## 8.34 — séance plus lisible et plus compacte
+- **Ordre de la carte** : en-tête (séance, chrono, forme), frise, **✓ Fait | Suivante** toujours à la même place, puis ce qui change d'une étape à l'autre (titre, Chrono/Repos et ⓘ à droite du titre, détail, rappel de consigne), puis la **salle** juste au-dessus des cotes, puis le **plan**. « Étape x sur 9 » est retiré (la frise le montre).
+- **Plus compact** : boutons Fait/Suivante 48 px, Chrono et Repos en petit à côté du titre, lignes de cotes 40 px avec ✓ ✗ plus petits, outils sur une ligne, forme en simples emojis ; la durée reste collée au dernier mot du titre.
+- **Cotes** : un vrai bouton « 15 blocs ▾ » (« Masquer ▴ ») pour voir les tuiles de la salle.
+- **Couleurs** : plan de séance dans un panneau plus foncé, étapes en bandes plus claires ; plus de fond blanc dans la séance (détail ⓘ et détail d'étape en voile foncé) ; Consignes en ocre léger ; fenêtres (Options, bilan, noter…) et résumé en ocre très transparent.
+- **Corrections** : message « Nouveau bloc » (et non « Nouvelle voie ») dans une séance bloc ; tuiles : « secteur 3 » en entier ; filtres du mur de même hauteur ; « Aujourd'hui » plus compact ; bande « En cours » moins haute.
+
+## 8.33 — fin de l'audit
+- **Boutons** : tous les « + … » ont le style Ajout (ocre clair) ; un seul bouton principal par écran ou fenêtre (« Faite › » des séances à régler et « Sauvegarder › » passent en secondaire/ajout).
+- **Plus** : les entrées ont le même modèle que les autres cartes (pleine largeur, liseré, titre + résumé, icône sans carré). La carte de salle turquoise de « Salles » ne change pas.
+- **Assistant** : une seule sortie, la flèche ‹ en haut (plus de « Fermer » en bas à la 1re étape).
+- **Programme** : sous la bande des jours, le détail des séances de la semaine est replié (« ▸ Détail des 5 séances »).
+- **Progrès** : la courbe du niveau consolidé vérifiée à l'écran (clair et sombre).
+- Arrondis et hauteurs : unifiés partout, sauf, volontairement, la frise et les éléments ronds ou carrés de taille fixe (ronds, cases ✓, pastilles), qui seraient déformés.
+
+## 8.32 — audit : style, organisation, séance allégée
+- **Séance** : un seul élément blanc dans la carte colorée (« Suivante ›») ; lignes de cotes, outils et plan en voile translucide ; ✓ ✗ plus compacts ; cotes triées de la plus facile à la plus dure ; « Une autre cotation » en grille, un appui ajoute ou retire ; étape sans cote : une seule ligne « + Noter un passage ».
+- **Corrections** : le message sur une fenêtre ouverte ne remplit plus l'écran ; bouton « mettre à jour » lisible en sombre ; titre du menu de séance au jour réel.
+- **Style** : une seule échelle (7 tailles de texte, 3 arrondis, 2 hauteurs de bouton, 3 couleurs de résultat) ; « Grand affichage » agrandit tout ; rôles des boutons (principal, secondaire, + ajout ocre clair, danger, lien) ; filtres à 2–3 choix en segments ; « Aujourd'hui » sans double cadre ; textes explicatifs courts + « ▸ Pourquoi ? » ; contrastes du mode sombre.
+- **Organisation** : « + Séance » à côté de « Cette semaine · Prochaine séance » ; Options du mur : « + Ajouter plusieurs voies… » (par niveau, ou une par une) ; écran sans action à lui : « ↶ Annuler » à la place d'« Options » ; onglet Salles : une seule salle → son mur ; « N séances passées sans nouvelles · régler › » ; éditeur de séance plein écran ; Calendrier dans Sauvegarde ; bilan : « Effort : à choisir ».
+- **Progrès** : courbe du niveau consolidé (voie, bloc) dans « Niveau consolidé » ; douleur légère (≤ 3/10) en orange ; « Prochaine séance dure : Ven. 20/11 ».
+- **Expérience** : la séance du jour s'ouvre toute seule à la première ouverture du jour ; rappel de sauvegarde après 3 séances (ouvre la page Sauvegarde, la sauvegarde elle-même ne change pas) ; jours de la bande de la semaine à toucher ; écran de fin de séance (durée, passages, meilleure réussite, feux verts). Le thème « Automatique (comme l'iPhone) » existe déjà dans Réglages › Affichage.
+- La carte de salle turquoise de « Salles » ne change pas.
+
+## 8.31 — retours de la première séance en 8.30
+- **Programme** : « Prochaine séance » est un bouton à côté de « Cette semaine » (la vraie prochaine à faire) ; la carte « Aujourd'hui » ne montre que les séances du jour, y compris une séance faite en avance (« prévue ven. 20/11 · ✓ faite en 1 h 12 ») ; « semaine 1 » au lieu de « semaines 1 → 1 » ; l'en-tête ocre du bloc en cours remplit la carte.
+- **Séance faite un autre jour** : datée du jour réel partout (titre, bilan), avec « prévue … ».
+- **Routines** : leur genre vient de la bibliothèque (Contrôle des doigts = sécurité, Coudes après la séance = récupération) : bonnes couleurs, et plus de lignes de cotes pendant ces routines.
+- **Étapes** : « Suivante » marque l'étape **sautée** (ou « 1/3 · arrêtée ») dans le plan et la frise ; « ✓ Fait » sur une étape de grimpe note un passage réussi (« ✓ Fait · 1/2 »).
+- **Cote absente de la salle** (6A dans une salle 1–9) : les deux niveaux de la salle qui l'encadrent, avec leurs tuiles ; idem dans le bilan.
+- Tête de la carte : nom, puis chrono et forme, puis la salle sur toute la largeur ; ⓘ fixé à droite du titre ; rappel de consigne seulement s'il n'est pas déjà visible ; étape « Essai sur Projet » : tes projets et ★ visibles d'office ; plan plus compact (ronds sur une ligne).
+
+## 8.30 — séance plus lisible
+- **Avant** : plus de cartes « Blocs » et « Plan de séance » : la **salle** se choisit dans une liste en tête de la bannière, le **plan** est dans la bannière (dépliable).
+- **Pendant** : ce qu'il faut faire **maintenant** en grand ; ⓘ à côté du titre pour le détail ; « Guidée » devient **Chrono** ; **✓ Fait** (vert, à gauche) et **Suivante ›** (blanc, à droite) toujours à la même place ; les **cotes à noter sous les boutons**, leurs voies **repliées** (un appui sur la cote) ; le plan de séance d'origine en bas de la carte, replié ; une consigne qui parle de la cote de l'étape est rappelée sous le titre.
+- **Correction** : à la dernière étape, l'app ne revient plus au début (« Terminer › » mène au bilan).
+- « Aujourd'hui » : une carte repliée sous la séance (corriger, « + encore », après la séance « + Un passage oublié… »).
+- **Options du Programme** : « Hors séance… » (la liste et « + Passage hors séance ») remplace les deux entrées.
+- Mise à jour : si la feuille de style est restée d'une ancienne version (boutons blancs sur blanc), l'app vide son cache et se recharge une fois — jamais les données ; sinon elle le dit.
+
+## 8.29 — Programme allégé, séance tout-en-un
+- **Programme** : l'en-tête du bloc en cours en couleur de l'app ; un seul bouton « Cette semaine » ; **Options** : + Séance, + Hors séance, Passages hors séance, **Modifier une semaine…** (bloc et semaine en listes, raccourcis « Cette semaine » / « Semaine ouverte » : Mesures, Faire une pause, Copier · répéter) et **Modifier un bloc…** (Modifier, Retirer).
+- **Nouvelle séance** : comme l'assistant, une ligne « libellé · réglage » de même largeur, listes déroulantes.
+- **Séance – Maintenant** : le plan est dans la carte (étapes faites au-dessus, à venir dessous, un appui pour y aller) ; une étape répétée ou une routine se fait une fois après l'autre (« ✓ Fait · 2/3 », sous-étape affichée) avec « Étape suivante » toujours à part ; une étape de grimpe propose sa cote avec ✓ (sec) ✗ et les tuiles de cette cote (et de cette inclinaison), chaque passage compte (1/5 → 2/5), étape suivante d'elle-même quand tout est noté ; l'échauffement propose les cotes sous ton niveau.
+- **Voies et blocs** (pendant la séance) : salle, Voie | Bloc, les cotes ajoutées, « Aujourd'hui ».
+- Tuiles : le repère ✓ ↑ ✗ en haut, le secteur reste lisible.
+
+## 8.28 — séance : une cote, ses voies dessous
+- Chaque cote : une ligne (cote, puis ✓ · sec · ✗ toujours de même taille, pour une voie pas dans l'app), et dessous les **tuiles** de ses voies ou blocs en place, 5 par ligne : couleur, cote, ≈, **secteur** (et nom), repère ✓ ↑ ✗ ★, contour si grimpée aujourd'hui.
+- Ordre : grimpées aujourd'hui, projets et « à essayer », puis par secteur ; au-delà de 10, « + N autres ».
+
+## 8.27 — les « sec »
+- Un « sec » est toujours **un seul passage** avec son nombre de repos : dans les lignes rapides, « sec » demande « Combien de sec ? 1 à 6 » (comme sur une pastille).
+- Une voie arrivée en haut avec des sec, pas encore enchaînée, affiche **↑** (pastille, mur, fiche) au lieu de ✗ ; repères : « ✓ », « ↑ 3 sec », « ✗2 ».
+- Taux de réussite inchangé : un sec compte comme un essai non enchaîné.
+- Les petits boutons en bout de ligne ont aussi « sec » en voie.
+
+## 8.26 — noter plus vite en séance
+- **Voies et blocs** : en-tête sur une ligne (salle › et Voie | Bloc) ; une ligne par cotation avec les **pastilles des voies en place** (✓ réussie, ✗n projet, ★ à essayer) : un appui → Réussi / Échec, rangé dans l'historique de la voie ; petits ✓ ✗ en bout de ligne pour une voie pas encore dans l'app ; « + une autre cotation » · « + Nouvelle voie » · « Autre voie… » en petits boutons ; plus de lien « Voir tout le mur ».
+- **Ligne de temps** en haut du bandeau dès avant le départ ; **consignes** repliées en une ligne (aperçu) ; **Forme ?** en émojis sur la ligne du chrono.
+- **Couleurs** : Consignes en ocre, Voies et blocs à la couleur de la discipline, Plan de séance à la couleur de l'activité.
+
+## 8.25 — équivalences partout
+- **Consignes** toujours tout en haut de la séance, avant comme pendant.
+- **Bilan** : la grille et « Une autre cotation » retrouvent la salle comme la séance (salle du jour ou habituelle) et montrent « 4 · ≈ 5+ ».
+- **Passage hors séance** : la cotation se choisit sur l'échelle de la salle choisie (ou l'officielle).
+- **Listes** (Aujourd'hui, Projets, hors séance, fiches) : « 7 · ≈ 6B+ » ; message des lignes rapides : « Réussi · 4 · ≈ 5+ · bloc déjà fait ».
+- **Progrès** reste sur l'échelle de l'app, avec l'équivalent de ta salle habituelle entre parenthèses (« 5+ (salle : 4) »).
+
+## 8.24 — harmonie
+- **Séance commencée** : la carte « En cours » garde la couleur de l'activité ; ordre : Consignes (repliées) tout en haut, puis l'étape en cours, puis Voies et blocs, puis le plan.
+- **Avant la séance** : « Sautée » et « Déjà faite → bilan » en petits boutons blancs sur le bandeau.
+- **Lignes rapides** : colonne de cotation de largeur fixe, boutons tous de la même taille ; « 5 · ≈ 6A+ » sur une ligne (aussi dans le bilan).
+- **Couleurs** : Réglages et Sauvegarde prennent la couleur de l'app (seul « Tout effacer » reste rouge) ; Progrès garde ses couleurs (chaque tuile a la couleur de sa section).
+- Textes : « Bilan · Ven. 20/11 · Bloc » ; « Avant le bloc · passé » ; la forme se note « au début ou au bilan ».
+
+## 8.23 — après le test complet « de zéro »
+- **Écran** : correctif pour iOS 26 (titre et onglets qui se décalaient après le clavier) ; la barre « Cette semaine · + Séance · + Hors séance » est tout en haut du Programme.
+- **Programme** : la semaine du programme de départ avant un bloc est à part (« Avant le bloc ») ; « Autre sport » s'affiche avec son nom (Vélo…) et le même gris partout.
+- **Options** : n'y figure plus ce qui est déjà sur la page.
+- **Assistant** : niveaux au format de la salle (« 4 · ≈ 5+ ») ; « B1 réussi ? » pour préparer la suite d'un bloc pas encore fini ; durée d'un exercice ajouté.
+- **Thèmes** : pas deux fois le même thème dans un bloc, les moins utilisés d'abord.
+- **Exercices** : « Durée habituelle » sur la fiche, utilisée pour estimer les séances, reportée dans Programme.xlsx (colonne « Durée (min) »).
+- **Séance** : dans une salle avec voies et blocs, choix **Voie | Bloc** pour noter ; « + une autre cotation » ajoute une ligne aux passages rapides ; lignes rapides en bloc au format de la salle.
+- **Bilan** : « Forme du jour » (si oubliée au début) ; grille au format de la salle, avec Voie | Bloc.
+- Textes : « 1 voie », « Options › Modifier la salle », « bloc 6A+ » (et non 6a+).
+
+## 8.22 — assistant plus souple, équivalences de cotation partout
+- **Assistant de bloc** : objectif secondaire et fil rouge « Autre (à définir)… » (titre, séance, validation par case à cocher ou seuil) ; disponibilités par jour en liste déroulante avec « Autre sport… » (nom, durée, intensité facile/soutenue) ; case « séance bonus » par jour ; durée de séance et phase de chaque semaine en liste déroulante.
+- **Fatigue** : un autre sport « soutenu » déclenche des alertes (veille ou lendemain de la séance dure, deux jours chargés d'affilée, trop de jours chargés pour le profil) et un conseil dans Progrès si la forme est basse.
+- **Étape 5** : chaque chiffre explique d'où il vient (profil et phase), avec la valeur proposée, la fourchette conseillée et un avertissement hors fourchette. **Étape 6** : chaque feu vert a un conseil, et des alertes (non bloquantes) sur les seuils incohérents.
+- **Plan B** (voie → bloc) : consignes équivalentes en bloc, plus les consignes de la voie.
+- **Équivalences salle ↔ app** partout : tableau « Échelle de la salle » sur le mur, cibles de séance « 3 · ≈ 5 », Nouvelle voie, saisie des passages (lignes rapides, filtres, résultat « sans voie précise » sur l'échelle de la salle).
+- **Progrès** : tuile « Escalade cette semaine » (heures de grimpe, hors course et autres sports) ; le conseil n'a un bouton que s'il mène ailleurs (prochaine séance dure) ; la ligne Forme est colorée.
+- **Options allégé** : plus rien n'y double un bouton de la page (Programme : « + Séance » et « Aller à cette semaine » retirés, l'assistant seulement si sa carte est écartée ; séance : « Bilan » et « Séance sautée » retirés quand ils sont déjà sur l'écran ; mur : « + Secteur » retiré).
+- **Cohérence** : barre fixe en haut de la Bibliothèque (recherche + « + ») et des Passages hors séance ; liens « ▸ Pourquoi ? ».
+- Les blocs construits sont réécrits automatiquement à l'ouverture ; les séances déjà notées gardent leurs saisies.
+
+## 8.21 — après la vérification de ta sauvegarde
+- **Correction** : un exercice ajouté aux séances voie (ex. « Mousquetonnage efficace (tête) » dans B2 et B3) était aussi recopié avant « ## Voie », donc en double dans la voie et présent dans le plan B. Les blocs concernés sont réécrits automatiquement à l'ouverture (ou après une restauration) ; les séances déjà notées gardent leurs saisies.
+
+## 8.20 — après le test du bloc 3
+- **Niveau consolidé en bloc avec « + »** : en bloc, 5+ est un niveau à part entière (cotation Fontainebleau) ; en voie, 5b+ compte toujours comme 5b. Le bilan de fin de bloc et Progrès affichent donc « 5 → 5+ ».
+- **Blocs terminés** : ils se replient d'eux-mêmes (ta mémoire d'ouverture repart de zéro à la fin du bloc).
+- **Consignes dévers nouvelles** : « Proposer des thèmes nouveaux » (et « Partir de B… ») choisit aussi les consignes dévers parmi les exercices de la catégorie Dévers pas encore utilisés.
+- **Exercices en double** : un exercice ajouté (ou mis en remplacement) qui apparaît déjà dans la même séance est signalé à l'étape Séances et au récapitulatif (un conseil, rien n'est bloqué).
+
+## 8.19 — après l'audit
+- **Programme en trois niveaux** : le bloc est une carte dont l'état se voit (en cours : bord ocre ; terminé : atténué, avec « feux 3/4 » ; à venir : pointillés), avec son titre et son objectif. Une ligne par semaine, la phase en pastille de couleur (Base bleu, Construction ocre, Respiration vert, Réalisation rouge, Décharge gris). « Modifier le bloc · Retirer » en bas de la carte.
+- **Bilan de fin de bloc** : pendant 2 semaines après la fin d'un bloc construit, une carte montre les séances faites, le niveau avant → après et les feux atteints, avec « Construire le bloc suivant ».
+- **Assistant : « Partir de B1 · … »** : mêmes jours, réglages et exercices ; niveaux mis à jour ; objectif suivant s'il est atteint, sinon le même ; consignes nouvelles.
+- **Progrès** : la carte Conseil (icône, phrase, barre vers le prochain cap, « Voir le feu vert ») ; la forme sur sa ligne ; la tuile « Cette semaine » donne le temps grimpé sur le temps prévu (fini le « 0 ↓ moyenne 1363 »).
+- **Corrections** : feux verts « 1/3 » dans la section alors que la tuile disait « 0/3 » (le garde-fou était compté) ; jauge des blocs sans les séances bonus ; la carte « Aujourd'hui » marque les séances bonus et montre aussi la prochaine vraie séance ; noms de secteur longs sur deux lignes ; les messages ne cachent plus les boutons du bas.
+- **Export CSV** : 7 tableaux (en plus : blocs et leurs feux verts, tes fiches d'exercice).
+- **Harmonie** : les actions sont des boutons (ajouter en ocre, retirer en rouge), les liens servent à naviguer ; petits titres en minuscules (sauf les groupes de Plus).
+
+## 8.18 — - **Assistant au style de l'app** : les 7 étapes restent en haut, Précédent / Suivant en bas. Chaque réglage est une ligne « libellé ……… valeur › » ; un appui ouvre ses choix (puces, − / +) dans un cadre ocre, choisir referme. Les chiffres de chaque semaine se règlent en touchant la semaine
+- **Objectif** : toutes les cotations, « + » compris (5+, 6A+, 5c+…). La pyramide et le volume restent sous l'objectif (objectif 5+ : pyramide 4+ puis 5, volume en 4+ et 5).
+- **Jusqu'à 2 objectifs secondaires** : dévers, dalle / adhérence, endurance en voie, à vue, niveau en voie, gainage. Chacun ajoute son contenu dans la bonne séance et son feu vert (titre au bon niveau : « Dévers en 5 »).
+- **Fils rouges** : hauteur, réceptions en bloc, mouvements dynamiques, **découvrir la tête** (cours avec un moniteur, tête simulée en moulinette en attendant, deux cases à cocher).
+- **Exercices** : une fenêtre avec recherche et filtres (famille, niveau) pour ajouter (fois, quand, facile / effort, précision), remplacer ou choisir une consigne. Les consignes dévers ne sont plus mélangées aux exercices : elles ont leur propre liste, une par semaine.
+- **Consignes de la semaine** sur toutes les semaines du bloc, et « Proposer des thèmes nouveaux » (exercices de technique pas encore utilisés dans tes blocs).
+- **Feu vert libre** : « + Ajouter un feu vert » (un seuil sur tes passages — réussis différents, essais, réussite %, à vue — ou une case à cocher).
+- **Programme** : Options n'a plus que 4 lignes ; Modifier et Retirer sont sur la carte du bloc construit. Le récapitulatif d'un bloc ajouté n'affiche plus « 0 → … ».
+- **Programme** : la barre « Cette semaine · + Séance · + Hors séance » reste visible en faisant défiler ; « Cette semaine » ouvre le bon bloc même si un autre est déplié.
+- **Bibliothèque modifiable** : « + Nouvel exercice », « Modifier » sur chaque fiche, « Rétablir la fiche d'origine », « Supprimer » pour tes fiches. `grimpe.py rapport` les reporte dans la feuille Exercices de Programme.xlsx (et renomme la fiche dans les séances qui la citent).
+
+## 8.17 — - **Construire un bloc** (Programme › Options › « + Nouveau bloc (assistant) ») : 7 étapes — Départ, Objectif, Disponibilités, Phases, Séances, Feux verts, Récapitulatif. Chaque étape a son « Pourquoi ? » ; le guide complet est dans Aide › Construire un bloc. Les alertes (objectif à plus d'un cran, moins de 48 h après la séance dure, charge qui monte de plus de 10 points, pas de décharge, pas de garde-fou…) sont des **conseils** : « Suivant » et « Créer » restent toujours possibles, c'est toi qui décides
+  - Profil **Débutant / Intermédiaire / Avancé** : il ne change que les valeurs proposées (essais, volume, suspensions courtes à partir d'Intermédiaire) ; tout reste modifiable.
+  - Étape Séances : un tableau par semaine (essais à la séance dure, volume, dévers, voies, course), l'aperçu des séances, et les **exercices** par type de séance (dure, volume, voie, plan B) : retirer, remplacer par un exercice de la bibliothèque, ajouter (nombre de fois, précision, toutes les semaines ou une seule phase). La consigne technique de chaque semaine se choisit aussi.
+  - Chaque séance voie contient son **plan B sans partenaire** (« Remplacement bloc ») : une séance bloc modérée, sans maximum.
+  - Le bloc **remplace** les semaines choisies (les séances déjà commencées ou faites restent) ou s'ajoute **après** le programme. Options › Modifier (assistant) ou Retirer ; « Annuler » défait la création. Les séances du bloc se modifient ensuite comme les autres (⋯ › Modifier le plan).
+  - Le récapitulatif compare, semaine par semaine, ce qui était prévu et le nouveau bloc (séances, temps estimé, essais sur l'objectif).
+- **Ton bloc 1 refait** (« Le 5 en bloc ») est prêt : une carte en haut du Programme propose de le créer. Il remplace les semaines 2 à 8 ; la semaine 1 reste. Mar. course (bonus) · Mer. voie (plan B bloc) · Jeu. prévention (bonus) · Ven. séance dure · Dim. volume et dévers.
+- **Feux verts du bloc** : Progrès suit les feux du bloc en cours (« Feux verts · B1 Le 5 en bloc ») : bloc 5 consolidé (≥ 10 essais, ≥ 70 %, ≥ 5 blocs différents), dévers facile (5 blocs 4 différents en dévers), hauteur (une case à cocher dans Progrès), garde-fou douleur ≤ 2/10 sur 4 semaines. Comptés depuis le début du bloc.
+- **Séances bonus** : marquées « bonus », jamais dans « À faire » quand elles sont passées.
+- **Export pour analyse (CSV)** : Plus › Sauvegarde › « Pour analyse · CSV ». Un zip de 5 tableaux (passages, séances, voies, mesures, douleurs), séparateur « ; », accents lisibles dans Excel. Fabriqué sur le téléphone (rien ne passe par Internet), notes incluses ou non, jamais le jeton GitHub. Sur PC : `python outil/grimpe.py csv Grimpe-analyse-….zip` → **Analyse.xlsx** (une synthèse par cotation + un onglet par tableau). La sauvegarde à restaurer reste le JSON.
+- **Ouverture plus rapide** : la page vient tout de suite du cache, sans attendre le réseau (avant : jusqu'à 3 s). Le temps d'ouverture s'affiche en bas de Plus (« ouverture : 0,4 s »). L'assistant et l'export CSV ne sont chargés qu'à la demande.
+
+## 8.16 — - **Programme** : chaque bloc (Bloc 1, Bloc 2…) est une carte repliable avec une jauge d'avancement (« 3/48 ») ; le bloc en cours est ouvert, ses phases (« S1-2 Consolider le 5b »…) en sous-titres. **« + Hors séance »** est dans la barre du Programme ; ces passages apparaissent dans leur semaine (« Hors séance · 2 passages ») et la liste complète est dans Options du Programme. Repères d'état partout : ✓ faite, ✗ sautée, ● en cours ou aujourd'hui, ? passée sans nouvelles
+- **Progrès** : un tableau de bord de 4 tuiles (Niveau avec ↑, Feux verts, Charge de la semaine comparée à la moyenne, Projets) ; un appui ouvre la section. Une douleur récente (en cours ou de moins de 14 jours) s'affiche au-dessus en bandeau rouge. Dessous, une seule ligne « Conseil ».
+- **Bibliothèque** : 6 familles repliables (Routines, Technique, Méthode, Endurance, Renfort, Soin) au lieu de 23 catégories ; les catégories deviennent des sous-titres.
+- **Salles** : cartes compactes (nom, et « 8 voies · 2 blocs ») ; secteurs sur une seule ligne (« Mur 2 vertical ……… 7 blocs · 1 → 9 »), sans pastilles de couleur.
+- **Inventaire rapide** : un rond de couleur par niveau ; les voies créées prennent cette couleur.
+- **Voie sans couleur** : fond gris clair, bord en pointillés, lisible en clair comme en sombre.
+- **Fenêtres** : chaque titre repliable est en gras sur sa ligne, son contenu ouvert dans un cadre à liseré ocre (Nouvelle voie, fiche, bilan). Pied de fenêtre : Annuler à gauche, le bouton principal à droite ; Supprimer à part, dessous.
+- **Listes de niveaux** dans l'ordre de la salle, avec le nombre de voies (« 5a (3) »).
+- **Barre du haut** : Options collé au bord droit ; dans une séance, la flèche « ‹ » seule ramène au Programme. Listes et champs à 44 px de haut.

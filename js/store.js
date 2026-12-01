@@ -9,7 +9,8 @@
 //   store.modifier("libellé", doc => { ... })          modification + sauvegarde + instantané pour « Annuler »
 //   store.modifier("libellé", fn, { annulable: false })  idem sans instantané (gestes techniques : pause, export…)
 //   store.annuler()                                    revient à l'instantané précédent (vrai si fait)
-//   store.remplacer(doc)                               import d'une sauvegarde (migrée au passage)
+//   store.remplacer(doc)                               import d'une sauvegarde (migrée au passage) ; garde une copie de l'ancien document
+//   store.restaurationAnnulable / annulerRestauration()  revenir au document d'avant la dernière restauration (A2)
 //   store.abonner(fn)                                  fn(doc, libellé) après chaque changement
 
 export const VERSION_DOC = 7;
@@ -73,10 +74,13 @@ export function migrer(doc) {
 }
 
 // --- Adaptateurs de stockage ---
-export const memoire = () => { let v = null; return { async lire() { return v; }, async ecrire(x) { v = x; } }; };
+// Chaque adaptateur garde aussi, à part, la copie faite juste avant une restauration (A2, 8.39) : lireCopie / ecrireCopie (null l'efface)
+export const memoire = () => { let v = null, c = null; return { async lire() { return v; }, async ecrire(x) { v = x; }, async lireCopie() { return c; }, async ecrireCopie(x) { c = x; } }; };
 const local = (cle = "grimpe-doc") => ({
   async lire() { const t = localStorage.getItem(cle); return t ? JSON.parse(t) : null; },
-  async ecrire(d) { localStorage.setItem(cle, JSON.stringify(d)); } });
+  async ecrire(d) { localStorage.setItem(cle, JSON.stringify(d)); },
+  async lireCopie() { const t = localStorage.getItem(cle + "-avant-restauration"); return t ? JSON.parse(t) : null; },
+  async ecrireCopie(d) { if (d) localStorage.setItem(cle + "-avant-restauration", JSON.stringify(d)); else localStorage.removeItem(cle + "-avant-restauration"); } });
 function idb(nom = "grimpe") {
   const ouvrir = () => new Promise((ok, ko) => { const r = indexedDB.open(nom, 1);
     r.onupgradeneeded = () => r.result.createObjectStore("docs"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
@@ -84,7 +88,9 @@ function idb(nom = "grimpe") {
     q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); tx.oncomplete = () => db.close();
     tx.onabort = () => { ko(tx.error || new Error("écriture annulée")); try { db.close(); } catch { /* déjà fermée */ } }; }));   // A3 : stockage plein → la transaction est annulée (sans ça, la promesse restait en attente)
   return { async lire() { return (await req("readonly", s => s.get("doc"))) || null; },
-           async ecrire(d) { await req("readwrite", s => s.put(d, "doc")); } };
+           async ecrire(d) { await req("readwrite", s => s.put(d, "doc")); },
+           async lireCopie() { return (await req("readonly", s => s.get("avant-restauration"))) || null; },
+           async ecrireCopie(d) { await req("readwrite", s => d ? s.put(d, "avant-restauration") : s.delete("avant-restauration")); } };
 }
 export async function adaptateurParDefaut() {
   if (typeof indexedDB !== "undefined") { try { const a = idb(); await a.lire(); return a; } catch { /* secours */ } }
@@ -95,6 +101,7 @@ export async function adaptateurParDefaut() {
 export async function ouvrirStore(adaptateur, { instantanes = 30, surErreur = null } = {}) {
   const ad = adaptateur || await adaptateurParDefaut();
   let doc = migrer((await ad.lire()) || documentVide());
+  let copie = null; try { copie = ad.lireCopie ? await ad.lireCopie() : null; } catch { copie = null; }   // A2 : { quand, doc } ou null
   const pile = [], abonnes = [];
   let chaine = Promise.resolve();
   // A3 : un échec d'écriture sur le téléphone est signalé (surErreur), plus seulement écrit dans la console
@@ -103,13 +110,22 @@ export async function ouvrirStore(adaptateur, { instantanes = 30, surErreur = nu
   const store = {
     get doc() { return doc; },
     modifier(libelle, fn, { annulable = true } = {}) {
-      if (annulable) { pile.push({ libelle, avant: JSON.stringify(doc) }); if (pile.length > instantanes) pile.shift(); }
-      const copie = JSON.parse(JSON.stringify(doc)); fn(copie); doc = copie;
+      // A9 (8.39) : une seule mise en texte du document par geste (avant : deux), qui sert à la fois à « Annuler » et à la copie
+      const texte = JSON.stringify(doc);
+      if (annulable) { pile.push({ libelle, avant: texte }); if (pile.length > instantanes) pile.shift(); }
+      const copie = JSON.parse(texte); fn(copie); doc = copie;
       sauver(); prevenir(libelle); return doc;
     },
     get annulable() { return pile.length ? pile[pile.length - 1].libelle : null; },
     annuler() { const p = pile.pop(); if (!p) return false; doc = JSON.parse(p.avant); sauver(); prevenir("annulation"); return true; },
-    remplacer(nouveau) { pile.length = 0; doc = migrer(nouveau); sauver(); prevenir("import"); return doc; },
+    // A2 (8.39) : avant de remplacer, l'app garde une copie de ce qu'elle avait (sur le téléphone, à part) : « Annuler la restauration »
+    remplacer(nouveau) { copie = { quand: new Date().toISOString(), doc }; const c = copie;
+      if (ad.ecrireCopie) chaine = chaine.then(() => ad.ecrireCopie(c)).catch(e => { console.error("Copie avant restauration impossible", e); if (surErreur) try { surErreur(e); } catch { /* ignore */ } });
+      pile.length = 0; doc = migrer(nouveau); sauver(); prevenir("import"); return doc; },
+    get restaurationAnnulable() { return copie ? { quand: copie.quand } : null; },
+    annulerRestauration() { if (!copie) return false; const c = copie; copie = null; pile.length = 0; doc = migrer(c.doc);
+      if (ad.ecrireCopie) chaine = chaine.then(() => ad.ecrireCopie(null)).catch(e => console.error(e));
+      sauver(); prevenir("restauration annulée"); return true; },
     reinitialiser() { pile.length = 0; doc = documentVide(); sauver(); prevenir("réinitialisation"); },
     abonner(f) { abonnes.push(f); return () => abonnes.splice(abonnes.indexOf(f), 1); },
     attendre: () => chaine,

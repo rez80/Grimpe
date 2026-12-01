@@ -19,7 +19,7 @@ export function rendre(ctx) {
   // Un bout du programme de départ qui porte le même nom qu'un bloc construit (ex. semaine 1 avant B1) : à part, « Avant le bloc »
   for (const ph of phases) ph.avant = !ph.id && phases.some(x => x.id && x.bloc === ph.bloc);
   const proch = prochaineSeance(ctx, auj);
-  let out = h`<div class="barre-prog"><button class="petit-btn btn-nav" data-act="semaineAujourdhui">Cette semaine</button>${proch ? h`<button class="petit-btn btn-nav btn-prochaine" data-act="ouvrirSeance" data-id="${proch.id}">Prochaine séance <span class="petit">${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</span></button>` : ""}<button class="petit-btn btn-ajout" data-act="creationOuvrir">+ Séance</button></div>${carteRestaurer(ctx)}${carteSauvegarde(ctx)}${carteModele(ctx, wNow)}${carteBilanBloc(ctx, wNow)}${carteHier(ctx)}${carteAujourdhui(ctx, auj)}`;   // la barre d'abord : toujours en haut
+  let out = h`<div class="barre-prog"><button class="petit-btn btn-nav" data-act="semaineAujourdhui">Cette semaine</button>${proch ? h`<button class="petit-btn btn-nav btn-prochaine" data-act="ouvrirSeance" data-id="${proch.id}">Prochaine séance <span class="petit">${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</span></button>` : ""}<button class="petit-btn btn-ajout" data-act="creationOuvrir">+ Séance</button></div>${carteRestaurer(ctx)}${carteSauvegarde(ctx)}${carteModele(ctx, wNow)}${carteBilanBloc(ctx, wNow)}${carteHier(ctx)}${cartesAPreciser(ctx)}${carteAujourdhui(ctx, auj)}`;   // la barre d'abord : toujours en haut
   // Les blocs (B1, B2…) : une carte par bloc, son état se voit (en cours : ouvert, bord ocre ; terminé : atténué ; à venir : pointillés).
   // Dedans, une ligne par semaine, avec la phase en pastille de couleur (mêmes couleurs que l'assistant).
   for (const ph of phases) {
@@ -84,6 +84,11 @@ function carteRestaurer(ctx) {
     <div class="ed-rangee"><button class="principal" data-act="copierOuExporter">Restaurer…</button><button data-act="departVide">Non, je commence</button></div></div>`;
 }
 
+// N1 : les séances « Noter seulement » terminées mais pas encore précisées : une carte chacune, qui ouvre « À préciser »
+function cartesAPreciser(ctx) {
+  return ctx.programme.filter(s => { const sa = ctx.saisie(s.id); return sa.mode === "noter" && sa.fin && !sa.precise; }).map(s => { const sa = ctx.saisie(s.id), n = (sa.tentatives || []).filter(t => t.res === "ok" && !t.approx).length;
+    return h`<div class="carte carte-preciser"><span><b>À préciser</b><br><span class="petit">${nomSeance(s, sa)} · ${court(sa.dateReelle || s.date)} · ${n} réussite${n > 1 ? "s" : ""}</span></span><button class="petit-btn btn-ajout" data-act="preciserOuvrir" data-id="${s.id}">Préciser ›</button></div>`; });
+}
 // Le bloc 1 refait ensemble (modèle « Le 5 en bloc ») : proposé une fois, jusqu'à ce qu'il soit créé ou écarté
 const CLE_MODELE = "grimpe-modele-cinq-bloc-vu";
 function carteModele(ctx, wNow) {
@@ -196,6 +201,7 @@ export const actions = {
     ctx.state.semaineVue = w; if (s) forcerOuvert(`prog-bloc-${s.bloc || (avant ? "avant-" : "") + (nb || "p")}`); ctx.rendre();
     const t = document.querySelector(`#ecran [data-act=semaine][data-w="${w}"]`); if (t) { const haut = (document.getElementById("entete").offsetHeight || 52) + (document.querySelector(".barre-prog") || {}).offsetHeight + 12;
       window.scrollTo({ top: Math.max(0, window.scrollY + t.getBoundingClientRect().top - haut), behavior: "smooth" }); } },
+  preciserOuvrir: (ctx, d) => ctx.agir("bilanOuvrir", { id: d.id }),
   ouvrirSeance: (ctx, d) => ctx.ouvrir("seance", { seanceId: d.id, origine: "programme" }),          // la flèche ‹ ramènera ici
   copieSemaineOuvrir: (ctx, d) => ctx.ouvrirModal({ type: "copieSemaine", w: +d.w, mode: "repeter", dest: +d.w + 1, n: 1 }),
   progres: ctx => ctx.ouvrir("progres"),

@@ -197,8 +197,11 @@ export function rendre(ctx) {
       ${si(M.details, () => h`<div class="fiche-contenu"><div class="ed-rangee"><label class="champ">Début</label><input type="time" data-champ="hDebut" value="${M.hDebut}"><label class="champ">Fin</label><input type="time" data-champ="hFin" value="${M.hFin}"></div><label class="champ">Notes</label><textarea data-champ="notes" rows="3">${M.notes}</textarea></div>`)}
       ${si(M.effort === "", h`<p class="a-choisir">Choisis l'effort (1 à 10) pour ${sa.fin ? "enregistrer" : "terminer la séance"}.</p>`)}${actionsBas(sa.fin ? "Enregistrer" : "Terminer la séance", "bilanOk", M.effort === "")}`; }
 
+    case "preciser": return fenetrePreciser(ctx, M, s, sa);
+
     case "menu": return h`<h2>${court(sa.dateReelle || s.date)} · ${nomSeance(s, sa)}</h2><div class="menu">
       ${si(!M.surPage, h`<button data-act="menuBilan">Bilan / terminer</button>`)}<button data-act="menuEditer">✎ Modifier le plan</button><button data-act="menuDeplacer">${ico("calendrier")} Déplacer</button><button data-act="menuCopier">${ico("copier")} Copier vers une autre date</button>
+      ${si(sa.debut && !sa.fin && ["Voie", "Bloc"].includes(discipline(s, sa)), () => sa.mode === "noter" ? h`<button data-act="modeGuide">Séance guidée (le plan)</button>` : h`<button data-act="modeNoter">Noter seulement</button>`)}
       ${si(!(M.surPage && M.avant) && !(sa.debut && !sa.fin), h`<button data-act="menuSauter">Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
       <button class="danger" data-act="menuReinit">Effacer les saisies de cette séance</button>${si(s.libre || s.copie, h`<button class="danger" data-act="menuSupprimerSeance">Supprimer cette séance</button>`)}</div><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 
@@ -473,7 +476,7 @@ export const actions = {
     const dejaTentee = toutesTentatives(ctx.programme, ctx.doc).some(x => x.voieId === v.id);
     const t = tentativeDe(v, salle, nettoyer({ k: cleRattachement(ctx, s, ctx.saisie(s.id), m.disc), res: m.res, sec: m.res === "sec" ? +d.sec : undefined, cause: m.res === "ko" ? d.cause : undefined, style: m.res === "ok" ? (dejaTentee ? "Après travail" : "À vue") : undefined }));
     ctx.fermerModal(); ajouterTentative(ctx, s, t);
-    if (m.res === "ok") ouvrirApresReussite(ctx, s, v);
+    if (m.res === "ok" && !noterSeul(ctx, s)) ouvrirApresReussite(ctx, s, v);     // N1 : en « Noter seulement », on précisera plus tard
     else ctx.rendre(); },
   apresReussiteOk: ctx => { const m = M(ctx); enregistrerApresReussite(ctx, m); ctx.fermerModal(); },
   voieEditerDepuis: (ctx, d) => { const m = M(ctx), v = salleDe(ctx.doc, m.salleId).voies.find(x => x.id === d.id); ctx.ouvrirModal({ type: "voie", salleId: m.salleId, ...v, chiffre: (v.cotSalle || "")[0] || "", precedent: m }); },
@@ -482,7 +485,7 @@ export const actions = {
     if (!v) { v = nouvelleVoie(salle, { disc: m.disc, couleur: m.couleur, cotSalle: m.cotSalle, nom: m.nom, profil: m.profil, secteurId: m.secteurId || null, carac: m.carac }, ctx.aujourdhui()); ctx.modifier("voie ajoutée", doc => { salleDe(doc, m.salleId).voies.push(v); }); }
     ctx.fermerModal();
     if (d.res) ajouterTentative(ctx, s, tentativeDe(v, salleDe(ctx.doc, m.salleId), nettoyer({ k: cleRattachement(ctx, s, ctx.saisie(s.id), m.disc), res: d.res, style: d.res === "ok" ? "À vue" : undefined })));
-    if (d.res === "ok") ouvrirApresReussite(ctx, s, v); else ctx.rendre(); },
+    if (d.res === "ok" && !noterSeul(ctx, s)) ouvrirApresReussite(ctx, s, v); else ctx.rendre(); },
   mCotSalle: (ctx, d) => { const m = M(ctx), salle = salleDe(ctx.doc, m.salleEch || m.salle); m.cotSalle = d.valeur || ""; m.cot = d.valeur ? cotApp(salle, m.disc, d.valeur) : ""; ctx.rendre(); },
   resultatOk: ctx => { const m = M(ctx), s = ctx.seance(m.seanceId), t = nettoyer({ t: Date.now(), k: m.k, disc: m.disc, cot: m.cot || "", cotSalle: m.cotSalle, profil: m.profil, res: m.res, sec: m.res === "sec" ? m.sec : undefined, style: m.res === "ok" ? m.style : undefined, cause: m.res === "ko" ? m.cause : undefined, couleur: m.couleur, nom: m.nom, salle: m.salle, voieId: m.voieId, nouvelle: !m.voieId && !m.couleur && !m.nom && m.nouvelle ? true : undefined, ...(m.res === "ok" ? champsTentative(m, ctx) : {}) });
     if (m.edit !== undefined) { ctx.modifierSeance(s.id, "correction", sa => { const anc = sa.tentatives[m.edit]; sa.tentatives[m.edit] = nettoyer({ ...t, t: anc.t, k: anc.k, approx: anc.approx, sous: anc.sous }); }); ctx.fermerModal(); }   // B1 : la correction garde sa sous-étape
@@ -494,6 +497,7 @@ export const actions = {
     if (!minutes) { ctx.toast("Vérifie les heures de début et de fin."); m.details = true; ctx.rendre(); return; }
     ctx.modifierSeance(m.seanceId, "bilan", sa => { const now = Date.now(), debut = new Date(`${m.jour}T${m.hDebut.padStart(5, "0")}:00`).getTime();
       if (!sa.debut) sa.approx = true;
+      if (sa.mode === "noter") sa.precise = true;                         // N1 : le bilan complet vaut aussi pour « À préciser »
       if (m.dateReelle) sa.dateReelle = m.dateReelle;                      // B9 : faite un autre jour que prévu (en avance) : datée du jour réel
       sa.debut = debut; sa.fin = debut + minutes * 60000; sa.duree = minutes; delete sa.pauseTotale; delete sa.statut; delete sa.pause;
       sa.effort = +m.effort; sa.douleur = { ...(sa.douleur || {}), apres: +m.apres || 0, zone: +m.apres ? m.zone : "" }; sa.notes = m.notes;
@@ -505,6 +509,19 @@ export const actions = {
     // Sans sauvegarde GitHub, et sans export depuis 7 jours : un rappel, avec le bouton
     ctx.synchroniser("fin de séance").then(ok => { const d = ctx.doc.dernierExport, jours = d ? (Date.now() - new Date(d)) / 864e5 : 99;
       if (!ok && jours > 7) ctx.toast(d ? `Dernière sauvegarde il y a ${Math.floor(jours)} jours` : "Aucune sauvegarde de tes données", null, { label: "Sauvegarder", action: () => ctx.agir("copierOuExporter") }); }); },
+  // N1 : « À préciser »
+  precChoix: (ctx, d) => { const m = M(ctx), c = m.choix[d.k] = m.choix[d.k] || {}; const s = ctx.seance(m.seanceId), sa = ctx.saisie(m.seanceId);
+    const g = reussitesAPreciser(ctx, s, sa).find(x => x.cle === d.k), t = g && sa.tentatives[g.l[0]], actuel = c[d.champ] !== undefined ? c[d.champ] : d.champ === "aisance" ? (t && t.aisance) || "" : commentDe({ style: t && t.style, essaisAvant: t && t.essaisAvant });
+    c[d.champ] = actuel === d.valeur ? "" : d.valeur; ctx.rendre(); },
+  precPlusTard: ctx => { const m = M(ctx); enregistrerPrecisions(ctx, m); const enCours = !ctx.saisie(m.seanceId).fin;
+    ctx.modifierSeance(m.seanceId, "séance terminée", x => { terminerMaintenant(x); }, { annulable: false }); ctx.fermerModal(); ctx.rendre(true);
+    if (enCours) ctx.toast("Séance terminée · à préciser plus tard, depuis le Programme"); },
+  precOk: ctx => { const m = M(ctx); if (m.effort === "") return; enregistrerPrecisions(ctx, m); const premiereFin = !ctx.saisie(m.seanceId).fin;
+    ctx.modifierSeance(m.seanceId, "bilan", x => { terminerMaintenant(x); x.effort = +m.effort; x.douleur = { ...(x.douleur || {}), apres: +m.apres || 0, zone: +m.apres ? m.zone : "" }; x.precise = true; delete x.statut; });
+    ctx.fermerModal(); ctx.rendre(true);
+    if (premiereFin) ctx.ouvrirModal({ type: "externe", rendu: fenetreBravo, seanceId: m.seanceId });
+    ctx.synchroniser("fin de séance"); },
+  precComplet: ctx => { const m = M(ctx); enregistrerPrecisions(ctx, m); const id = m.seanceId; ctx.fermerModal(); ctx.state.seanceId = id; ACTIONS_SEANCE.bilanOuvrir(ctx, { id, complet: true }); },
   menuBilan: ctx => { const id = M(ctx).seanceId; ctx.fermerModal(); ctx.state.seanceId = id; ACTIONS_SEANCE.bilanOuvrir(ctx, { id }); },
   menuSauter: ctx => { const id = M(ctx).seanceId; ctx.fermerModal(); ctx.state.seanceId = id; ACTIONS_SEANCE.sauterOuvrir(ctx); },
   menuEditer: ctx => { const s = ctx.seance(M(ctx).seanceId); editeur.ouvrir(ctx, { cible: s.id, contenu: s.contenu }); },
@@ -620,8 +637,52 @@ export const actions = {
   infoFermer: ctx => { const p = M(ctx).precedent; ctx.fermerModal(); if (p) ctx.ouvrirModal(p); },
   menuItem: (ctx, d) => { const x = M(ctx).items[+d.i]; ctx.fermerModal(); ctx.agir(x.act, x.data || {}); },
   nouveauProgrammeOk: ctx => { ctx.modifier("nouveau programme", d => { d.seances = {}; d.ops = []; d.mesures = {}; d.competences = {}; d.feuxVus = {}; d.programmeId = ctx.data.programmeId; }); ctx.state.seanceId = null; ctx.fermerModal(); },
-  importOk: ctx => { const m = M(ctx); ctx.store.remplacer(m.doc); ctx.state.seanceId = null; ctx.state.modal = null; ctx.ouvrir("programme"); ctx.toast("Sauvegarde restaurée"); },
+  importOk: ctx => { const m = M(ctx); ctx.store.remplacer(m.doc); ctx.state.seanceId = null; ctx.state.modal = null; ctx.ouvrir("programme");
+    ctx.toast("Sauvegarde restaurée", null, { label: "Annuler la restauration", action: () => ctx.agir("annulerRestauration", { sansQuestion: true }) }); },   // A2
+  annulerRestauration: (ctx, d = {}) => { const r = ctx.store.restaurationAnnulable; if (!r) return;
+    if (!d.sansQuestion && !confirm(`Revenir aux données d'avant la restauration du ${new Date(r.quand).toLocaleString("fr-BE")} ? Les données actuelles seront remplacées.`)) return;
+    ctx.store.annulerRestauration(); ctx.state.seanceId = null; ctx.state.modal = null; ctx.ouvrir("programme"); ctx.toast("Restauration annulée : tes données d'avant sont revenues"); },
 };
+
+const noterSeul = (ctx, s) => { const sa = ctx.saisie(s.id); return sa.mode === "noter" && !sa.fin; };
+
+// N1 : « À préciser » — les réussites d'une séance « Noter seulement » (Comment ?, aisance), puis l'effort et la douleur.
+// Tout est facultatif sauf l'effort pour terminer ; « Plus tard » garde tout (la séance se termine, la carte reste dans le Programme).
+const COMMENT_COURT = [["avue", "À vue"], ["flash", "Flash"], ["2", "2ᵉ"], ["3", "3ᵉ"], ["4", "4ᵉ"], ["5+", "5ᵉ+"]];
+export function reussitesAPreciser(ctx, s, sa) {
+  const T = sa.tentatives || [], tous = toutesTentatives(ctx.programme, ctx.doc), G = new Map();
+  T.forEach((t, i) => { if (t.res !== "ok" || t.approx) return;
+    const cle = t.voieId ? `v|${i}` : `a|${t.disc}|${t.cot}`, g = G.get(cle) || { cle, t, l: [], voie: !!t.voieId, repetition: false };
+    g.l.push(i); if (t.voieId) g.repetition = dejaReussie(tous, t.voieId, refPassage(ctx, s.id, t)) !== null; G.set(cle, g); });
+  return [...G.values()];
+}
+function fenetrePreciser(ctx, M, s, sa) {
+  const G = reussitesAPreciser(ctx, s, sa), val = (g, champ) => { const c = M.choix[g.cle] || {}; if (c[champ] !== undefined) return c[champ];
+    const t = sa.tentatives[g.l[0]]; return champ === "aisance" ? t.aisance || "" : commentDe({ style: t.style, essaisAvant: t.essaisAvant }); };
+  const puces = (g, champ, l) => h`<div class="choix compact prec-choix">${l.map(([v, lib]) => h`<button data-act="precChoix" data-k="${g.cle}" data-champ="${champ}" data-valeur="${v}" class="${val(g, champ) === v ? "choisi" : ""}">${lib}</button>`)}</div>`;
+  const pastille = t => h`<span class="pastille" style="background:${hexDe(ctx.doc, t.couleur, salleDe(ctx.doc, t.salle))}"></span>`;
+  return h`<h2>À préciser · ${nomSeance(s, sa)}</h2><p class="petit">${court(sa.dateReelle || s.date)}${sa.debut ? ` · ${sa.fin ? `${Math.round((sa.duree || (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 60000))} min` : "en cours"}` : ""}. Tout est facultatif : ce que tu ne précises pas reste compté.</p>
+    ${G.length ? G.map(g => h`<div class="prec-reussite"><div class="prec-titre">${pastille(g.t)}<b>${libelleVoie(g.t)}${g.voie ? "" : h` · ${g.t.disc === "Bloc" ? "bloc déjà fait" : "voie déjà faite"}${g.l.length > 1 ? ` × ${g.l.length}` : ""}`}</b><span class="ok-coche">${"✓ ".repeat(Math.min(g.l.length, 5)).trim()}</span></div>
+      ${si(g.voie && !g.repetition, () => h`<label class="champ">Comment ?</label>${puces(g, "comment", COMMENT_COURT)}`)}${si(g.repetition, h`<p class="petit">Déjà réussie avant : une répétition.</p>`)}
+      <label class="champ">Aisance</label>${puces(g, "aisance", Object.entries(AISANCES))}</div>`) : h`<p class="petit">Aucune réussite notée aujourd'hui.</p>`}
+    <label class="champ">Effort (1 = très facile, 10 = maximal)${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}
+    <label class="champ">Douleur après (0 = aucune)</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}
+    ${si(M.apres > 0, () => liste("zone", ctx.data.zones.filter(z => z !== "Aucune"), M.zone, { label: "Zone", vide: "Choisir…" }))}
+    <button class="fiche-ligne" data-act="precComplet"><span>Bilan complet (heures, notes, grille)</span><span class="val">›</span></button>
+    ${si(M.effort === "", h`<p class="a-choisir">Choisis l'effort (1 à 10) pour terminer le bilan.</p>`)}
+    <div class="actions"><button data-act="precPlusTard">Plus tard</button><button class="principal" data-act="precOk" ${M.effort === "" ? "disabled" : ""}>Terminer le bilan</button></div>`;
+}
+// Enregistre les précisions choisies (style et essais viennent de « Comment ? », comme après une réussite)
+function enregistrerPrecisions(ctx, M) {
+  const s = ctx.seance(M.seanceId), sa = ctx.saisie(M.seanceId), G = reussitesAPreciser(ctx, s, sa);
+  ctx.modifierSeance(M.seanceId, "précisions", x => { for (const g of G) { const c = M.choix[g.cle]; if (!c) continue;
+    for (const i of g.l) { const t = x.tentatives[i]; if (!t) continue;
+      if (c.aisance !== undefined) { if (c.aisance) t.aisance = c.aisance; else delete t.aisance; }
+      if (c.comment !== undefined && g.voie && !g.repetition) { const f = champsTentative({ voieId: t.voieId, comment: c.comment, refTentative: refPassage(ctx, M.seanceId, t) }, ctx);
+        for (const k of ["style", "essaisAvant"]) { if (f[k]) t[k] = f[k]; else delete t[k]; } } } } }, { annulable: false });
+}
+// Termine une séance encore en cours (heure de fin = maintenant, sans les pauses)
+const terminerMaintenant = x => { if (x.fin) return; x.fin = Date.now(); x.duree = Math.max(1, Math.round((x.fin - (x.debut || x.fin) - (x.pauseTotale || 0)) / 60000)); delete x.pause; };
 
 function ouvrirApresReussite(ctx, s, v) { const l = ctx.saisie(s.id).tentatives, i = l.length - 1;
   ctx.ouvrirModal({ type: "apresReussite", seanceId: s.id, i, voieId: v.id, libelle: libelleVoie(v), refTentative: refPassage(ctx, s.id, l[i]), style: l[i].style }); }
