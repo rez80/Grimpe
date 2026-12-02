@@ -18,7 +18,7 @@ import * as mur from "./ecrans/mur.js";
 import * as fenetres from "./ecrans/fenetres.js";
 import { ecran as editeurEcran } from "./ecrans/editeur.js";
 
-export const APP_VERSION = "8.44";
+export const APP_VERSION = "8.45";
 const ECRANS = { seance, programme, progres, plus, salle: mur, editeur: editeurEcran };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
 const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", editeur: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
@@ -103,6 +103,7 @@ function rendre(enHaut = false) {
   // Un écran sans action à lui (Plus, Réglages, Sauvegarde…) : le bouton devient « ↶ Annuler », grisé s'il n'y a rien à annuler
   { const ecr = ECRANS[state.vue] || plus, m = state.vue === "seance" ? { items: [1] } : (ecr.menuEcran ? ecr.menuEcran(ctx) : null), seul = !(m && m.items && m.items.length), b = $("btn-menu");
     b.dataset.act = seul ? "annuler" : "menuEcran"; b.classList.toggle("annuler-seul", seul); b.disabled = seul && !store.annulable;
+    if (seul && !store.annulable) b.style.visibility = "hidden";          // H27 (8.45) : « ↶ Annuler » n'apparaît que s'il y a quelque chose à annuler
     b.setAttribute("aria-label", seul ? "Annuler le dernier geste" : "Options de l'écran");
     b.innerHTML = seul ? `${String(ico("annuler"))}<span class="options-txt">Annuler</span>` : `<span class="options-txt">Options</span> <span class="options-fl">▾</span>`; }
   document.body.dataset.activite = r.activite || "";

@@ -30,7 +30,7 @@ export function rendre(ctx) {
   // Résumé d'un secteur, sur la ligne de son nom : « 7 blocs · 1 → 9 » (plage dans l'ordre des niveaux de la salle)
   const resume = g => { const n = v => cotationDe(s, v.disc).mode === "couleurs" ? "" : String(v.cotSalle || v.cot || ""), tri = g.voies.filter(n).sort((a, b) => ordreNiveau(ctx, s, a.disc, n(a)) - ordreNiveau(ctx, s, b.disc, n(b)));
     const lo = tri[0], hi = tri[tri.length - 1], et = !lo ? "" : n(lo) === n(hi) ? n(lo) : `${n(lo)} → ${n(hi)}`;
-    return h`<span class="petit sect-resume">${compteVoies(g.voies, s)}${et ? " · " + et : ""}</span>`; };
+    return h`<span class="petit sect-resume">${g.voies.length ? compteVoies(g.voies, s) : "vide"}${et ? " · " + et : ""}</span>`; };          // H40 (8.45) : « vide » plutôt que « 0 voie »
   // En bref : combien de voies (et de blocs) par cotation, en un coup d'œil ; toucher une cotation filtre le mur
   const enPlace = s.voies.filter(v => v.statut !== "demontee"), nDem = s.voies.length - enPlace.length;
   // En bref : un bâtonnet par niveau, hauteur = nombre de voies ; couleur du niveau (salle par couleurs) ou couleur de prises la plus présente
@@ -47,7 +47,7 @@ export function rendre(ctx) {
           <span class="baton-barre empile" style="height:${H}px;--c:${teinte(k)}">${si(e.jamais, h`<i class="seg jamais" style="flex:${e.jamais}"></i>`)}${si(e.projet, h`<i class="seg projet" style="flex:${e.projet}"></i>`)}${si(e.reussie, h`<i class="seg reussie" style="flex:${e.reussie}"></i>`)}</span><span class="baton-niv">${c.mode === "couleurs" ? "" : k}${c.mode === "liste" && cotApp(s, disc, k) && cotApp(s, disc, k) !== k ? h`<small>≈${cotApp(s, disc, k)}</small>` : ""}</span></button>`; })}</div></div>`; })}
     <p class="legende-etats"><span><i class="seg reussie"></i> réussis</span><span><i class="seg projet"></i> projets</span><span><i class="seg jamais"></i> jamais essayés</span></p>
     ${si(fCot, () => h`<p class="recap-filtre">Niv ${cotationDe(s, fCot.disc).mode === "couleurs" ? fCot.cot.toLowerCase() : fCot.cot} : ${(n => `${n} ${motVoie(fCot.disc, n)}`)(enPlace.filter(v => v.disc === fCot.disc && niveauDe(s, v) === fCot.cot).length)} <button class="lien" data-act="filtreCotMur" data-disc="${fCot.disc}" data-valeur="${fCot.cot}">✕ tout afficher</button></p>`)}
-    <p class="petit">${s.secteurs.length} secteur${s.secteurs.length > 1 ? "s" : ""}${nDem ? ` · ${nDem} démontée${nDem > 1 ? "s" : ""}` : ""} · touche un bâton pour ne voir que ce niveau</p>`,
+    <p class="petit">${s.secteurs.length} secteur${s.secteurs.length > 1 ? "s" : ""}${nDem ? ` · ${nDem} démontée${nDem > 1 ? "s" : ""}` : ""} · touche un bâton pour filtrer</p>`,
     { resume: compteVoies(enPlace, s), classe: "carte recap-salle" });
   const nE = e => s.voies.filter(v => v.statut !== "demontee" && etatDe(v) === e).length;
   // R39 (8.42) : une seule barre, collée en haut : + Voie (ou + Bloc) · + Secteur · Échelle (qui s'ouvre dans une fenêtre)
@@ -56,8 +56,8 @@ export function rendre(ctx) {
       ${si(!demontees, h`<button class="btn-mur btn-ajout" data-act="secteurNouveau">+ Secteur</button>`)}
       ${si(!ranger && !demontees, h`<button class="btn-mur" data-act="echelleSalle">Échelle</button>`)}</div>
     ${si(s.voies.length && !ranger, () => h`<div class="barre-filtres">
-      ${si(s.type === "Bloc et voie", () => h`<div class="segment segment-filtre">${[["", "Tout"], ["Voie", "Voies"], ["Bloc", "Blocs"]].map(([v, l]) => h`<button data-act="filtreMurSeg" data-valeur="${v}" class="${(filtre || "") === v ? "choisi" : ""}">${l}</button>`)}</div>`)}
-      ${si(!demontees, () => h`<div class="segment segment-filtre segment-etat">${[["", "Tous"], ["reussie", `✓ ${nE("reussie")}`], ["projet", `✗ ${nE("projet")}`], ["jamais", `○ ${nE("jamais")}`]].map(([v, l]) => h`<button data-act="filtreEtatSeg" data-valeur="${v}" class="${fEtat === v ? "choisi" : ""}" aria-label="${{ "": "Tous", reussie: "Réussis", projet: "Projets", jamais: "Jamais essayés" }[v]}">${l}</button>`)}</div>`)}
+      ${si(s.type === "Bloc et voie", () => h`<div class="segment segment-filtre">${[["Voie", "Voies"], ["Bloc", "Blocs"]].map(([v, l]) => h`<button data-act="filtreMurSeg" data-valeur="${v}" class="${(filtre || "") === v ? "choisi" : ""}">${l}</button>`)}</div>`)}
+      ${si(!demontees, () => h`<div class="segment segment-filtre segment-etat">${[["reussie", `✓ ${nE("reussie")}`], ["projet", `✗ ${nE("projet")}`], ["jamais", `○ ${nE("jamais")}`]].map(([v, l]) => h`<button data-act="filtreEtatSeg" data-valeur="${v}" class="${fEtat === v ? "choisi" : ""}" aria-label="${{ reussie: "Réussis", projet: "Projets", jamais: "Jamais essayés" }[v]}">${l}</button>`)}</div>`)}
       ${si(caracsPresentes.length, () => listeDeroulante("carac", caracsPresentes, fCarac, { act: "filtreCarac", vide: "Toutes caractéristiques" }))}</div>`)}
     ${(() => { const f = [filtre && [filtre === "Bloc" ? "Blocs" : "Voies", "filtreMur", { valeur: "" }], fEtat && [{ reussie: "✓ Réussis", projet: "✗ Projets", jamais: "Jamais essayés" }[fEtat], "filtreEtat", { valeur: "" }], fCot && [`Niv ${fCot.cot}`, "filtreCotMur", { disc: fCot.disc, valeur: fCot.cot }], fCarac && [fCarac, "filtreCaracRetirer", {}], demontees && ["Démontées", "filtreDemontees", {}]].filter(Boolean);
       return f.length ? h`<div class="filtres-actifs"><span class="petit">Filtre :</span>${f.map(([l, act, d]) => h`<button class="etiquette-filtre" data-act="${act}" ${brutData(d)}>${l} ✕</button>`)}</div>` : ""; })()}
@@ -179,8 +179,9 @@ export const actions = {
   filtreCaracRetirer: ctx => { ctx.state.filtre.carac = ""; ctx.rendre(); },
   filtreMur: (ctx, d) => { ctx.state.filtre.mur = d.valeur; ctx.rendre(); },
   filtresMurRaz: ctx => { Object.assign(ctx.state.filtre, { mur: "", carac: "", etat: "", cotMur: null, demontees: false }); ctx.rendre(); },
-  filtreEtatSeg: (ctx, d) => { ctx.state.filtre.etat = d.valeur || ""; if (ctx.state.filtre.etat) ouvrirTout(ctx); ctx.rendre(); },      // H25 (8.44) : les états en puces
-  filtreMurSeg: (ctx, d) => { ctx.state.filtre.mur = d.valeur || ""; ouvrirTout(ctx); ctx.rendre(); },
+  filtreEtatSeg: (ctx, d) => { ctx.state.filtre.etat = ctx.state.filtre.etat === d.valeur ? "" : d.valeur || "";          // H36 (8.45) : pas de « Tous » ; un second appui éteint
+    if (ctx.state.filtre.etat) ouvrirTout(ctx); ctx.rendre(); },      // H25 (8.44) : les états en puces
+  filtreMurSeg: (ctx, d) => { ctx.state.filtre.mur = ctx.state.filtre.mur === d.valeur ? "" : d.valeur || ""; ouvrirTout(ctx); ctx.rendre(); },
   filtreMurListe: (ctx, d, el) => { ctx.state.filtre.mur = el.value; ouvrirTout(ctx); ctx.rendre(); },
   filtreEtat: (ctx, d, el) => { ctx.state.filtre.etat = el ? el.value : d.valeur || ""; if (ctx.state.filtre.etat) ouvrirTout(ctx); ctx.rendre(); },
   filtreCarac: (ctx, d, el) => { ctx.state.filtre.carac = el.value; if (el.value) for (const sec of [...(ctx.doc.salles.find(x => x.id === ctx.state.salleId) || { secteurs: [] }).secteurs.map(x => x.id), ""]) forcerOuvert(`sec-${ctx.state.salleId}-${sec}`); ctx.rendre(); },

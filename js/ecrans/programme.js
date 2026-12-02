@@ -53,7 +53,7 @@ export function rendre(ctx) {
       // R33 (8.42) : une ligne de temps à gauche — ✓ passée, ● en cours, ○ à venir ; R34 : l'étiquette prend la couleur de la phase ;
       // R36 : une semaine passée avec des séances sans nouvelles le dit (« ? 2 »)
       o = h`${o}<div class="semaine sem-${temps} ${classes(ouverte && "ouverte", w === wNow && "courante")}"><span class="sem-point" aria-hidden="true">${temps === "passee" ? "✓" : ""}</span>
-        <button class="semaine-tete" data-act="semaine" data-w="${w}"><span class="sem-nom"><b>Semaine ${w}</b> <span class="petit">· ${w === wNow ? "en cours" : jourMois(dateSeance(debut, w, "Lundi"))}</span></span><span class="sem-droite">${ph2.nom ? h`<span class="chip-phase ph-${ph2.type}">${ph2.nom}</span>` : ""}${trous ? h`<span class="sem-trous" title="Séances sans nouvelles">? ${trous}</span>` : ""}<span class="sem-compte">${faites}/${principales.length}</span></span></button>
+        <button class="semaine-tete" data-act="semaine" data-w="${w}"><span class="sem-nom"><b>Semaine ${w}</b> ${si(w !== wNow, () => h`<span class="petit">· ${jourMois(dateSeance(debut, w, "Lundi"))}</span>`)}</span><span class="sem-droite">${ph2.nom ? h`<span class="chip-phase ph-${ph2.type}">${ph2.nom}</span>` : ""}${trous ? h`<span class="sem-trous" title="Séances sans nouvelles">? ${trous}</span>` : ""}<span class="sem-compte">${faites}/${principales.length}</span></span></button>
         ${si(ouverte, () => semaineDetail(ctx, w, sem, auj))}</div>`;
     }
     return o; }
@@ -110,7 +110,7 @@ function carteModele(ctx, wNow) {
   let vu = false; try { vu = !!localStorage.getItem(CLE_MODELE); } catch { /* ignore */ }
   if (vu || wNow > 8 || (ctx.doc.blocs || []).some(b => b.plan && b.plan.modele === "cinq-bloc")) return "";
   return h`<div class="carte carte-modele"><b>Ton bloc 1 refait est prêt</b><p class="petit">« Le 5 en bloc » remplace les semaines 2 à 8. Les séances déjà faites restent.</p>
-    <div class="ed-rangee"><button class="principal" data-act="assistantOuvrir" data-modele="cinq-bloc" data-recap="1">Voir</button><button data-act="modeleEcarter">Plus tard</button></div></div>`;
+    <div class="ed-rangee"><button data-act="assistantOuvrir" data-modele="cinq-bloc" data-recap="1">Voir</button><button data-act="modeleEcarter">Plus tard</button></div></div>`;
 }
 
 // La prochaine séance à faire : après aujourd'hui, pas encore commencée ni faite ni sautée (une séance faite en avance n'y est plus)
@@ -126,7 +126,7 @@ function carteAujourdhui(ctx, auj, proch) {
     const fait = e === "faite" || e === "abilan", reel = sa.debut && sa.fin ? Math.round(((sa.duree != null ? sa.duree * 60 : (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 1000))) : null;
     const avant = !sa.debut && !sa.fin, grimpe = ["Voie", "Bloc"].includes(discipline(s, sa));
     return h`<button class="auj-seance" data-act="ouvrirSeance" data-id="${s.id}" data-activite="${activiteAffichee(s, sa)}"><span><b>${nomSeance(s, sa)}</b>${s.bonus ? h` <span class="tag-bonus">bonus</span>` : ""} <span class="petit">· ${s.date === auj ? "" : `prévue ${court(s.date)} · `}${fait && reel != null ? `✓ faite en ${hm(reel)}` : `≈ ${hm(dureeSeance(s, et, ctx.data, ctx.doc.reglages))}${fait ? " · ✓ faite" : e === "encours" ? " · en cours" : ""}`}</span></span><span class="auj-go" aria-hidden="true">›</span></button>
-      ${si(avant, h`<div class="auj-btns"><button class="principal" data-act="aujDemarrer" data-id="${s.id}">${ico("play")} Commencer</button>${si(grimpe, h`<button data-act="aujNoter" data-id="${s.id}">Noter seulement</button>`)}</div>`)}`; })
+      ${si(avant, h`<div class="auj-btns" data-activite="${activiteAffichee(s, sa)}"><button class="principal" data-act="aujDemarrer" data-id="${s.id}">${ico("play")} Commencer</button>${si(grimpe, h`<button data-act="aujNoter" data-id="${s.id}">Noter seulement</button>`)}</div>`)}`; })
     : h`<p class="auj-repos">Pas de séance prévue aujourd'hui.</p>`}
     ${si(proch, () => h`<button class="auj-ensuite" data-act="ouvrirSeance" data-id="${proch.id}"><span>Ensuite : <b>${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</b></span><span aria-hidden="true">›</span></button>`)}</div>`;
 }
@@ -169,7 +169,9 @@ function seancesARegler(ctx, auj, lundi) {
 // La fenêtre « À régler » : les cartes elles-mêmes, une sous l'autre (elle se met à jour à chaque réponse)
 function fenetreARegler(ctx) {
   const auj = ctx.aujourdhui(), { doc, data } = ctx, debut = doc.reglages.dateDebut || data.dateDebut, R = elementsARegler(ctx, auj, semaineDe(debut, auj));
-  return h`<h2>À régler</h2>${R.items.length ? h`<div class="regler-liste">${R.items.map(x => x.html)}</div>` : h`<p>Tout est réglé ✓</p>`}
+  // A16 (8.45) : une ligne par élément (nom court + ›) ; un appui déplie sa carte. Un seul élément : déplié d'office.
+  const ouvert = (x, i) => R.items.length === 1 || ctx.state.ouverts.has(`ar-${x.court}`);
+  return h`<h2>À régler</h2>${R.items.length ? h`<div class="regler-liste">${R.items.map((x, i) => h`<div class="ar-item"><button class="ar-ligne" data-act="plier" data-k="ar-${x.court}"><span>${x.court.charAt(0).toUpperCase() + x.court.slice(1)}</span><span aria-hidden="true">${ouvert(x, i) ? "▾" : "›"}</span></button>${si(ouvert(x, i), () => h`<div class="ar-detail">${x.html}</div>`)}</div>`)}</div>` : h`<p>Tout est réglé ✓</p>`}
     <div class="actions"><button class="fermer" data-act="mFermer">Fermer</button></div>`;
 }
 function semaineDetail(ctx, w, sem, auj) {

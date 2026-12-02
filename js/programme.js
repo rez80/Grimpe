@@ -63,7 +63,7 @@ export function dureeEtape(e, s, data, reglages) {
   if (e.grimpe) { const parPassage = (e.grimpe.disc === "Voie" ? data.params.temps_voie ?? 4 : data.params.temps_bloc ?? 1.5) * 60;
     return e.n * parPassage * Math.max(1, e.serie) + entre; }
   const fiche = (e.exos || []).map(n => (data.exercices || []).find(x => x.nom === n)).find(x => x && +x.duree > 0);   // la durée habituelle de la fiche
-  if (fiche) return e.n * fiche.duree * 60 + entre;
+  if (fiche) return Math.max(fiche.duree * 60, e.n * 60) + entre;          // B19 (8.45) : la durée de la fiche vaut pour l'exercice entier, pas pour chaque répétition
   return e.n * 120 + entre;
 }
 export const dureeSeance = (s, etapes, data, reglages) => etapes.reduce((t, e) => t + dureeEtape(e, s, data, reglages), 0);

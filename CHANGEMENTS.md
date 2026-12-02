@@ -2,6 +2,35 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.45 — harmonie et simplicité (audit du 2 décembre 2026)
+- **Couleurs et boutons plus cohérents** :
+  - « Commencer » de la carte du jour a la couleur de l'activité, comme dans la séance ;
+  - « ↶ Annuler » en haut à droite est neutre (contour) et n'apparaît que s'il y a quelque chose à annuler ;
+  - un seul bouton plein par fenêtre (Nouvelle voie, À régler, fenêtre après une réussite : « Fermer » neutre) ;
+  - plus de bord épais à gauche (À régler, rappels, conseils) : contour complet ;
+  - la forme se montre en points vert / orange / rouge (plus d'émojis) ;
+  - les listes déroulantes ont toutes la même forme de ligne, avec ›.
+- **Séance** :
+  - la salle est un mot dans la ligne sous la frise (« Verviers ▾ »), plus une liste pleine largeur ;
+  - l'aperçu d'une étape à venir se lit (il était blanc sur gris) ;
+  - les ronds de passages n'apparaissent qu'une fois la séance commencée ;
+  - « Reprendre la séance » passe dans Options ;
+  - plus de message « Aucune sauvegarde » par-dessus l'écran de fin (la ligne du Programme suffit) ;
+  - **durée d'une étape reliée à une fiche** : la durée de la fiche vaut pour l'exercice entier (« 3× Déplacement dynamique contrôlé » : 14 min au lieu de 34).
+- **Fenêtres** :
+  - après une réussite : l'aisance d'abord, « Comment ? » sur une ligne qui se déplie ;
+  - nouvelle voie : le résultat en puces (Pas encore · ✓ Réussi · ✗ Échec), puis un seul bouton « Créer » ;
+  - « À régler » : une ligne par élément, qui se déplie ;
+  - inventaire rapide : titres des colonnes Niveau · Couleur · Nombre ;
+  - éditeur de séance : Clé et Genre sous « Avancé ▸ » ; le nom d'une routine n'est plus coupé.
+- **Programme** : dans la semaine en cours, l'étiquette de la phase s'écrit en entier (plus de « Constr… »).
+- **Salles** : filtres Voies · Blocs et ✓ · ✗ · ○ sans « Tout » / « Tous » (rien d'allumé = tout) ; un secteur vide dit « vide » ; un peu plus d'air entre les tuiles ; l'aide d'« En bref » sur une ligne.
+- **Progrès** : la douleur et le conseil tiennent chacun sur une ligne ; « Charge par semaine » montre les 12 dernières semaines (les récentes étaient cachées hors de l'écran) ; « Meilleure cotation » montre les 8 dernières semaines, la plus récente en haut (« Tout voir »).
+- **Bibliothèque** : un seul badge par ligne ; le niveau et la durée en petit texte gris.
+- **Lisibilité** : contrastes renforcés avec des teintes plus foncées des couleurs existantes (✓ des étapes, pastilles et frise d'échauffement et « facile », carte du bloc en cours, ↑ de Progrès, « + Voie »).
+- **Plus** : la « dernière erreur » d'une ancienne version n'est plus affichée.
+- Aides raccourcies (Nouvelle salle, secteurs, inventaire, pause, Réglages › Repos).
+
 ## 8.44 — plus compact, et une bibliothèque plus complète
 - **Programme, « Aujourd'hui » deux fois moins haut** : la sauvegarde tient sur une ligne avec son bouton « Sauvegarder » (✕ pour plus tard) ; « À régler » sur une ligne ; la séance du jour en une ligne, avec Commencer et Noter seulement plus petits et « Ensuite : » dessous.
 - **La jauge du bloc** est plus fine (8 px), toujours violet foncé.

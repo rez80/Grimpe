@@ -856,7 +856,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.44"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.45"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1594,3 +1594,73 @@ button.principal:disabled, .actions button.principal:disabled, button.gros:disab
 /* E8 (8.44) : Bibliothèque — Niveau et Discipline côte à côte, Afficher dessous sur toute la largeur */
 .filtres-biblio select.liste { flex: 1 1 40%; }
 .filtres-biblio .segment-filtre { flex: 1 1 100%; }
+
+/* ===== 8.45 · harmonie (audit du 2 décembre 2026) ===== */
+/* H26 : « Commencer » de la carte du jour prend la couleur de l'activité, comme dans la séance */
+.auj-btns[data-activite] .principal { color: #fff; }
+.auj-btns[data-activite="Voie"] .principal { background: var(--bandeau-voie); border-color: var(--bandeau-voie); }
+.auj-btns[data-activite="Bloc"] .principal { background: var(--bandeau-bloc); border-color: var(--bandeau-bloc); }
+.auj-btns[data-activite="Maison"] .principal { background: var(--bandeau-maison); border-color: var(--bandeau-maison); }
+.auj-btns[data-activite="Course"] .principal { background: var(--bandeau-course); border-color: var(--bandeau-course); }
+.auj-btns[data-activite="Escalade extérieur"] .principal { background: var(--exterieur); border-color: var(--exterieur); }
+.auj-btns[data-activite="Autre sport"] .principal { background: var(--gris); border-color: var(--gris); }
+.auj-btns[data-activite] .principal .ico-svg { color: #fff; }
+/* H27 : « ↶ Annuler » neutre (contour), même forme que « Options » */
+#entete #btn-menu.annuler-seul, html.sombre #entete #btn-menu.annuler-seul { background: transparent; color: var(--entete-txt); border: 1.5px solid color-mix(in srgb, var(--entete-txt) 70%, transparent); }
+/* H29 : plus de bord épais à gauche ; contour complet, trait gris */
+:is(.a-regler-ligne, .hier, .carte-modele, .carte-sauvegarde, .carte-restaurer, .carte-bilan-bloc, .ligne-forme, .carte-conseil, .avert, .vig, .ligne-hors, .carte-auj) { border-width: 1.5px !important; border-style: solid !important; border-radius: var(--r-m) !important; }
+:is(.a-regler-ligne, .carte-modele, .carte-sauvegarde, .carte-restaurer, .carte-bilan-bloc, .carte-conseil, .ligne-hors, .carte-auj) { border-color: var(--trait) !important; }
+.hier { border-color: var(--a, var(--trait)) !important; } .avert { border-color: var(--orange) !important; } .vig { border-color: var(--trait) !important; }
+.ligne-forme { border-color: #9aa5ab !important; } .ligne-forme.forme-vert { border-color: var(--ok) !important; } .ligne-forme.forme-orange { border-color: #D98B1F !important; } .ligne-forme.forme-rouge { border-color: var(--ko) !important; } .ligne-forme.forme-aucune { border-color: var(--ocre) !important; }
+.plan-panneau .etape, .plan-cadre .etape { border-left-width: 0 !important; }
+/* H30 : en haut de Progrès, douleur et conseil tiennent chacun sur une ligne */
+.bandeau-douleur > span:not(.bande-go), .ligne-conseil .lc-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.bandeau-douleur, .ligne-conseil { min-height: var(--h-moyen); padding-top: 6px; padding-bottom: 6px; }
+/* H31 : la forme en points de couleur (ceux de Progrès), plus d'émojis */
+.pt-forme { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -1px; background: var(--gris); }
+.pt-forme.vert { background: var(--ok); } .pt-forme.orange { background: #D98B1F; } .pt-forme.rouge { background: var(--ko); }
+.forme-mini button { display: inline-flex; align-items: center; justify-content: center; }
+.forme-mini .pt-forme { width: 18px; height: 18px; }
+button[data-champ="forme"]::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+button[data-champ="forme"][data-valeur="bien"]::before { background: var(--ok); } button[data-champ="forme"][data-valeur="moyen"]::before { background: #D98B1F; } button[data-champ="forme"][data-valeur="pastop"]::before { background: var(--ko); }
+/* H32 : Bibliothèque, le niveau en petit texte gris */
+.niv-gris { color: var(--texte-2); font-size: var(--t-s); white-space: nowrap; }
+/* H33 : une seule forme de liste déroulante, comme une ligne « valeur › » (la roue de l'iPhone reste derrière) */
+select:not([multiple]) { -webkit-appearance: none; appearance: none; border: 1.5px solid var(--trait); border-radius: var(--r-m); background-color: var(--carte); color: var(--texte); min-height: var(--h-moyen, 40px); padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='%235f6669' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 8px 13px; text-overflow: ellipsis; }
+html.sombre select:not([multiple]) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='%23A79F92' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* H34 : éditeur, la routine prend toute la ligne (plus de nom coupé) */
+.ed-champ.ed-large { grid-template-columns: 1fr; gap: 2px; padding: 6px 0; } .ed-champ.ed-large .ed-ctrl, .ed-champ.ed-large select { width: 100%; }
+/* A13 : « Avancé ▸ » dans l'éditeur */
+.ed-avance { background: none; border: none; padding: 6px 0; min-height: var(--h-petit, 32px); color: var(--texte-2); font-size: var(--t-m); text-align: left; display: inline-flex; gap: 6px; align-items: center; }
+/* H35 : les petites aides tiennent sur une ligne, centrées */
+.aide-1 { text-align: center; color: var(--texte-2); }
+/* H39 : un peu d'air entre les tuiles, pour que le badge ✓ ne touche pas la voisine */
+#ecran .secteur .tuiles { column-gap: 14px; row-gap: 12px; }
+/* A14 : la salle dans la ligne du sous-titre */
+.salle-lien { background: none; border: none; padding: 0 2px; min-height: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; display: inline; }
+/* A16 : « À régler », une ligne par élément */
+.ar-item + .ar-item { margin-top: 6px; }
+.ar-ligne { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: var(--h-moyen, 40px); padding: 6px 12px; border: 1.5px solid var(--trait); border-radius: var(--r-m); background: var(--carte); color: var(--texte); font-weight: 600; text-align: left; }
+.ar-detail { margin: 6px 0 4px; } .ar-detail > .carte { margin: 0; }
+/* A17 : inventaire, les titres des colonnes */
+.inv-entete { display: flex; justify-content: space-between; gap: 8px; padding: 0 4px 2px; } .inv-entete span:first-child { flex: 1; } .inv-entete span:nth-child(2) { width: 52px; text-align: center; } .inv-entete span:nth-child(3) { width: 112px; text-align: center; }
+/* A22 : contrastes, avec des teintes plus foncées des couleurs existantes */
+.plan-panneau .case, .etape .case { color: color-mix(in srgb, var(--texte) 45%, transparent); border-color: color-mix(in srgb, var(--texte) 30%, transparent); }
+.plan-panneau .case.ok, .etape .case.ok { color: #fff; }
+.plan-panneau .etape.genre-echauffement, .frise-seg.genre-echauffement, .ec-courante.genre-echauffement, .ec-avenir.genre-echauffement, .ec-apercu.genre-echauffement { --g: #9A6B1C; }
+.plan-panneau .etape.genre-facile, .frise-seg.genre-facile, .ec-courante.genre-facile, .ec-avenir.genre-facile, .ec-apercu.genre-facile { --g: #2E7D32; }
+#ecran .bloc-prog.bloc-en-cours > .pli-tete, #ecran .bloc-prog.bloc-en-cours:not(.ouvert) { background: #9A6B1C; }
+.tb-up, .ce.ok { color: var(--vert); } html.sombre .tb-up, html.sombre .ce.ok { color: var(--ok-txt); }
+button.btn-ajout, .barre-mur .btn-ajout { color: #8A5F18; } html.sombre button.btn-ajout { color: var(--ocre); }
+/* B18 : l'aperçu d'une étape à venir, sur le panneau blanc, se lit (il était blanc sur gris) */
+:is(.bandeau-seance, .carte.encours) .plan-panneau .etape-detail { background: color-mix(in srgb, var(--texte) 5%, var(--carte)); color: var(--texte); border: none; }
+:is(.bandeau-seance, .carte.encours) .plan-panneau .etape-detail :is(.petit, b) { color: var(--texte-2); }
+:is(.bandeau-seance, .carte.encours) .plan-panneau .etape-detail b { color: var(--texte); }
+:is(.bandeau-seance, .carte.encours) .plan-panneau .etape-detail :is(.lien, .exo) { color: var(--accent); border-bottom-color: var(--accent); }
+:is(.bandeau-seance, .carte.encours) .plan-panneau .etape-detail .badge { background: var(--carte); color: var(--texte); border-color: var(--trait); }
+:is(.bandeau-seance, .carte.encours) .plan-panneau .etape-detail button:not(.exo):not(.lien) { background: var(--carte); color: var(--texte); border: 1.5px solid var(--trait); }
+/* H32 : dans la recherche, le badge de catégorie et le niveau passent sous le nom plutôt que de le couper */
+#biblio-liste .item { flex-wrap: wrap; } #biblio-liste .item > span:last-child { white-space: nowrap; }
+:is(.bandeau-seance, .carte.encours) .plan-panneau .case:not(.ok) { color: color-mix(in srgb, var(--texte) 50%, transparent); border-color: color-mix(in srgb, var(--texte) 35%, transparent); }

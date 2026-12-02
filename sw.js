@@ -1,7 +1,7 @@
 // sw.js — hors ligne : tout est mis en cache à l'installation ; la VERSION est réécrite par outil/grimpe.py à chaque génération.
 // A4 : APP_VERSION (la même que dans js/app.js) fait aussi partie du cache : une nouvelle version de l'app change sw.js,
 // donc l'iPhone la voit même si grimpe.py n'a pas été relancé.
-const APP_VERSION = "8.44";
+const APP_VERSION = "8.45";
 const VERSION = "20261202-114907";
 const CACHE = "grimpe-" + APP_VERSION + "-" + VERSION;
 const FICHIERS = ["./", "./index.html", "./style.css", "./data.js", "./manifest.webmanifest", "./icone.svg", "./icone-180.png", "./icone-192.png", "./icone-512.png", "./apple-touch-icon.png",

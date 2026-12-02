@@ -70,10 +70,12 @@ function champsReussite(ctx, M) {
   const aisance = h`<label class="champ">Aisance</label>${choix("mBascVal", Object.entries(AISANCES), M.aisance || "", { data: { champ: "aisance" } })}`;
   if (deja !== null) return h`<p class="petit">Déjà réussie ${deja ? "le " + court(deja) : "avant"} : c'est une répétition.</p>${aisance}`;
   const c = commentDe(M, calc), deduit = M.comment === undefined && calc && c;
-  return h`<label class="champ">Comment ? ${deduit ? h`<span class="petit">· ${c}ᵉ essai d'après tes passages</span>` : ""}</label>${choix("mBascVal", COMMENT, c, { data: { champ: "comment" }, classe: "compact" })}
-    <p class="petit">À vue : 1er essai sans rien savoir · Flash : 1er essai avec des infos · 2ᵉ et plus : après travail.</p>
+  // A12 (8.45) : l'aisance d'abord ; « Comment ? » et la date du premier essai se précisent dans une ligne repliée
+  const cTxt = c ? ((COMMENT.find(([k]) => k === String(c)) || [])[1] || `${c}ᵉ`) + (deduit ? " (d'après tes passages)" : "") : "facultatif";
+  return h`${aisance}${ligneChoix(M, "comment", "Comment ?", cTxt, () => h`${choix("mBascVal", COMMENT, c, { data: { champ: "comment" }, classe: "compact" })}
+    <p class="petit aide-1">À vue : sans infos · Flash : avec infos · 2ᵉ+ : après travail</p>`)}
     ${si(c && !["avue", "flash", "inconnu"].includes(c), () => ligneChoix(M, "premier", "Premier essai le", M.premierEssai === "inconnue" ? "date inconnue" : M.premierEssai ? court(M.premierEssai) : "facultatif", () => h`<div class="ed-rangee"><input type="date" data-champ="premierEssai" value="${M.premierEssai && M.premierEssai !== "inconnue" ? M.premierEssai : ""}"><button data-act="mBascVal" data-champ="premierEssai" data-valeur="inconnue" class="${M.premierEssai === "inconnue" ? "choisi" : ""}">Date inconnue</button></div>`))}
-    ${aisance}`;
+`;
 }
 // Ce qu'on enregistre : style et essais viennent de « Comment ? » (calculé si non touché)
 const champsTentative = (m, ctx) => {
@@ -101,7 +103,7 @@ function niveauxSalle(sl, disc) { const c = cotationDe(sl, disc);
 
 // --- Plusieurs secteurs d'un coup : un nombre, puis un nom par secteur (1, 2, 3… par défaut, à adapter) ---
 const champsSecteurs = (M, min = 1) => h`<div class="ligne-reg"><span>Nombre de secteurs</span><span class="compteur"><button data-act="mNbSecteurs" data-pas="-1" ${M.noms.length <= min ? "disabled" : ""}>−</button><span>${M.noms.length}</span><button data-act="mNbSecteurs" data-pas="1">+</button></span></div>
-  ${si(M.noms.length, () => h`<p class="petit">Les noms se changent ici (ou plus tard, ✎ sur le secteur). Inclinaison : Vertical par défaut, puis celle de ses voies.</p><div class="noms-secteurs">${M.noms.map((n, i) => h`<input type="text" value="${n}" data-frappe="mNomSecteur" data-i="${i}" aria-label="Nom du secteur ${i + 1}">`)}</div>`)}`;
+  ${si(M.noms.length, () => h`<p class="petit aide-1">Noms modifiables ici ou plus tard (✎).</p><div class="noms-secteurs">${M.noms.map((n, i) => h`<input type="text" value="${n}" data-frappe="mNomSecteur" data-i="${i}" aria-label="Nom du secteur ${i + 1}">`)}</div>`)}`;
 const nomsSecteurs = (noms, n, depart) => Array.from({ length: n }, (_, i) => noms[i] !== undefined ? noms[i] : String(depart + i));
 
 // --- Façon de coter d'une salle ---
@@ -145,7 +147,7 @@ export function rendre(ctx) {
     case "noter": return fenetreNoter(ctx, M);
 
     case "apresReussite": return h`<h2>✓ ${M.libelle}</h2><p class="petit">C'est noté. Tu peux préciser, ou fermer.</p>${champsReussite(ctx, M)}
-      <div class="actions"><button class="principal" data-act="apresReussiteOk">Fermer</button></div>`;
+      <div class="actions"><button data-act="apresReussiteOk">Fermer</button></div>`;
 
     case "choixSalle": { const l = sallesPour(doc, M.disc), sa0 = ctx.saisie(M.seanceId), actuelle = (sa0.salle !== undefined ? sa0.salle : salleParDefautPour(doc, M.disc)) || "";
       return h`<h2>Salle du jour</h2><div class="menu">${l.map(x => h`<button class="${actuelle === x.id ? "choisi" : ""}" data-act="salleDuJour" data-id="${x.id}">${x.nom} <span class="petit">· ${x.voies.filter(v => v.statut !== "demontee" && v.disc === M.disc).length} ${M.disc === "Bloc" ? "blocs" : "voies"}</span></button>`)}
@@ -162,7 +164,8 @@ export function rendre(ctx) {
       ${ligneChoix(M, "carac", "Caractéristiques", (M.carac || []).join(", ") || "facultatif", () => listeMulti("carac", CARACTERISTIQUES, M.carac))}
       ${ligneChoix(M, "nom", "Nom ou repère", M.nom || "facultatif", () => h`<input type="text" data-champ="nom" value="${M.nom || ""}" placeholder="facultatif">`)}
       ${si(existe, () => h`<p class="avert">Une voie identique existe déjà (${libelleVoie(existe)}) : elle sera utilisée.</p>`)}
-      <div class="actions"><button data-act="mFermer">Annuler</button><button data-act="nouvelleVoieOk" data-res="" ${pret ? "" : "disabled"}>Créer</button><button class="principal" data-act="nouvelleVoieOk" data-res="ok" ${pret ? "" : "disabled"}>Créer et ✓</button><button class="principal" data-act="nouvelleVoieOk" data-res="ko" ${pret ? "" : "disabled"}>Créer et ✗</button></div>`; }
+      ${si(M.seanceId, () => h`<label class="champ">Passage</label>${choix("mBascVal", [["", "Pas encore"], ["ok", "✓ Réussi"], ["ko", "✗ Échec"]], M.res || "", { data: { champ: "res" } })}`)}
+      <div class="actions"><button data-act="mFermer">Annuler</button><button class="principal" data-act="nouvelleVoieOk" data-res="${M.res || ""}" ${pret ? "" : "disabled"}>Créer</button></div>`; }
 
     case "resultat": { const disc = M.disc;
       const deSalle = M.voieId && salleDe(doc, M.salle);
@@ -192,7 +195,7 @@ export function rendre(ctx) {
       const cle = (c, r) => `${c}|${r}|${gd}`, deGd = k => (k.split("|")[2] || disc) === gd;
       const presentes = [...new Set([...etapesSeance(s, sa).filter(e => e.grimpe && e.grimpe.cot && e.grimpe.disc === gd).flatMap(e => cotesSalleProches(salleB, gd, e.grimpe.cot, data.echelles[gd] || [])), ...Object.keys(M.grille).filter(deGd).map(k => k.split("|")[0])])].filter(Boolean).sort((a, b) => cots.indexOf(a) - cots.indexOf(b));
       return h`<h2>Bilan · ${court(M.jour || s.date)} · ${nomSeance(s, sa)}</h2>
-      <label class="champ">Forme <span class="petit">(${M.formeAvant ? "notée au début" : "facultatif"})</span></label>${choix("mChamp", [["bien", "🙂 Bien"], ["moyen", "😐 Moyen"], ["pastop", "😣 Pas top"]], M.forme || "", { data: { champ: "forme" } })}
+      <label class="champ">Forme <span class="petit">(${M.formeAvant ? "notée au début" : "facultatif"})</span></label>${choix("mChamp", [["bien", "Bien"], ["moyen", "Moyen"], ["pastop", "Pas top"]], M.forme || "", { data: { champ: "forme" } })}
       <label class="champ">Effort${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}${bornes("très facile", "maximal")}
       <label class="champ">Douleur après</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}${bornes("aucune", "maximale")}
       ${si(M.apres > 0, () => liste("zone", data.zones.filter(z => z !== "Aucune"), M.zone, { label: "Zone", vide: "Choisir…" }))}
@@ -210,7 +213,7 @@ export function rendre(ctx) {
     case "menu": return h`<h2>${court(sa.dateReelle || s.date)} · ${nomSeance(s, sa)}</h2><div class="menu">
       ${si(!M.surPage, h`<button data-act="menuBilan">${ico("seance")} Bilan / terminer</button>`)}<button data-act="menuEditer">${ico("crayon")} Modifier le plan</button><button data-act="menuDeplacer">${ico("calendrier")} Déplacer</button><button data-act="menuCopier">${ico("copier")} Copier vers une autre date</button>
       ${si(sa.debut && !sa.fin && ["Voie", "Bloc"].includes(discipline(s, sa)), () => sa.mode === "noter" ? h`<button data-act="modeGuide">${ico("programme")} Séance guidée (le plan)</button>` : h`<button data-act="modeNoter">${ico("prise")} Noter seulement</button>`)}
-      ${si(!(M.surPage && M.avant) && !(sa.debut && !sa.fin), h`<button data-act="menuSauter">${ico("pause")} Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
+      ${si(sa.fin, h`<button data-act="menuReprendre">${ico("play")} Reprendre la séance</button>`)}${si(!(M.surPage && M.avant) && !(sa.debut && !sa.fin), h`<button data-act="menuSauter">${ico("pause")} Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
       <button class="danger" data-act="menuReinit">${ico("alerte")} Effacer les saisies de cette séance</button>${si(s.libre || s.copie, h`<button class="danger" data-act="menuSupprimerSeance">${ico("alerte")} Supprimer cette séance</button>`)}</div><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 
     case "echelleSalle": { const s = salleDe(ctx.doc, ctx.state.salleId); return s ? echelleHtml(ctx, s) : ""; }     // R39 (8.42)
@@ -271,10 +274,10 @@ export function rendre(ctx) {
     case "pause": { const deb = doc.reglages.dateDebut || data.dateDebut, lundi = ajouterJours(deb, 7 * (M.depuis - 1)), apres = ajouterJours(lundi, 7 * (M.n || 1));
       const fin = ctx.programme.reduce((m, x) => x.date > m ? x.date : m, "");
       return h`<h2>Faire une pause avant la semaine ${M.depuis}</h2>
-      <p>Tu ne peux pas grimper pendant un moment (blessure, vacances, maladie) ? Le programme t'attend : il reprendra à la semaine ${M.depuis} après la pause, au lieu de te faire sauter des séances.</p>
+      <p class="petit aide-1">Le programme t'attend : il reprend à la semaine ${M.depuis} après la pause.</p>
       <label class="champ">Durée de la pause</label>${choix("mChamp", [[1, "1 sem."], [2, "2 sem."], [3, "3 sem."], [4, "4 sem."]], M.n, { data: { champ: "n" }, classe: "compact une-ligne" })}
       <div class="carte compacte"><p>La semaine ${M.depuis} commencera le <b>${court(apres)}</b> au lieu du ${court(lundi)}.</p>${fin ? h`<p class="petit">Toutes les semaines suivantes glissent aussi : fin du programme le ${court(ajouterJours(fin, 7 * (M.n || 1)))} au lieu du ${court(fin)}.</p>` : ""}
-        <p class="petit">Les séances déjà commencées, faites ou sautées restent à leur date. Rien n'est effacé ; Options › Annuler défait la pause.</p></div>
+        <p class="petit">Rien n'est effacé ; Options › Annuler défait la pause.</p></div>
       ${info("pause", "En savoir plus")}${actionsBas(`Décaler de ${M.n || 1} semaine${(M.n || 1) > 1 ? "s" : ""}`, "pauseOk")}`; }
 
     case "salle": { const sl = M.id ? salleDe(doc, M.id) : null, nb = sl ? sl.voies.length : 0;
@@ -284,7 +287,7 @@ export function rendre(ctx) {
         ${liste(`forme-${disc}`, FORMES(disc), f, { act: "mForme", vide: null, data: { disc }, label: "Comment la salle note ses niveaux ?" })}
         ${si(genere, () => h`<div class="ligne-reg"><span>Nombre de niveaux différents</span><span class="compteur"><button data-act="mNbNiveaux" data-disc="${disc}" data-pas="-1">−</button><span>${c.liste.length}</span><button data-act="mNbNiveaux" data-disc="${disc}" data-pas="1">+</button></span></div>
           ${si(f === "mixte", () => liste(`depart-${disc}`, ["1", "2", "3", "4", "5", "6", "7", "8"], String(c.depart || 4), { act: "mDepart", vide: null, data: { disc }, label: "Premier niveau (avec a, b, c)" }))}`)}
-        ${si(f === "couleurs", () => h`<p class="petit">Touche les couleurs dans l'ordre, de la plus facile à la plus dure.</p><div class="pastilles">${PALETTE.map(b => b.nuances[0]).concat(((sl && sl.couleurs) || []).map(x => [x.nom, x.hex])).filter(([nom]) => !c.liste.some(x => x.salle === nom)).map(([nom, hex]) => h`<button data-act="mEquivAjout" data-disc="${disc}" data-valeur="${nom}" class="pastille" style="background:${hex}" title="${nom}" aria-label="${nom}"></button>`)}</div>`)}
+        ${si(f === "couleurs", () => h`<p class="petit aide-1">Touche les couleurs de la plus facile à la plus dure.</p><div class="pastilles">${PALETTE.map(b => b.nuances[0]).concat(((sl && sl.couleurs) || []).map(x => [x.nom, x.hex])).filter(([nom]) => !c.liste.some(x => x.salle === nom)).map(([nom, hex]) => h`<button data-act="mEquivAjout" data-disc="${disc}" data-valeur="${nom}" class="pastille" style="background:${hex}" title="${nom}" aria-label="${nom}"></button>`)}</div>`)}
         ${si(f === "libre", () => h`<div class="ajout"><input type="text" placeholder="Niveau affiché par la salle (ex. N3, vert foncé)" data-champ="nouveau-${disc}" value="${M["nouveau-" + disc] || ""}"><button data-act="mEquivAjout" data-disc="${disc}">+</button></div>`)}
         ${si(c.mode === "liste" || c.mode === "couleurs", () => c.liste.length ? h`<p class="petit">${c.liste.length} niveau${c.liste.length > 1 ? "x" : ""} · équivalent dans la cotation de l'app (pré-rempli, modifiable) :</p><div class="equiv">${c.liste.map((x, i) => h`<div class="equiv-ligne"><span>${c.mode === "couleurs" ? h`<span class="pastille" style="background:${hexDe(doc, x.salle, sl)}"></span> ` : ""}<b>${x.salle}</b></span>
             ${liste(`equiv-${disc}-${i}`, data.echelles[disc], x.app, { act: "mEquivSel", vide: "≈ ?", data: { disc, i } })}${si(!genere, h`<button data-act="mEquivSuppr" data-disc="${disc}" data-i="${i}" aria-label="Retirer">✕</button>`)}</div>`)}</div>` : h`<p class="petit">Aucun niveau pour l'instant.</p>`)}</div>`; };
@@ -302,15 +305,14 @@ export function rendre(ctx) {
       ${si(M.id, () => h`<div class="zone-danger"><button class="danger" data-act="salleSupprimer">Supprimer la salle${nb ? ` et ses ${nb} voie${nb > 1 ? "s" : ""}` : ""}</button></div>`)}`; }
 
     case "inventaire": { const sl = salleDe(doc, M.salleId), c = cotationDe(sl, M.disc), niv = niveauxSalle(sl, M.disc), total = Object.values(M.comptes).reduce((a, b) => a + b, 0);
-      return h`<h2>Inventaire rapide · ${sl.nom}</h2><p class="petit">Combien de ${M.disc === "Bloc" ? "blocs" : "voies"} à chaque niveau ? Elles sont créées d'un coup ; les couleurs et les noms se complètent ensuite, voie par voie.</p>
+      return h`<h2>Inventaire rapide · ${sl.nom}</h2><p class="petit aide-1">Combien de ${M.disc === "Bloc" ? "blocs" : "voies"} par niveau ? Le reste se complète ensuite.</p>
       ${si(sl.type === "Bloc et voie", () => choix("mInvDisc", [["Voie", "Voies"], ["Bloc", "Blocs"]], M.disc, { classe: "compact" }))}
       ${si(sl.secteurs.length, () => liste("secteurId", sl.secteurs.map(x => [x.id, x.nom]), M.secteurId, { label: "Dans le secteur", vide: "Sans secteur", act: "mSecteurListe" }))}
-      <div class="inventaire">${niv.map(n => h`<div class="ligne-reg"><span>${c.mode === "couleurs" ? h`<span class="pastille" style="background:${hexDe(doc, n, sl)}"></span> ${n.toLowerCase()}` : h`<b>${n || (c.mode === "aucune" ? "Sans niveau" : "Niveau inconnu")}</b>`}${c.mode === "couleurs" && cotApp(sl, M.disc, "", n) ? h` <span class="petit">≈ ${cotApp(sl, M.disc, "", n)}</span>` : ""}</span>
+      <div class="inventaire">${si(c.mode !== "couleurs", h`<div class="inv-entete petit"><span>Niveau</span><span>Couleur</span><span>Nombre</span></div>`)}${niv.map(n => h`<div class="ligne-reg"><span>${c.mode === "couleurs" ? h`<span class="pastille" style="background:${hexDe(doc, n, sl)}"></span> ${n.toLowerCase()}` : h`<b>${n || (c.mode === "aucune" ? "Sans niveau" : "Niveau inconnu")}</b>`}${c.mode === "couleurs" && cotApp(sl, M.disc, "", n) ? h` <span class="petit">≈ ${cotApp(sl, M.disc, "", n)}</span>` : ""}</span>
         <span class="inv-droite">${si(c.mode !== "couleurs", () => { const cl = (M.couleursNiv || {})[n] || "", hx = cl ? hexDe(doc, cl, sl) : "";
             return h`<button class="inv-couleur ${cl ? "" : "vide"} ${M.invCoul === n ? "ouvert" : ""}" data-act="mInvCouleurOuvrir" data-k="${n}" style="${hx ? `background:${hx}` : ""}" aria-label="Couleur des ${M.disc === "Bloc" ? "blocs" : "voies"} ${n}">${cl ? "" : "?"}</button>`; })}
         <span class="compteur"><button data-act="mInv" data-k="${n}" data-pas="-1" ${M.comptes[n] ? "" : "disabled"}>−</button><span>${M.comptes[n] || 0}</span><button data-act="mInv" data-k="${n}" data-pas="1">+</button></span></span></div>
         ${si(M.invCoul === n && c.mode !== "couleurs", () => h`<div class="fiche-contenu">${pastilles(ctx, "mInvCouleur", (M.couleursNiv || {})[n] || "", sl, { k: n })}</div>`)}`)}</div>
-      ${si(c.mode !== "couleurs", () => h`<p class="petit">Le rond à côté de chaque niveau : la couleur des prises de ces ${M.disc === "Bloc" ? "blocs" : "voies"} (facultatif ; « ? » = sans couleur, à compléter ensuite).</p>`)}
       <div class="actions"><button data-act="mFermer">Annuler</button><button class="principal" data-act="inventaireOk" ${total ? "" : "disabled"}>Créer ${total} ${M.disc === "Bloc" ? (total > 1 ? "blocs" : "bloc") : (total > 1 ? "voies" : "voie")}</button></div>`; }
 
     case "secteurs": return h`<h2>Nouveaux secteurs · ${salleDe(doc, M.salleId).nom}</h2>${champsSecteurs(M)}
@@ -424,7 +426,7 @@ function fenetreBravo(ctx, M = ctx.state.modal) {
   const min = sa.duree != null ? sa.duree : sa.debut && sa.fin ? Math.round((sa.fin - sa.debut - (sa.pauseTotale || 0)) / 60000) : null;
   const meilleure = ["Voie", "Bloc"].map(d => { const l = ok.filter(x => x.disc === d && x.cot).sort((a, b) => (ech[d] || []).indexOf(String(b.cot)) - (ech[d] || []).indexOf(String(a.cot))); return l[0] ? [d, libelleVoie(l[0])] : null; }).filter(Boolean);
   const B = ctx.bilan, feux = (B.feux || []).filter(f => !f.info), feuxOk = feux.filter(f => f.ok).length, nouveaux = (B.nouveauxFeux || []).length;
-  return h`<div class="bravo"><div class="bravo-titre">Séance terminée 👏</div><p class="petit">${nomSeance(s, sa)} · ${court(sa.dateReelle || s.date)}</p>
+  return h`<div class="bravo"><div class="bravo-titre">Séance terminée</div><p class="petit">${nomSeance(s, sa)} · ${court(sa.dateReelle || s.date)}</p>
     <div class="bravo-tuiles"><div><b>${min != null ? (min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}` : `${min} min`) : "—"}</b><span class="petit">durée</span></div>
       <div><b>${ok.length}/${t.length}</b><span class="petit">passages réussis</span></div>
       <div><b>${sa.effort ?? "—"}/10</b><span class="petit">effort</span></div></div>
@@ -434,6 +436,8 @@ function fenetreBravo(ctx, M = ctx.state.modal) {
 }
 export const actions = {
   ...editeur.actions,
+  // A15 (8.45) : « Reprendre la séance » passe de la carte au menu Options
+  menuReprendre: ctx => { const m = M(ctx); ctx.fermerModal(); ctx.modifierSeance(m.seanceId, "reprise", sa => { delete sa.fin; }); ctx.rendre(); },
   mFermer: ctx => { const p = ctx.state.modal && ctx.state.modal.precedent; p ? ctx.ouvrirModal(p) : ctx.fermerModal(); },
   ficheExo: (ctx, d) => ctx.ouvrirModal({ type: "ficheExo", k: d.k, precedent: ctx.state.modal }),
   collerOk: ctx => { try { const v = verifierImport(lireTexte(M(ctx).texte || ""), ctx.data); ctx.ouvrirModal({ type: "import", ...v, source: "texte collé" }); } catch (e) { ctx.toast(e.message); } },
@@ -521,9 +525,8 @@ export const actions = {
       if (m.forme && m.forme !== m.formeAvant) sa.recup = { ...RECUP_FORME[m.forme] }; });
     ctx.fermerModal(); ctx.rendre(true);
     if (premiereFin) ctx.ouvrirModal({ type: "externe", rendu: fenetreBravo, seanceId: m.seanceId });          // D5 : l'écran de fin
-    // Sans sauvegarde GitHub, et sans export depuis 7 jours : un rappel, avec le bouton
-    ctx.synchroniser("fin de séance").then(ok => { const d = ctx.doc.dernierExport, jours = d ? (Date.now() - new Date(d)) / 864e5 : 99;
-      if (!ok && jours > 7) ctx.toast(d ? `Dernière sauvegarde il y a ${Math.floor(jours)} jours` : "Aucune sauvegarde de tes données", null, { label: "Sauvegarder", action: () => ctx.agir("copierOuExporter") }); }); },
+    // A18 (8.45) : plus de message « Aucune sauvegarde » par-dessus l'écran de fin ; la ligne de sauvegarde du Programme suffit
+    ctx.synchroniser("fin de séance"); },
   // N1 : « À préciser »
   precChoix: (ctx, d) => { const m = M(ctx), c = m.choix[d.k] = m.choix[d.k] || {}; const s = ctx.seance(m.seanceId), sa = ctx.saisie(m.seanceId);
     const g = reussitesAPreciser(ctx, s, sa).find(x => x.cle === d.k), t = g && sa.tentatives[g.l[0]], actuel = c[d.champ] !== undefined ? c[d.champ] : d.champ === "aisance" ? (t && t.aisance) || "" : commentDe({ style: t && t.style, essaisAvant: t && t.essaisAvant });

@@ -30,13 +30,14 @@ export function rendre(ctx) {
   // Durées : une liste déroulante (plus de 4 choix), la valeur actuelle toujours présente
   const duree = (i, champ, valeur, valeurs, vide) => { const l = [...new Set([...valeurs, ...(valeur ? [+valeur] : [])])].sort((a, b) => a - b);
     return h`<select class="ed-duree" data-act="edDuree" data-i="${i}" data-champ="${champ}" aria-label="${champ}">${vide ? h`<option value="" ${!valeur ? "selected" : ""}>${vide}</option>` : ""}${l.map(v => h`<option value="${v}" ${+valeur === v ? "selected" : ""}>${dureeTexte(v)}</option>`)}</select>`; };
+  // A13 (8.45) : Clé et Genre (réglages techniques) sous « Avancé ▸ »
   // Une ligne « libellé · réglage », comme dans l'assistant : tous les réglages alignés, de même largeur
-  const R = (label, controle) => h`<div class="ed-champ"><span class="ed-lib">${label}</span><span class="ed-ctrl">${controle}</span></div>`;
+  const R = (label, controle, cls = "") => h`<div class="ed-champ ${cls}"><span class="ed-lib">${label}</span><span class="ed-ctrl">${controle}</span></div>`;
   const ligne = (e, i) => { const n = nature(e);
     return h`<div class="ed-ligne carte ${e.type === "version" ? "ed-version" : ""}"><div class="ed-tete"><select data-act="edNature" data-i="${i}" aria-label="Type d'étape">${Object.entries(NATURES).map(([k, l]) => h`<option value="${k}" ${k === n ? "selected" : ""}>${l}</option>`)}</select>
         <span class="ed-outils"><button data-act="edBouger" data-i="${i}" data-pas="-1" ${i === 0 ? "disabled" : ""} aria-label="Monter">↑</button><button data-act="edBouger" data-i="${i}" data-pas="1" ${i === m.lignes.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button><button data-act="edSuppr" data-i="${i}" aria-label="Supprimer">✕</button></span></div>
       ${n === "version" ? R("Nom", h`<input type="text" value="${e.nom}" placeholder="ex. Remplacement bloc" data-frappe="edTexte" data-i="${i}" data-champ="nom">`)
-      : n === "routine" ? R("Routine", h`<select data-act="edTexte" data-i="${i}" data-champ="nom"><option value="">— choisir —</option>${routines.map(r => h`<option value="${r}" ${r === e.nom ? "selected" : ""}>${r}</option>`)}</select>`)
+      : n === "routine" ? R("Routine", h`<select data-act="edTexte" data-i="${i}" data-champ="nom"><option value="">— choisir —</option>${routines.map(r => h`<option value="${r}" ${r === e.nom ? "selected" : ""}>${r}</option>`)}</select>`, "ed-large")
       : n === "info" ? R("Consigne", h`<input type="text" value="${e.texte}" placeholder="ex. Pieds silencieux" data-frappe="edTexte" data-i="${i}" data-champ="texte">`)
       : h`${R("Combien", pas(i, "n", e.n, `${e.n}×`, -1, 1))}
           ${R("Quoi", h`<input type="text" value="${e.texte}" placeholder="${n === "grimpe" ? "Voie en 5b · « Travail au point »" : n === "course" ? "course lente" : "« Planche »"}" data-frappe="edTexte" data-i="${i}" data-champ="texte">`)}
@@ -46,9 +47,10 @@ export function rendre(ctx) {
             ${R("Repos", duree(i, "repos", e.repos, REPOS, "par défaut"))}${R("Séries", pas(i, "serie", e.serie, e.serie || "—", -1, 1))}`)}
           ${si(n === "exo", () => h`${R("Chrono", duree(i, "chrono", e.chrono, CHRONOS, "—"))}${R("Par côté", choix("edBoolC", [["", "Non"], ["1", "Oui"]], e.cote ? "1" : "", { data: { i, champ: "cote" }, classe: "compact" }))}${R("Repos", duree(i, "repos", e.repos, REPOS, "par défaut"))}`)}
           ${si(n === "course", () => h`${R("Course", duree(i, "fractions.course", e.fractions.course, FRACTIONS))}${R("Marche", duree(i, "fractions.marche", e.fractions.marche, FRACTIONS))}`)}
-          ${si(n === "mesure", () => R("Clé", h`<input type="text" value="${e.mesure}" data-frappe="edTexte" data-i="${i}" data-champ="mesure" placeholder="planche">`))}
-          ${R("Genre", h`<select data-act="edGenreListe" data-i="${i}">${GENRES.map(([k, l]) => h`<option value="${k}" ${(e.genre || "") === k ? "selected" : ""}>${l}</option>`)}</select>`)}
           ${R("Durée", duree(i, "duree", e.duree, DUREES, "auto"))}
+          ${(av => h`<button class="ed-avance" data-act="plier" data-k="edav-${i}">Avancé <span class="petit">${(GENRES.find(([k]) => k === (e.genre || "")) || [, ""])[1]}${n === "mesure" && e.mesure ? ` · ${e.mesure}` : ""}</span> ${av ? "▾" : "▸"}</button>
+          ${si(av, () => h`${si(n === "mesure", () => R("Clé", h`<input type="text" value="${e.mesure}" data-frappe="edTexte" data-i="${i}" data-champ="mesure" placeholder="planche">`))}
+          ${R("Genre", h`<select data-act="edGenreListe" data-i="${i}">${GENRES.map(([k, l]) => h`<option value="${k}" ${(e.genre || "") === k ? "selected" : ""}>${l}</option>`)}</select>`)}`)}`)(ctx.state.ouverts.has(`edav-${i}`))}
           ${si(e.erreurs && e.erreurs.length, h`<p class="petit rouge-txt">${e.erreurs.join(" · ")}</p>`)}`}</div>`; };
   return h`<div class="editeur-ecran">
     ${si(!m.cible, () => h`<div class="carte ed-entete">${R("Date", h`<input type="date" data-champ="date" value="${m.date}">`)}${R("Activité", liste("activite", data.listes.Activités || ["Voie", "Bloc", "Maison", "Course"], m.activite, { vide: null, act: "edListe" }))}</div>`)}
