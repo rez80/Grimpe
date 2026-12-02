@@ -2,6 +2,10 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.46 — feuille de style rangée, tuiles du mur de même hauteur
+- **Salles** : toutes les tuiles du mur ont la même hauteur ; celles dont la cote de la salle est celle de l'app (Malmedy) étaient plus basses que celles de Verviers (R58).
+- **Ménage de `style.css`, sans changement visible** : 154 sélecteurs visant des classes qui n'existent plus et 326 déclarations recouvertes plus loin par le même sélecteur ont été retirés (180 → 158 Ko). Vérifié en comparant pixel par pixel 104 captures (26 écrans et fenêtres, clair et sombre, données de test et données réelles) avant / après : seules restent les petites variations de lissage déjà présentes entre deux captures identiques.
+
 ## 8.45 — harmonie et simplicité (audit du 2 décembre 2026)
 - **Couleurs et boutons plus cohérents** :
   - « Commencer » de la carte du jour a la couleur de l'activité, comme dans la séance ;
