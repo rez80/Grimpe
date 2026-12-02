@@ -1,4 +1,4 @@
-# Grimpe 8.43 — l'app d'escalade
+# Grimpe 8.44 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -23,7 +23,7 @@ En bas : **Programme · Salles · Progrès · Plus**.
 ### Programme
 
 - **En haut, « Aujourd'hui · date »** :
-  - **« ⚠ N à régler »**, une ligne qui réunit tout ce qui attend une réponse : la séance d'hier, les séances sans nouvelles, « À préciser » (séance « Noter seulement » à compléter), la sauvegarde, le bloc refait, le bilan de fin de bloc, les mesures du week-end. Un appui ouvre une fenêtre avec chaque carte et ses boutons. Si tu n'as jamais sauvegardé, ou plus depuis 7 jours, la carte de sauvegarde reste en entier sur la page ;
+  - **« ⚠ N à régler »**, une ligne qui réunit tout ce qui attend une réponse : la séance d'hier, les séances sans nouvelles, « À préciser » (séance « Noter seulement » à compléter), la sauvegarde, le bloc refait, le bilan de fin de bloc, les mesures du week-end. Un appui ouvre une fenêtre avec chaque carte et ses boutons. Si tu n'as jamais sauvegardé, ou plus depuis 7 jours, la sauvegarde reste sur la page, en une ligne avec son bouton « Sauvegarder » (✕ pour plus tard) ;
   - **la carte du jour** : la ou les séances du jour, teintées de la couleur de leur activité, avec « Commencer » et « Noter seulement » tant qu'elles ne sont pas commencées ; dessous, « Ensuite : » la prochaine séance.
 - **« Ton programme »**, sous un titre et sur un panneau beige : les blocs d'entraînement (B1, B2…). Le bloc en cours est une carte ocre (« en cours », une jauge « 6 / 24 séances » en violet foncé), toujours ouverte en arrivant. Un bloc terminé (✓, ses feux verts) ou à venir (« dès le… », pointillés) tient sur une ligne.
 - **Dans un bloc, une ligne de temps** : ✓ semaine passée (atténuée, avec son résultat, et « ? 2 » s'il reste des séances sans nouvelles), ● semaine en cours (dépliée), ○ semaine à venir (sa date). L'étiquette de chaque semaine prend la couleur de sa phase (Base bleu, Construction ocre, Respiration vert, Réalisation rouge, Décharge gris).
@@ -50,7 +50,7 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 - La carte de la séance, de la couleur de l'activité : sa phase (« B1 · S3-4 Construction », le type est dans l'en-tête de l'écran), la salle du jour (une liste : tes salles, « Salle inconnue », « + Nouvelle salle… » ; par défaut la dernière choisie), la frise (le déroulé prévu, une couleur par type d'étape, la durée de chaque phase) et le plan de séance sur un panneau blanc, chaque étape avec sa pastille de couleur (« ✎ Plan » à droite : l'éditeur s'ouvre dans un écran à part, ‹ pour revenir). Sous la frise : la durée, le nombre d'étapes et l'heure de fin estimée.
 - **En bas de l'écran, sous le pouce** : **▶ Commencer** lance la séance guidée, sans questionnaire ; pour une séance de grimpe, **Noter seulement** (à côté) lance une séance où tu notes juste tes passages.
 - « Sautée » et « Déjà faite » (→ bilan) en petits boutons sous le plan. Une séance faite un autre jour que prévu est datée du jour réel, jamais dans le futur.
-- **Consignes** : tout en haut, avant, pendant et après la séance, dans une carte ocre avec leur nombre ; ouvertes avant, repliées pendant. Elles ne sont pas répétées dans les étapes. Pas de carte quand la séance n'a aucune consigne.
+- **Consignes** : tout en haut, avant, pendant et après la séance, en une ligne ocre « Consigne : début du texte… » (avec leur nombre s'il y en a plusieurs) ; un appui déplie le texte complet. Elles ne sont pas répétées dans les étapes. Pas de carte quand la séance n'a aucune consigne.
 
 **Pendant : le plan reste dans la carte de la séance**
 - Rien ne se détache quand tu commences : en haut de la même carte, salle, **temps total en grand**, « Étape 2/7 · 6 min / 16 » à droite, la frise (le segment de l'étape en cours se remplit, avec son temps quand il y a la place), la fin estimée et « Forme ? » en un appui (🙂 😐 😣). Tout avance tout seul.
@@ -87,7 +87,7 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 - **La liste** est en cartes : couleurs présentes, nombre de voies et de blocs, secteurs, dernière séance. Avec une seule salle (ou pendant une séance dans une salle connue), l'onglet ouvre directement son mur. La carte turquoise de la salle du jour est en premier.
 - **En bref**, en haut d'une salle : un bâton par niveau (réussis, projets, jamais essayés). Toucher un bâton filtre le mur.
 - **La façon de coter** d'une salle se règle en trois questions : comment elle note ses niveaux, combien il y en a, et l'équivalent de chacun dans la cotation de l'app. L'app affiche ensuite partout « cote de la salle · ≈ cote de l'app ».
-- **Dans une salle** : « En bref » en tête ; une barre collée en haut, **+ Voie · + Secteur · Échelle** (les équivalences, dans une fenêtre) ; des filtres en listes (type, état, caractéristique) ; les secteurs encadrés, avec leur nom, le symbole de leur inclinaison et, dessous, leur résumé (« 24 blocs · 1 → 9 »), ✎ et + (une tuile montre la cote et le symbole de l'inclinaison, sans le mot). Options : plusieurs voies d'un coup, inventaire rapide, voies démontées, modifier la salle.
+- **Dans une salle** : « En bref » en tête ; une barre collée en haut, **+ Voie · + Secteur · Échelle** (les équivalences, dans une fenêtre) ; des filtres (type, état en puces Tous · ✓ · ✗ · ○ avec leur nombre, caractéristique) ; sur chaque tuile, un petit badge au coin (✓ réussie, ✗ projet, ↑ avec sec) ; les secteurs encadrés, avec leur nom, le symbole de leur inclinaison et, dessous, leur résumé (« 24 blocs · 1 → 9 »), ✎ et + (une tuile montre la cote et le symbole de l'inclinaison, sans le mot). Options : plusieurs voies d'un coup, inventaire rapide, voies démontées, modifier la salle.
 - **Une voie** : couleur (12 de base, appui long pour 42 nuances), cotation de la salle (« Niveau inconnu » possible), inclinaison, caractéristiques, secteur, nom. Sa fiche montre son historique (✕ pour supprimer un passage, « + Ajouter » pour un passage d'un autre jour).
 - **Déplacer une voie** : appui long ½ s, puis glisser.
 - Supprimer une voie, un secteur ou une salle se fait tout de suite, avec « Annuler ».
@@ -106,6 +106,12 @@ Pour une voie d'une salle : sa fiche, onglet Historique. Pour un passage sans vo
 - Une tuile ouvre le bon onglet et sa section. ⓘ explique chaque calcul.
 - Une séance ouverte depuis Progrès ramène à Progrès avec ‹.
 - Progrès reste sur l'échelle de l'app, avec l'équivalent de ta salle habituelle entre parenthèses.
+
+### Bibliothèque
+
+- **123 exercices et les routines**, en familles repliables (Technique, Méthode, Endurance, Renfort, Soin). Filtres : Niveau, Discipline (Bloc · Voie · Hors mur), Afficher (Tout, Cette semaine, ★ Favoris) ; « Retirer les filtres » les remet à zéro. La recherche fouille nom, catégorie, but, comment faire, sécurité, erreurs, plus facile et plus difficile.
+- **Une fiche** : durée habituelle, « À partir de : Mois 3 » (badge gris « pas encore » si ce moment n'est pas arrivé, sans rien bloquer), but, comment faire, erreurs, « Plus facile », « Plus difficile », sécurité, et « Ensuite : » vers la fiche qui suit naturellement.
+- **Modifiable** : « + » pour une fiche à toi, « Modifier » sur chaque fiche (tous les champs, dont la discipline, « Plus difficile » et « Ensuite »).
 
 ### Partout
 
@@ -195,7 +201,7 @@ python outil/grimpe.py csv Grimpe-analyse-2026-11-17-14h30.zip
 
 **Blocs construits dans l'app.** Un bloc créé avec l'assistant vit dans le document de l'app (sauvegardé avec lui), pas dans Programme.xlsx : `rapport` ne reporte pas ses séances dans Programme.xlsx. Programme.xlsx reste la voie avancée pour écrire un programme à la main.
 
-**Fiches d'exercice créées ou modifiées dans l'app.** `rapport` les reporte dans la feuille Exercices (mise à jour de la ligne d'origine, ou nouvelle ligne) ; une fiche renommée l'est aussi dans le contenu des séances de la feuille Programme. data.js est alors régénéré.
+**Fiches d'exercice créées ou modifiées dans l'app.** La feuille Exercices a, depuis la 8.44, les colonnes Durée (min), Plus difficile et Ensuite (nom d'une autre fiche). `rapport` les reporte dans la feuille Exercices (mise à jour de la ligne d'origine, ou nouvelle ligne) ; une fiche renommée l'est aussi dans le contenu des séances de la feuille Programme. data.js est alors régénéré.
 
 **Suivi.xlsx** met en page le bilan calculé par l'app, sans rien recalculer. Il contient :
 - les séances et les tentatives (avec aisance, essais avant réussite, premier essai ; « inconnue » pour un passage sans date) ;
