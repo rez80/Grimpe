@@ -856,7 +856,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.43"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.44"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1547,3 +1547,50 @@ button.principal:disabled, .actions button.principal:disabled, button.gros:disab
 /* 8.43 : la jauge du bloc se détache de l'ocre — plus haute, remplie du violet foncé de l'en-tête (même teinte en mode sombre) */
 .jauge-bloc { height: 14px; border-radius: 8px; background: #fff; box-shadow: none; }
 .jauge-bloc i { min-width: 8px; border-radius: 8px; background: #261F30; }
+
+/* ===== 8.44 · plus compact (Programme, séance, salle) ===== */
+/* R53 : « Aujourd'hui » compact */
+.ligne-sauvegarde { display: flex; align-items: center; gap: 8px; min-height: var(--h-moyen); padding: 4px 4px 4px 12px; margin: 0 0 6px; background: color-mix(in srgb, var(--ocre) 12%, var(--carte)); border: 1.5px solid var(--ocre); border-radius: var(--r-m); font-size: var(--t-m); }
+.ligne-sauvegarde > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+.ligne-sauvegarde > span .ico { flex: 0 0 auto; }
+.ligne-sauvegarde .principal { min-height: var(--h-petit); height: var(--h-petit); padding: 0 12px; border-radius: var(--r-s); font-size: var(--t-m); flex: 0 0 auto; }
+.ligne-sauvegarde .ls-fermer { min-height: var(--h-petit); width: var(--h-petit); padding: 0; background: none; border: none; color: var(--texte-2); flex: 0 0 auto; }
+.ligne-regler { min-height: var(--h-moyen); padding: 4px 12px; margin: 0 0 6px; }
+.ligne-regler > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carte.carte-auj { padding: 6px; }
+.carte-auj .auj-seance { padding: 8px 12px; min-height: var(--h-moyen); }
+.carte-auj .auj-seance b { font-size: var(--t-n); }
+.carte-auj .auj-seance .auj-go { font-size: var(--t-xl); }
+.auj-btns { margin-top: 6px; gap: 6px; }
+.auj-btns button { min-height: var(--h-moyen); height: var(--h-moyen); font-size: var(--t-m); }
+.auj-ensuite { margin-top: 4px; padding: 6px 4px 0; min-height: var(--h-petit); font-size: var(--t-m); }
+.zone-titre { margin: 2px 4px 6px; }
+/* R54 : la jauge du bloc, plus fine */
+.jauge-bloc { height: 8px; border-radius: 5px; }
+.jauge-bloc i { border-radius: 5px; min-width: 6px; }
+/* R55 : les consignes en une ligne */
+.consigne-ligne { margin: 0 0 8px; background: color-mix(in srgb, var(--ocre) 12%, var(--carte)); border: 1.5px solid var(--ocre); border-radius: var(--r-m); }
+.consigne-tete { width: 100%; display: flex; align-items: center; gap: 8px; min-height: var(--h-moyen); padding: 4px 12px; background: none; border: none; text-align: left; color: var(--texte); font-size: var(--t-m); }
+.consigne-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.consigne-txt b { color: var(--accent); }
+.consigne-fleche { color: var(--accent); }
+.consigne-ligne .consignes { padding: 0 12px 10px; }
+/* R56 : la marque ✓ ✗ ↑ en badge sur le coin de la tuile : elle ne cache plus le symbole d'inclinaison */
+#ecran .secteur .tuiles { overflow: visible; }
+.tuiles:not(.tuiles-cot) .tuile-voie { overflow: visible; }
+.tuiles:not(.tuiles-cot) .tuile-voie .marque { right: -6px; bottom: -6px; width: 18px; height: 18px; background: var(--carte); border: 1.5px solid currentColor; box-shadow: 0 0 0 2px var(--carte); z-index: 1; }
+/* R57 : boutons de la salle plus petits */
+#ecran .barre-mur .btn-mur { min-height: 36px; height: 36px; font-size: var(--t-m); }
+#ecran .secteur-tete .ed-outils button { width: 28px; min-width: 28px; height: 28px; min-height: 28px; font-size: var(--t-s); }
+/* H25 : états du mur en puces ; aide sur une ligne */
+.segment-etat button { min-width: 0; padding: 0 8px; white-space: nowrap; }
+.mur-aide { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ecran .barre-filtres .segment-filtre button { min-height: 36px; height: 36px; font-size: var(--t-m); }
+/* E6, E9 (8.44) : fiche d'exercice — « À partir de », badge « pas encore » (gris existant), « Ensuite : » */
+.fiche-depuis { margin: 0 0 8px; }
+.badge-pas-encore { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: color-mix(in srgb, var(--gris) 16%, var(--carte)); color: var(--gris); font-size: var(--t-xs); font-weight: 700; }
+.fiche-ensuite { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: var(--h-moyen); margin: 10px 0 4px; padding: 6px 12px; background: var(--carte); border: 1.5px solid var(--trait); border-radius: var(--r-m); color: var(--texte); text-align: left; font-size: var(--t-m); }
+.fiche-ensuite > span:last-child { color: var(--accent); font-size: var(--t-xl); }
+/* E8 (8.44) : Bibliothèque — Niveau et Discipline côte à côte, Afficher dessous sur toute la largeur */
+.filtres-biblio select.liste { flex: 1 1 40%; }
+.filtres-biblio .segment-filtre { flex: 1 1 100%; }

@@ -2,6 +2,22 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.44 — plus compact, et une bibliothèque plus complète
+- **Programme, « Aujourd'hui » deux fois moins haut** : la sauvegarde tient sur une ligne avec son bouton « Sauvegarder » (✕ pour plus tard) ; « À régler » sur une ligne ; la séance du jour en une ligne, avec Commencer et Noter seulement plus petits et « Ensuite : » dessous.
+- **La jauge du bloc** est plus fine (8 px), toujours violet foncé.
+- **Séance : les consignes en une ligne** (« Consigne : début du texte… ») ; un appui déplie le texte complet. Le nom de l'activité n'est plus répété sous le choix de la salle.
+- **Salles** :
+  - le ✓ / ✗ / ↑ d'une voie est un petit badge sur le coin de la tuile : il ne cache plus le symbole vertical / dévers (salles en cotation officielle comme Malmedy) ;
+  - boutons plus petits (+ Voie · + Secteur · Échelle, ✎ et + des secteurs) ;
+  - les états en puces : Tous · ✓ · ✗ · ○ avec leur nombre ; l'aide sur une ligne.
+- **Bibliothèque** (123 exercices au lieu de 109) :
+  - **14 nouvelles fiches** : « Tomber en bloc (réception) » ; 9 fiches Intermédiaire pour le bloc (Talon-pointe, Pieds sur volumes, Gainage au mur, Compression, Genou coincé, Lire le bloc en mimant, Bloc par morceaux, Flash, S'habituer à la hauteur) ; 2 dynamiques douces (Élan des hanches, Petit dynamique pieds au mur) ; 2 tests (Bloc de référence, Planche chronométrée) ;
+  - chaque fiche a sa **durée**, un **« Plus difficile »**, et souvent un **« Ensuite : »** vers la fiche qui suit ;
+  - **« À partir de : … »** est affiché, avec « pas encore » si ce moment n'est pas arrivé (sans rien bloquer) ;
+  - **filtre Discipline** (Bloc · Voie · Hors mur) à côté du niveau ; la recherche fouille aussi sécurité, erreurs, plus facile et plus difficile ;
+  - l'éditeur propose toutes les disciplines, « Plus difficile » et « Ensuite ».
+- **Programme.xlsx** : la feuille Exercices a trois colonnes de plus (Durée (min), Plus difficile, Ensuite) et 14 lignes. **Remplace celui de ton PC.**
+
 ## 8.43 — Programme plus clair
 - **Correction (B16)** : la fenêtre rapide d'une voie plantait (« iso.slice ») quand la voie n'avait que des passages « date inconnue ». Elle affiche maintenant « date inconnue ».
 - **Programme, en haut « Aujourd'hui »** :

@@ -8,6 +8,7 @@ import { lireJeton, ecrireJeton, configValide, creerSync } from "../sync.js";
 import { fondSalle, hexDe } from "../salles.js";
 import { court, mmss, duree as dureeTexte, semaineDe } from "../dates.js";
 import { RES_LABEL, resLabel } from "./seance.js";
+import { FILTRES_DISCIPLINE, dansDiscipline, texteRecherche } from "../bibliotheque.js";
 
 export function rendre(ctx) {
   switch (ctx.state.vue) {
@@ -62,10 +63,11 @@ function sauvegarde(ctx) {
 }
 
 function biblio(ctx) {
-  const { data, state } = ctx, r = state.filtre.biblio || "", niv = state.filtre.niveauExo || "", aff = state.filtre.afficherExo || "";
-  const compte = n => data.exercices.filter(x => !n || x.niveau === n).length;
+  const { data, state } = ctx, r = state.filtre.biblio || "", niv = state.filtre.niveauExo || "", aff = state.filtre.afficherExo || "", disc = state.filtre.disciplineExo || "";
+  const compte = n => data.exercices.filter(x => (!n || x.niveau === n) && dansDiscipline(x, disc)).length, compteD = f => data.exercices.filter(x => (!niv || x.niveau === niv) && dansDiscipline(x, f)).length;
   return { titre: h`<b>Bibliothèque</b>`, html: h`<div class="barre-fixe"><div class="recherche-ligne"><input type="search" class="recherche" placeholder="Rechercher un exercice, une routine…" value="${r}" data-frappe="biblioRecherche" aria-label="Rechercher"><button class="btn-plus" data-act="exoNouveau" aria-label="Nouvel exercice" title="Nouvel exercice">+</button></div>
-    <div class="barre-filtres">${liste("niveau-exo", ["Débutant", "Intermédiaire", "Avancé"].map(n => [n, `${n} (${compte(n)})`]), niv, { act: "niveauExoListe", vide: `Tous niveaux (${compte("")})` })}
+    <div class="barre-filtres filtres-biblio">${liste("niveau-exo", ["Débutant", "Intermédiaire", "Avancé"].map(n => [n, `${n} (${compte(n)})`]), niv, { act: "niveauExoListe", vide: `Tous niveaux (${compte("")})` })}
+      ${liste("discipline-exo", FILTRES_DISCIPLINE.map(f => [f, `${f} (${compteD(f)})`]), disc, { act: "disciplineExoListe", vide: `Disciplines (${compteD("")})` })}
       <div class="segment segment-filtre">${[["", "Tout"], ["semaine", "Semaine"], ["favoris", "★"]].map(([v, l]) => h`<button data-act="afficherExoSeg" data-valeur="${v}" class="${aff === v ? "choisi" : ""}">${l}</button>`)}</div></div></div>
     <div id="biblio-liste">${listeBiblio(ctx, r)}</div>` };
 }
@@ -97,14 +99,15 @@ function listeBiblio(ctx, recherche) {
   const { data, doc, state } = ctx, q = sansAccent(recherche).trim(), niv = state.filtre.niveauExo || "", S = state.filtre.afficherExo === "semaine" ? semaineEnCours(ctx) : null, fav = state.filtre.afficherExo === "favoris";
   let tous = data.exercices.map((x, k) => ({ ...x, k })), routines = routinesDe(data);
   if (niv) { tous = tous.filter(x => x.niveau === niv); routines = []; }                                     // les routines n'ont pas de niveau
+  const disc = state.filtre.disciplineExo || ""; if (disc) { tous = tous.filter(x => dansDiscipline(x, disc)); routines = []; }      // E8 (8.44)
   if (S) { tous = tous.filter(x => S.exercices.has(x.nom.toLowerCase())); routines = routines.filter(r => S.routines.has(r.nom.toLowerCase())); }
   if (fav) { tous = tous.filter(x => doc.favoris.includes(x.nom)); routines = routines.filter(r => doc.favoris.includes(r.nom)); }
   const item = x => h`<button class="item item-cat" style="--cat:${couleurCategorie(x.categorie)}" data-act="ficheExo" data-k="${x.k}"><span>${doc.favoris.includes(x.nom) ? h`<span class="etoile-fav">★</span> ` : ""}${x.nom}</span><span class="petit">${x.perso ? h`<span class="tag-bonus">${x.perso === "mien" ? "à toi" : "modifiée"}</span> ` : ""}${q || S ? h`<span class="cat-chip">${x.categorie}</span> ` : ""}${etiquetteNiveau(x.niveau)}</span></button>`;
   const itemR = r => h`<button class="item item-cat" style="--cat:${COULEUR_ROUTINES}" data-act="ficheRoutine" data-nom="${r.nom}"><span>${doc.favoris.includes(r.nom) ? h`<span class="etoile-fav">★</span> ` : ""}${r.nom}</span><span class="petit">${q || S ? h`<span class="cat-chip">Routine</span> ` : ""}${GENRES_ROUTINE[r.genre] || ""}${r.duree ? " · " + dureeTexte(r.duree) : ""}</span></button>`;
   const raz = h`<button class="petit-btn" data-act="biblioFiltresRaz">Retirer les filtres</button>`;
-  const vide = ecranVide("livre", S ? `Rien de la bibliothèque n'est cité dans les séances de la semaine ${S.w}${niv ? " à ce niveau" : ""}.` : fav ? "Pas encore de favori ici. Ouvre un exercice et touche ☆ Favori." : "Aucun exercice à ce niveau.", raz);
-  if (q) { const l = tous.filter(x => sansAccent([x.nom, x.categorie, x.but, x.comment].join(" ")).includes(q)), lr = routines.filter(r => sansAccent([r.nom, ...r.etapes.map(e => e.etape + " " + e.quoi)].join(" ")).includes(q));
-    return l.length || lr.length ? h`<div class="liste">${lr.map(itemR)}${l.map(item)}</div>` : ecranVide("livre", `Rien pour « ${recherche} »${niv || S || fav ? " avec ces filtres" : ""}.`, niv || S || fav ? raz : ""); }
+  const vide = ecranVide("livre", S ? `Rien de la bibliothèque n'est cité dans les séances de la semaine ${S.w}${niv ? " à ce niveau" : ""}.` : fav ? "Pas encore de favori ici. Ouvre un exercice et touche ☆ Favori." : "Aucun exercice avec ces filtres.", raz);
+  if (q) { const l = tous.filter(x => sansAccent(texteRecherche(x)).includes(q)), lr = routines.filter(r => sansAccent([r.nom, ...r.etapes.map(e => e.etape + " " + e.quoi)].join(" ")).includes(q));
+    return l.length || lr.length ? h`<div class="liste">${lr.map(itemR)}${l.map(item)}</div>` : ecranVide("livre", `Rien pour « ${recherche} »${niv || disc || S || fav ? " avec ces filtres" : ""}.`, niv || disc || S || fav ? raz : ""); }
   if (!tous.length && !routines.length) return vide;
   const favs = [...routines.filter(r => doc.favoris.includes(r.nom)).map(itemR), ...tous.filter(x => doc.favoris.includes(x.nom)).map(item)], cats = [...new Set(tous.map(x => x.categorie))];
   return h`${si(S, () => h`<p class="petit">Semaine ${S.w} : ${tous.length} exercice${tous.length > 1 ? "s" : ""}${routines.length ? ` et ${routines.length} routine${routines.length > 1 ? "s" : ""}` : ""} cités dans tes séances.</p>`)}
@@ -222,7 +225,8 @@ Planche (s) {mesure planche}</pre>
       <p><b>Pendant une séance.</b> Le plan est l'écran : l'étape en cours dépliée, la suite en dessous, ✓ Fait | Suivante puis Douleur | Fin de séance en bas de l'écran. Sur la dernière étape, « ✓ Fait » ouvre le bilan ; si tout est coché autrement, l'app te propose de terminer. Ou « Noter seulement » : juste tes passages, le bilan plus tard.</p>
       <p><b>Gestes.</b> Appui long (½ s), comme sur l'iPhone : sur une séance du Programme, son menu ; sur une salle, ses actions ; sur une voie pendant une séance, sa fiche ; sur un passage d'aujourd'hui, le corriger ; sur une voie du mur, la déplacer ; sur un secteur, le modifier. Glisser depuis le bord gauche : revenir en arrière (sauf sur une séance, où glisser passe à la séance voisine). Une section qu'on ouvre s'affiche en entier.</p>
       <p><b>Bibliothèque modifiable.</b> « + Nouvel exercice » en haut de la Bibliothèque, et « Modifier » sur chaque fiche. Une fiche modifiée est marquée « modifiée » (« Rétablir la fiche d'origine » la remet), une fiche créée « à toi » (elle peut être supprimée). Les séances qui citent une fiche renommée suivent. Tes fiches sont dans tes données (sauvegarde, GitHub) et « grimpe.py rapport » les reporte dans Programme.xlsx.</p>
-      <p><b>Bibliothèque.</b> Six familles repliables : Routines, Technique, Méthode, Endurance, Renfort, Soin ; dedans, les catégories en sous-titres. Deux listes : Niveau (avec le nombre d'exercices) et Afficher (Tout, Cette semaine, ★ Favoris). Les routines sont des fiches comme les exercices.</p>
+      <p><b>Bibliothèque.</b> Six familles repliables : Routines, Technique, Méthode, Endurance, Renfort, Soin ; dedans, les catégories en sous-titres. Deux listes, Niveau et Discipline (Bloc, Voie, Hors mur ; « Voie et bloc » compte dans les deux), avec le nombre d'exercices, et Afficher (Tout, Cette semaine, ★ Favoris). La recherche fouille aussi la sécurité, les erreurs, « Plus facile » et « Plus difficile ». Les routines sont des fiches comme les exercices.</p>
+      <p><b>Une fiche.</b> Catégorie, niveau, discipline, durée ; « À partir de : … » (le moment où l'exercice devient raisonnable, compté depuis le début du programme), avec « pas encore » si ce moment n'est pas arrivé : c'est un conseil, rien n'est bloqué. Puis le but, comment faire, les erreurs, « Plus facile », « Plus difficile », la sécurité, et « Ensuite : » qui ouvre la fiche suivante (Fermer revient à la précédente).</p>
       <p><b>Programme.</b> Chaque bloc (Bloc 1, Bloc 2…) est une carte repliable avec son avancement (sans les séances bonus) : le bloc en cours est mis en évidence (en-tête ocre, « en cours », une jauge « 6 / 24 séances », toujours ouvert en arrivant) ; « Avant » et « Après » encadrent les blocs terminés (✓, fond gris) et à venir (« dès le… », pointillés). Dans le bloc, une ligne de temps : ✓ semaine passée (« ? 2 » s'il reste des séances sans nouvelles), ● en cours, ○ à venir ; l'étiquette de chaque semaine a la couleur de sa phase. Une ligne par semaine, avec sa phase en pastille de couleur (Base bleu, Construction ocre, Respiration vert, Réalisation rouge, Décharge gris). À la fin d'un bloc construit, une carte en fait le bilan et propose « Construire le bloc suivant ». Options › « Hors séance… » : la liste des passages faits en dehors d'une séance, et « + Passage hors séance » pour en noter un ; il apparaît dans sa semaine (« Hors séance · 2 passages »). Repères : ✓ faite, ✗ sautée, ● en cours ou aujourd'hui, ? passée sans nouvelles.</p>
       <p><b>Progrès.</b> En haut, quatre tuiles : Niveau (↑ quand ta meilleure cotation monte), Feux verts, Charge de la semaine (comparée à la moyenne des semaines d'avant), Projets. Une douleur récente s'affiche au-dessus en rouge. Un appui sur une tuile ouvre son onglet (Niveau, Semaine, Corps) et sa section. Dessous, le conseil en une ligne.</p>
       <p><b>Annuler.</b> Options en haut, sur chaque écran : les 30 derniers gestes. Une suppression propose aussi « Annuler » quelques secondes.</p>`,
@@ -282,6 +286,7 @@ export const actions = {
   // Recherche : seule la liste est redessinée, le champ garde le clavier
   niveauExo: (ctx, d) => { ctx.state.filtre.niveauExo = d.valeur; ctx.rendre(); },
   niveauExoListe: (ctx, d, el) => { ctx.state.filtre.niveauExo = el.value; ctx.rendre(); },
+  disciplineExoListe: (ctx, d, el) => { ctx.state.filtre.disciplineExo = el.value; ctx.rendre(); },
   afficherExoSeg: (ctx, d) => { ctx.state.filtre.afficherExo = d.valeur || ""; ctx.rendre(); },
   afficherExo: (ctx, d, el) => { ctx.state.filtre.afficherExo = el ? el.value : ""; ctx.rendre(); },
   ficheRoutine: (ctx, d) => ctx.ouvrirModal({ type: "ficheRoutine", nom: d.nom, precedent: ctx.state.modal }),
@@ -293,7 +298,7 @@ export const actions = {
     ctx.ouvrirModal({ type: "menuEcran", titre: sl.nom, items: [{ label: "Ouvrir le mur", act: "salleOuvrir", data: { id: sl.id } }, { label: "✎ Modifier la salle", act: "salleEditer", data: { id: sl.id } },
       { label: `+ Ajouter plusieurs ${mot}…`, act: "salleOutil", data: { id: sl.id, outil: "ajoutPlusieursOuvrir" } }] }); },
   salleOutil: (ctx, d) => { ctx.ouvrir("salle", { salleId: d.id }); ctx.agir(d.outil); },
-  biblioFiltresRaz: ctx => { Object.assign(ctx.state.filtre, { niveauExo: "", afficherExo: "", biblio: "" }); ctx.rendre(); },
+  biblioFiltresRaz: ctx => { Object.assign(ctx.state.filtre, { niveauExo: "", disciplineExo: "", afficherExo: "", biblio: "" }); ctx.rendre(); },
   salleNouvelle: ctx => ctx.ouvrirModal({ type: "salle", nom: "", typeSalle: "Bloc et voie", cotation: cotationVide(), noms: [] }),
   salleEditer: (ctx, d) => { const s = ctx.doc.salles.find(x => x.id === ((d && d.id) || ctx.state.salleId)); ctx.ouvrirModal({ type: "salle", id: s.id, nom: s.nom, typeSalle: s.type, cotation: JSON.parse(JSON.stringify(s.cotation || cotationVide())) }); },
   passageAncienOuvrir: ctx => ctx.ouvrirModal({ type: "passageAncien", date: ctx.aujourdhui(), dateInconnue: false, disc: "Voie", cot: "", chiffre: "", profil: "Vertical", res: "", n: 1, couleur: "", nom: "", salle: "" }),

@@ -57,7 +57,7 @@ export function rendre(ctx) {
       ${si(!ranger && !demontees, h`<button class="btn-mur" data-act="echelleSalle">Échelle</button>`)}</div>
     ${si(s.voies.length && !ranger, () => h`<div class="barre-filtres">
       ${si(s.type === "Bloc et voie", () => h`<div class="segment segment-filtre">${[["", "Tout"], ["Voie", "Voies"], ["Bloc", "Blocs"]].map(([v, l]) => h`<button data-act="filtreMurSeg" data-valeur="${v}" class="${(filtre || "") === v ? "choisi" : ""}">${l}</button>`)}</div>`)}
-      ${si(!demontees, () => listeDeroulante("etat-mur", [["reussie", `✓ Réussi${s.type === "Bloc" ? "s" : "es"} (${nE("reussie")})`], ["projet", `✗ Projets (${nE("projet")})`], ["jamais", `Jamais essayé${s.type === "Bloc" ? "s" : "es"} (${nE("jamais")})`]], fEtat, { act: "filtreEtat", vide: "Tous les états" }))}
+      ${si(!demontees, () => h`<div class="segment segment-filtre segment-etat">${[["", "Tous"], ["reussie", `✓ ${nE("reussie")}`], ["projet", `✗ ${nE("projet")}`], ["jamais", `○ ${nE("jamais")}`]].map(([v, l]) => h`<button data-act="filtreEtatSeg" data-valeur="${v}" class="${fEtat === v ? "choisi" : ""}" aria-label="${{ "": "Tous", reussie: "Réussis", projet: "Projets", jamais: "Jamais essayés" }[v]}">${l}</button>`)}</div>`)}
       ${si(caracsPresentes.length, () => listeDeroulante("carac", caracsPresentes, fCarac, { act: "filtreCarac", vide: "Toutes caractéristiques" }))}</div>`)}
     ${(() => { const f = [filtre && [filtre === "Bloc" ? "Blocs" : "Voies", "filtreMur", { valeur: "" }], fEtat && [{ reussie: "✓ Réussis", projet: "✗ Projets", jamais: "Jamais essayés" }[fEtat], "filtreEtat", { valeur: "" }], fCot && [`Niv ${fCot.cot}`, "filtreCotMur", { disc: fCot.disc, valeur: fCot.cot }], fCarac && [fCarac, "filtreCaracRetirer", {}], demontees && ["Démontées", "filtreDemontees", {}]].filter(Boolean);
       return f.length ? h`<div class="filtres-actifs"><span class="petit">Filtre :</span>${f.map(([l, act, d]) => h`<button class="etiquette-filtre" data-act="${act}" ${brutData(d)}>${l} ✕</button>`)}</div>` : ""; })()}
@@ -68,7 +68,7 @@ export function rendre(ctx) {
         ${si(o, () => h`<div class="tuiles zone-depot" data-secteur="${g.id}">${g.voies.map(tuile)}${si(!g.voies.length, h`<span class="petit depot-vide">${ranger ? "déposer ici" : s.type === "Bloc" ? "aucun bloc" : "aucune voie"}</span>`)}</div>`)}</div>`; })}
     ${si(filtreActif && !liste.length && s.voies.length, () => ecranVide("prise", `${s.type === "Bloc" ? "Aucun bloc" : "Aucune voie"} avec ces filtres.`, h`<button class="petit-btn" data-act="filtresMurRaz">Retirer les filtres</button>`))}
     ${si(!s.voies.length, () => ecranVide("prise", `Aucun${s.type === "Bloc" ? " bloc" : "e voie"} pour l'instant. Ajoute-les avec « + ${discDefaut === "Bloc" ? "Bloc" : "Voie"} », ou directement pendant une séance.`, h`<button class="gros principal" data-act="inventaireOuvrir">Inventaire rapide : combien de ${motSalle(s)} par niveau ?</button>`))}
-    ${si(!ranger && s.voies.length, () => h`<p class="petit mur-aide">Touche ${s.type === "Bloc" ? "un bloc" : "une voie"} pour sa fiche ; garde le doigt dessus pour ${s.type === "Bloc" ? "le" : "la"} déplacer. ${info("murAide")}</p>`)}`;
+    ${si(!ranger && s.voies.length, () => h`<p class="petit mur-aide">Appui : fiche · appui long : déplacer ${info("murAide")}</p>`)}`;
   document.body.classList.toggle("mode-ranger", !!ranger);
   return { html, titre: h`<b>${s.nom}</b>` };            // une seule ligne de titre (la cotation est dans « Échelle de la salle »)
 }
@@ -179,6 +179,7 @@ export const actions = {
   filtreCaracRetirer: ctx => { ctx.state.filtre.carac = ""; ctx.rendre(); },
   filtreMur: (ctx, d) => { ctx.state.filtre.mur = d.valeur; ctx.rendre(); },
   filtresMurRaz: ctx => { Object.assign(ctx.state.filtre, { mur: "", carac: "", etat: "", cotMur: null, demontees: false }); ctx.rendre(); },
+  filtreEtatSeg: (ctx, d) => { ctx.state.filtre.etat = d.valeur || ""; if (ctx.state.filtre.etat) ouvrirTout(ctx); ctx.rendre(); },      // H25 (8.44) : les états en puces
   filtreMurSeg: (ctx, d) => { ctx.state.filtre.mur = d.valeur || ""; ouvrirTout(ctx); ctx.rendre(); },
   filtreMurListe: (ctx, d, el) => { ctx.state.filtre.mur = el.value; ouvrirTout(ctx); ctx.rendre(); },
   filtreEtat: (ctx, d, el) => { ctx.state.filtre.etat = el ? el.value : d.valeur || ""; if (ctx.state.filtre.etat) ouvrirTout(ctx); ctx.rendre(); },

@@ -236,9 +236,14 @@ export function rendre(ctx) {
       return h`<h2>${M.nom}</h2><p class="petit"><span class="cat-chip" style="--cat:${COULEUR_ROUTINES}">Routine</span> ${GENRES_ROUTINE[(e[0] || {}).genre] || ""}${tot ? ` · ${dureeTexte(tot)} en tout` : ""}</p>
       <ol class="routine">${e.map(x => h`<li><b>${x.etape}</b>${x.duree ? h` <span class="petit">${dureeTexte(x.duree)}</span>` : ""}<div>${lier(x.quoi, data.exercices)}</div></li>`)}</ol>
       <div class="actions"><button data-act="favori" data-nom="${M.nom}">${doc.favoris.includes(M.nom) ? "★ Favori" : "☆ Favori"}</button><button class="fermer" data-act="mFermer">Fermer</button></div>`; }
-    case "ficheExo": { const x = data.exercices[+M.k]; return h`<h2>${x.nom}</h2><p class="petit"><span class="cat-chip" style="--cat:${couleurCategorie(x.categorie)}">${x.categorie}</span> ${etiquetteNiveau(x.niveau)}${x.discipline ? " · " + x.discipline : ""}${+x.duree > 0 ? ` · ≈ ${x.duree} min` : ""}</p>
+    case "ficheExo": { const x = data.exercices[+M.k], wNow = semaineDe(doc.reglages.dateDebut || data.dateDebut, ctx.aujourdhui()), suite = x.ensuite ? data.exercices.findIndex(e => e.nom === x.ensuite) : -1;
+      // E6 (8.44) : « À partir de » et un badge « pas encore » quand ce moment n'est pas arrivé (il conseille, il ne bloque rien) ; E7 : « Plus difficile » ; E9 : « Ensuite : »
+      const pasEncore = x.depuis && +x.semaine > wNow;
+      return h`<h2>${x.nom}</h2><p class="petit"><span class="cat-chip" style="--cat:${couleurCategorie(x.categorie)}">${x.categorie}</span> ${etiquetteNiveau(x.niveau)}${x.discipline ? " · " + x.discipline : ""}${+x.duree > 0 ? ` · ≈ ${x.duree} min` : ""}</p>
+      ${si(x.depuis, () => h`<p class="petit fiche-depuis">À partir de : <b>${x.depuis}</b>${pasEncore ? h` <span class="badge-pas-encore">pas encore</span>` : ""}</p>`)}
       ${si(x.but, h`<p><b>But.</b> ${x.but}</p>`)}<ol>${x.comment.split("\n").filter(Boolean).map(l => h`<li>${l}</li>`)}</ol>
-      ${si(x.erreurs, h`<p><b>Erreurs fréquentes.</b> ${x.erreurs}</p>`)}${si(x.facile, h`<p><b>Plus facile.</b> ${x.facile}</p>`)}${si(x.securite, h`<p class="securite">${ico("bouclier")} ${x.securite}</p>`)}
+      ${si(x.erreurs, h`<p><b>Erreurs fréquentes.</b> ${x.erreurs}</p>`)}${si(x.facile, h`<p><b>Plus facile.</b> ${x.facile}</p>`)}${si(x.difficile, h`<p><b>Plus difficile.</b> ${x.difficile}</p>`)}${si(x.securite, h`<p class="securite">${ico("bouclier")} ${x.securite}</p>`)}
+      ${si(suite >= 0, () => h`<button class="fiche-ensuite" data-act="ficheExo" data-k="${suite}"><span>Ensuite : <b>${x.ensuite}</b></span><span aria-hidden="true">›</span></button>`)}
       ${si(x.perso, () => h`<p class="petit">${x.perso === "mien" ? "Exercice à toi." : `Fiche modifiée (d'origine : « ${x.base} »).`} Reporté dans Programme.xlsx au prochain « grimpe.py rapport ».</p>`)}
       <div class="actions"><button data-act="favori" data-nom="${x.nom}">${doc.favoris.includes(x.nom) ? "★ Favori" : "☆ Favori"}</button><button data-act="exoEditer" data-k="${M.k}">${ico("crayon")} Modifier</button><button class="fermer" data-act="mFermer">Fermer</button></div>`; }
     case "exoEdit": { const cats = [...new Set(data.exercices.map(e => e.categorie).filter(Boolean))], groupes = FAMILLES.map(([, l], i) => ({ groupe: NOMS_FAMILLES[i], options: l.filter(c => cats.includes(c)) })).filter(g => g.options.length);
@@ -248,10 +253,11 @@ export function rendre(ctx) {
       ${champ("nom", "Nom", "Pieds silencieux")}
       ${liste("categorie", groupes, M.categorie, { act: "mListe", vide: "Catégorie…", label: "Catégorie" })}
       <label class="champ">Niveau</label>${choix("mChamp", ["Débutant", "Intermédiaire", "Avancé"], M.niveau, { data: { champ: "niveau" } })}
-      <label class="champ">Discipline</label>${choix("mChamp", [...new Set(["Voie et bloc", "Voie", "Bloc", M.discipline].filter(Boolean))], M.discipline || "Voie et bloc", { data: { champ: "discipline" } })}
+      ${liste("discipline", [...new Set(["Voie et bloc", "Voie", "Bloc", ...data.exercices.map(e => e.discipline), M.discipline].filter(Boolean))], M.discipline || "Voie et bloc", { act: "mListe", vide: null, label: "Discipline" })}
       <label class="champ">Durée habituelle <span class="petit">(minutes, facultatif : sert à estimer la durée des séances)</span></label><input type="number" inputmode="numeric" min="0" max="180" data-champ="duree" value="${M.duree ?? ""}" placeholder="ex. 5">
       ${champ("but", "But", "à quoi il sert")}${champ("comment", "Comment faire (une étape par ligne)", "Regarde la prise…", true)}${champ("securite", "Sécurité", "facultatif", true)}
-      ${champ("erreurs", "Erreurs fréquentes", "facultatif")}${champ("facile", "Plus facile", "facultatif")}
+      ${champ("erreurs", "Erreurs fréquentes", "facultatif")}${champ("facile", "Plus facile", "facultatif")}${champ("difficile", "Plus difficile", "facultatif")}
+      ${liste("ensuite", data.exercices.map(e => e.nom).filter(n => n !== M.nom && n !== M.base).sort((a, b) => a.localeCompare(b, "fr")), M.ensuite || "", { act: "mListe", vide: "Aucune", label: "Ensuite (fiche suivante)" })}
       <div class="actions"><button data-act="mFermer">Annuler</button><button class="principal" data-act="exoEnregistrer">Enregistrer</button></div>
       ${si(M.id && M.base, h`<div class="zone-danger"><button class="danger" data-act="exoRetablir">Rétablir la fiche d'origine</button></div>`)}
       ${si(M.id && !M.base, h`<div class="zone-danger"><button class="danger" data-act="exoSupprimer">Supprimer cet exercice</button></div>`)}`; }
@@ -557,7 +563,7 @@ export const actions = {
     if (!nom) { ctx.toast("Donne un nom à l'exercice"); return; } if (!m.categorie) { ctx.toast("Choisis une catégorie"); return; }
     const autre = ctx.data.exercices.find(e => e.nom.toLowerCase() === nom.toLowerCase() && (e.persoId || "") !== (m.id || "") && e.nom !== m.base);
     if (autre) { ctx.toast(`« ${nom} » existe déjà dans la bibliothèque`); return; }
-    const fiche = { id: m.id || nouvelId("x"), base: m.base || "", nom, categorie: m.categorie, niveau: m.niveau || "", discipline: m.discipline || "Voie et bloc", but: (m.but || "").trim(), comment: (m.comment || "").trim(), securite: (m.securite || "").trim(), erreurs: (m.erreurs || "").trim(), facile: (m.facile || "").trim(), duree: +m.duree > 0 ? Math.min(180, Math.round(+m.duree)) : "" };
+    const fiche = { id: m.id || nouvelId("x"), base: m.base || "", nom, categorie: m.categorie, niveau: m.niveau || "", discipline: m.discipline || "Voie et bloc", but: (m.but || "").trim(), comment: (m.comment || "").trim(), securite: (m.securite || "").trim(), erreurs: (m.erreurs || "").trim(), facile: (m.facile || "").trim(), difficile: (m.difficile || "").trim(), ensuite: m.ensuite || "", duree: +m.duree > 0 ? Math.min(180, Math.round(+m.duree)) : "" };
     ctx.modifier(m.edition ? `exercice « ${nom} » modifié` : `exercice « ${nom} » ajouté`, x => { x.exos = (x.exos || []).filter(e => e.id !== fiche.id); x.exos.push(fiche); });
     ctx.fermerModal(); ctx.toast(m.edition ? "Fiche enregistrée" : "Exercice ajouté à la bibliothèque", () => ctx.agir("annuler")); },
   exoRetablir: ctx => { const m = M(ctx); ctx.modifier(`fiche « ${m.base} » rétablie`, x => { x.exos = (x.exos || []).filter(e => e.id !== m.id); }); ctx.fermerModal(); ctx.toast("Fiche d'origine rétablie", () => ctx.agir("annuler")); },

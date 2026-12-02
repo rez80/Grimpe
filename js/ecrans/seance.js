@@ -82,9 +82,9 @@ export function rendre(ctx) {
   // Consignes : toujours tout en haut (au-dessus du bandeau ou de « En cours ») ; ouvertes avant la séance, repliées en une ligne pendant
   const inf = etapes.filter(e => e.type === "info" && !/^thème/i.test(e.texte));
   const apercu = inf.length ? inf[0].texte.replace(/[{}«»]/g, "").slice(0, 48) + (inf[0].texte.length > 48 || inf.length > 1 ? "…" : "") : "aucune";
-  // R1 (8.40) : toujours tout en haut ; une carte ocre avec le nombre de consignes ; ouvertes avant la séance, repliées pendant
-  const cleC = enCours ? "consignes-encours" : "consignes-seance", defC = avant;
-  const consignes = () => !inf.length ? "" : pli(cleC, defC, h`${ico("consignes")} Consignes${inf.length ? h` <span class="nb-consignes">${inf.length}</span>` : ""}`, () => inf.length ? h`<div class="consignes">${inf.map(e => h`<div class="info">${lier(e.texte, data.exercices)}</div>`)}</div>` : h`<p class="petit">Pas de consigne pour cette séance.</p>`, { resume: inf.length ? (ouvert(cleC, defC) ? "" : apercu) : "aucune", classe: `carte pli-consignes ${inf.length ? "avec" : "sans"}` });
+  // R55 (8.44) : les consignes en une ligne compacte (« ⓘ Consigne : début du texte… ») ; un appui déplie le texte complet
+  const cleCons = `cons-${s.id}`, consOuv = ctx.state.ouverts.has(cleCons);
+  const consignes = () => !inf.length ? "" : h`<div class="consigne-ligne ${consOuv ? "ouverte" : ""}"><button class="consigne-tete" data-act="plier" data-k="${cleCons}" aria-expanded="${String(consOuv)}">${ico("consignes")}<span class="consigne-txt"><b>Consigne${inf.length > 1 ? `s · ${inf.length}` : ""}</b>${consOuv ? "" : ` : ${apercu}`}</span><span class="consigne-fleche" aria-hidden="true">${consOuv ? "▾" : "▸"}</span></button>${si(consOuv, () => h`<div class="consignes">${inf.map(e => h`<div class="info">${lier(e.texte, data.exercices)}</div>`)}</div>`)}</div>`;
   const averts = avertissements(s, ctx.programme, doc), fj = forme(sa, data.params);
   const blocAverts = () => { let o = h``; for (const a of averts) o = h`${o}<div class="avert">${ico("alerte")} ${a}</div>`;
     const allegee = versions.findIndex(v => /allég|léger|legere|court|récup/i.test(v));
@@ -104,7 +104,7 @@ export function rendre(ctx) {
 
   if (!enCours) {
     // Avant ou après : la bannière dans la couleur de l'activité (salle, plan dedans), les consignes au-dessus
-    out = h`${out}${consignes()}<div class="bandeau-seance"><div class="titre-seance"><h1>${s.phase || nomSeance(s, sa)}${s.libre ? " · séance créée" : ""}</h1>${choixSalleListe()}</div><div class="phase">${s.phase ? nomSeance(s, sa) : ""}${s.modifie ? " · modifiée" : ""}${s.dateFixee ? ` · déplacée (prévue ${court(s.datePrevue)})` : ""}${sa.dateReelle && sa.dateReelle !== s.date ? ` · faite ${court(sa.dateReelle)} (prévue ${court(s.date)})` : ""}</div>
+    out = h`${out}${consignes()}<div class="bandeau-seance"><div class="titre-seance"><h1>${s.phase || nomSeance(s, sa)}${s.libre ? " · séance créée" : ""}</h1>${choixSalleListe()}</div><div class="phase">${s.modifie ? "modifiée" : ""}${s.dateFixee ? ` · déplacée (prévue ${court(s.datePrevue)})` : ""}${sa.dateReelle && sa.dateReelle !== s.date ? ` · faite ${court(sa.dateReelle)} (prévue ${court(s.date)})` : ""}</div>
       ${frise(ctx, s, sa, etapes, null)}<div class="sous-titre">${sousTitre}</div>
       ${theme ? h`<div class="theme">${ico("cible")} ${lier(theme.texte.replace(/^thème[^:]*:\s*/i, ""), data.exercices)}</div>` : ""}
       ${si(avant && versions.length > 1, h`<div class="segment blanc">${versions.map((v, n) => h`<button data-act="version" data-n="${n}" class="${(sa.version || 0) === n ? "choisi" : ""}">${v.replace(/\s*\(.*\)\s*$/, "")}</button>`)}</div>`)}

@@ -125,7 +125,7 @@ function carteAujourdhui(ctx, auj, proch) {
   return h`<div class="carte carte-auj">${du.length ? du.map(s => { const sa = ctx.saisie(s.id), e = etatSeance(s, sa, auj), et = etapesSeance(s, sa);
     const fait = e === "faite" || e === "abilan", reel = sa.debut && sa.fin ? Math.round(((sa.duree != null ? sa.duree * 60 : (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 1000))) : null;
     const avant = !sa.debut && !sa.fin, grimpe = ["Voie", "Bloc"].includes(discipline(s, sa));
-    return h`<button class="auj-seance" data-act="ouvrirSeance" data-id="${s.id}" data-activite="${activiteAffichee(s, sa)}"><span><b>${nomSeance(s, sa)}</b>${s.bonus ? h` <span class="tag-bonus">bonus</span>` : ""}<br><span class="petit">${s.date === auj ? "" : `prévue ${court(s.date)} · `}${fait && reel != null ? `✓ faite en ${hm(reel)}` : `≈ ${hm(dureeSeance(s, et, ctx.data, ctx.doc.reglages))}${fait ? " · ✓ faite" : e === "encours" ? " · en cours" : ""}`}</span></span><span class="auj-go" aria-hidden="true">›</span></button>
+    return h`<button class="auj-seance" data-act="ouvrirSeance" data-id="${s.id}" data-activite="${activiteAffichee(s, sa)}"><span><b>${nomSeance(s, sa)}</b>${s.bonus ? h` <span class="tag-bonus">bonus</span>` : ""} <span class="petit">· ${s.date === auj ? "" : `prévue ${court(s.date)} · `}${fait && reel != null ? `✓ faite en ${hm(reel)}` : `≈ ${hm(dureeSeance(s, et, ctx.data, ctx.doc.reglages))}${fait ? " · ✓ faite" : e === "encours" ? " · en cours" : ""}`}</span></span><span class="auj-go" aria-hidden="true">›</span></button>
       ${si(avant, h`<div class="auj-btns"><button class="principal" data-act="aujDemarrer" data-id="${s.id}">${ico("play")} Commencer</button>${si(grimpe, h`<button data-act="aujNoter" data-id="${s.id}">Noter seulement</button>`)}</div>`)}`; })
     : h`<p class="auj-repos">Pas de séance prévue aujourd'hui.</p>`}
     ${si(proch, () => h`<button class="auj-ensuite" data-act="ouvrirSeance" data-id="${proch.id}"><span>Ensuite : <b>${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</b></span><span aria-hidden="true">›</span></button>`)}</div>`;
@@ -139,7 +139,10 @@ function elementsARegler(ctx, auj, wNow) {
   let urgent = "";
   const sv = carteSauvegarde(ctx);
   if (sv) { const sync = doc.derniereSync, ref = Math.max(doc.dernierExport ? new Date(doc.dernierExport).getTime() : 0, sync && sync.ok ? new Date(sync.quand).getTime() : 0);
-    if (!ref || Date.now() - ref > 7 * 864e5) urgent = sv; else items.push({ court: "sauvegarde", html: sv }); }
+    const n = Object.values(doc.seances || {}).filter(x => x.fin && x.fin > ref).length;
+    // R53 (8.44) : même urgente, la sauvegarde tient sur une ligne, avec son bouton au bout
+    if (!ref || Date.now() - ref > 7 * 864e5) urgent = h`<div class="ligne-sauvegarde"><span><b>${n} séance${n > 1 ? "s" : ""}</b>&nbsp;${ref ? `depuis le ${new Date(ref).toLocaleDateString("fr-BE").slice(0, 5)}` : "à sauvegarder"}</span><button class="principal" data-act="ouvrirVue" data-vue="sauvegarde">Sauvegarder</button><button class="ls-fermer" data-act="sauvegardePlusTard" aria-label="Plus tard">✕</button></div>`;
+    else items.push({ court: "sauvegarde", html: sv }); }
   const mo = carteModele(ctx, wNow); if (mo) items.push({ court: "bloc refait", html: mo });
   carteBilanBloc(ctx, wNow).forEach(b => items.push({ court: "bilan du bloc", html: b }));
   const hier = seanceARegler(ctx.programme, doc, auj), hc = carteHier(ctx);
