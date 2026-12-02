@@ -856,7 +856,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.42"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.43"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1522,3 +1522,28 @@ button.principal:disabled, .actions button.principal:disabled, button.gros:disab
 .menu button.danger .ico-svg { color: var(--rouge); }
 .picto-secteur { width: 16px; height: 18px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; }
 .pli-bloc.carte.recap-salle, .pli-bloc.carte { border-left-width: 1.5px; }
+
+/* ===== 8.43 · page Programme : Aujourd'hui, puis « Ton programme » ===== */
+.zone-titre { margin: 6px 4px 6px; font-size: var(--t-m); font-weight: 700; color: var(--texte-2); }
+.ligne-regler { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; min-height: var(--h-grand); padding: 8px 12px; margin: 0 0 8px;
+  background: color-mix(in srgb, var(--ocre) 12%, var(--carte)); border: 1.5px solid var(--ocre); border-radius: var(--r-m); color: var(--texte); font-size: var(--t-m); }
+.ligne-regler .petit { color: var(--texte-2); }
+.ligne-regler > span:last-child { font-size: var(--t-xl); color: var(--accent); }
+.carte.carte-auj { background: var(--carte); border: 1.5px solid var(--trait); padding: 8px; margin-bottom: 10px; box-shadow: none; }
+.carte-auj .auj-seance { margin-top: 0; }
+.carte-auj .auj-seance + .auj-seance, .carte-auj .auj-btns + .auj-seance { margin-top: 8px; }
+.auj-btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 8px; }
+.auj-btns button { min-height: var(--h-grand); border-radius: var(--rayon); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.auj-repos { margin: 4px 4px 2px; color: var(--texte-2); }
+.auj-ensuite { width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: left; margin-top: 8px; padding: 8px 4px 2px; border: none; border-top: 1px solid var(--trait); border-radius: 0; background: none; color: var(--texte-2); min-height: var(--h-moyen); }
+.auj-ensuite b { color: var(--texte); }
+.prog-section { display: flex; align-items: center; gap: 10px; margin: 18px 4px 8px; }
+.prog-section h2 { margin: 0; font-size: var(--t-l); white-space: nowrap; }
+.prog-section::after { content: ""; flex: 1; height: 1.5px; background: color-mix(in srgb, var(--ocre) 45%, var(--trait)); }
+.prog-panneau { background: color-mix(in srgb, var(--ocre) 13%, var(--fond)); border-radius: var(--rayon); padding: 8px; }
+.prog-panneau > .bloc-prog { margin: 0 0 8px; } .prog-panneau > .bloc-prog:last-child { margin-bottom: 0; }
+#ecran .prog-panneau .bloc-prog.bloc-termine, #ecran .prog-panneau .bloc-prog.bloc-avenir { background: var(--carte); opacity: 1; }
+.regler-liste > * { margin-bottom: 10px; }
+/* 8.43 : la jauge du bloc se détache de l'ocre — plus haute, remplie du violet foncé de l'en-tête (même teinte en mode sombre) */
+.jauge-bloc { height: 14px; border-radius: 8px; background: #fff; box-shadow: none; }
+.jauge-bloc i { min-width: 8px; border-radius: 8px; background: #261F30; }

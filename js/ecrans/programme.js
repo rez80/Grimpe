@@ -1,6 +1,6 @@
 // ecrans/programme.js — le programme semaine par semaine, la semaine dépliée, les outils de semaine.
 import { h, si, classes, ico, pli, forcerOuvert, liste } from "../html.js";
-import { etatSeance, etapesSeance, dureeSeance, activiteAffichee, nomSeance } from "../programme.js";
+import { etatSeance, etapesSeance, dureeSeance, activiteAffichee, nomSeance, discipline, seanceARegler } from "../programme.js";
 import { semaineDe, dateSeance, ajouterJours, jourMois, court, hm, JOURS, nomJour, jourSemaine } from "../dates.js";
 import { reussi } from "../analyse.js";
 import { feuxBloc, finBloc } from "../blocs.js";
@@ -19,16 +19,14 @@ export function rendre(ctx) {
   // Un bout du programme de départ qui porte le même nom qu'un bloc construit (ex. semaine 1 avant B1) : à part, « Avant le bloc »
   for (const ph of phases) ph.avant = !ph.id && phases.some(x => x.id && x.bloc === ph.bloc);
   const proch = prochaineSeance(ctx, auj);
-  let out = h`<div class="barre-prog"><button class="btn-prog btn-nav" data-act="semaineAujourdhui">Cette semaine</button>${proch ? h`<button class="btn-prog btn-nav btn-prochaine" data-act="ouvrirSeance" data-id="${proch.id}">Prochaine <span class="petit">${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</span></button>` : ""}<button class="btn-prog btn-ajout" data-act="creationOuvrir">+ Séance</button></div>${carteRestaurer(ctx)}${carteSauvegarde(ctx)}${carteModele(ctx, wNow)}${carteBilanBloc(ctx, wNow)}${carteHier(ctx)}${cartesAPreciser(ctx)}${carteAujourdhui(ctx, auj)}`;   // la barre d'abord : toujours en haut
+  // R48 + R49 (8.43) : en haut « Aujourd'hui » — les rappels réunis en une ligne « À régler » (la sauvegarde en retard reste en entier),
+  // puis la carte du jour (Commencer, Noter seulement, « Ensuite… ») ; R50 : « Ton programme » à part, sur un panneau
+  const R = elementsARegler(ctx, auj, wNow);
+  let out = h`${carteRestaurer(ctx)}<p class="zone-titre">Aujourd'hui · ${court(auj)}</p>${R.urgent}${ligneARegler(R.items)}${carteAujourdhui(ctx, auj, proch)}<div class="prog-section"><h2>Ton programme</h2></div><div class="prog-panneau">`;
   // Les blocs (B1, B2…) : une carte par bloc, son état se voit (en cours : ouvert, bord ocre ; terminé : atténué ; à venir : pointillés).
   // Dedans, une ligne par semaine, avec la phase en pastille de couleur (mêmes couleurs que l'assistant).
-  // R35 (8.42) : « Avant » et « Après » encadrent le bloc en cours ; R29 : le bloc en cours est toujours ouvert en arrivant
-  const etatDe = ph => ph.semaines.includes(wNow) ? "en-cours" : ph.semaines[ph.semaines.length - 1] < wNow ? "termine" : "avenir";
-  const aUnEnCours = phases.some(ph => etatDe(ph) === "en-cours");
-  let titreAvant = false, titreApres = false;
+  // R29 : le bloc en cours est toujours ouvert en arrivant ; R50 (8.43) : plus de titres « Avant » / « Après », le panneau suffit
   for (const ph of phases) {
-    if (aUnEnCours && etatDe(ph) === "termine" && !titreAvant) { titreAvant = true; out = h`${out}<div class="prog-groupe">Avant</div>`; }
-    if (aUnEnCours && etatDe(ph) === "avenir" && !titreApres) { titreApres = true; out = h`${out}<div class="prog-groupe">Après</div>`; }
     const construit = ph.id ? (doc.blocs || []).find(x => x.id === ph.id) : ph.avant ? null : (doc.blocs || []).filter(x => x.nom === ph.bloc).pop(), semB = P.filter(s => ph.semaines.includes(s.semaine) && !s.bonus), faitesB = semB.filter(s => ctx.saisie(s.id).fin).length;
     const fin = ph.semaines[ph.semaines.length - 1], etat = ph.semaines.includes(wNow) ? "en-cours" : fin < wNow ? "termine" : "avenir";
     const nomB = ph.avant ? "Avant le bloc" : (ph.bloc || "Programme").replace(/^B(\d+)$/, "Bloc $1"), pct = semB.length ? Math.round(100 * faitesB / semB.length) : 0;
@@ -45,6 +43,7 @@ export function rendre(ctx) {
       : h`<span class="bloc-l1">${etat === "termine" ? h`<span class="bloc-point fait" aria-hidden="true">✓</span>` : h`<span class="bloc-point" aria-hidden="true"></span>`}<span class="bloc-nom">${nomB}${construit ? ` · ${construit.titre}` : ""}</span></span><span class="bloc-sous petit">${sous}</span>`;
     out = h`${out}${pli(cleB, etat === "en-cours", titreB, () => contenuBloc(ph, construit), { resume, classe: `carte bloc-prog bloc-${etat}` })}`;
   }
+  out = h`${out}</div>`;
   state.arriveeProgramme = false;
   function contenuBloc(ph, construit) { let o = h``;
     for (const w of ph.semaines) {
@@ -118,50 +117,70 @@ function carteModele(ctx, wNow) {
 export function prochaineSeance(ctx, auj) {
   return ctx.programme.find(s => { const sa = ctx.saisie(s.id); return s.date > auj && !s.bonus && !sa.debut && !sa.fin && etatSeance(s, sa, auj) !== "sautee" && !(sa.dateReelle && sa.dateReelle <= auj); }) || null;
 }
-// La carte du haut : seulement les séances du jour (prévues aujourd'hui, ou faites aujourd'hui en avance) ; la suivante est un bouton à côté de « Cette semaine »
-function carteAujourdhui(ctx, auj) {
+// R49 (8.43) : la carte du jour — les séances du jour (prévues aujourd'hui, ou faites aujourd'hui en avance), « Commencer » et « Noter seulement »
+// tant qu'elles ne sont pas commencées ; dessous, « Ensuite : » la prochaine séance (remplace le bouton « Prochaine » de la barre du haut)
+function carteAujourdhui(ctx, auj, proch) {
   const P = ctx.programme, ok = s => etatSeance(s, ctx.saisie(s.id), auj) !== "sautee";
   const du = P.filter(s => ((ctx.saisie(s.id).dateReelle || s.date) === auj) && ok(s));
-  if (!du.length) return "";
-  return h`<div class="carte carte-auj"><p class="petit">Aujourd'hui</p>${du.map(s => { const sa = ctx.saisie(s.id), e = etatSeance(s, sa, auj), et = etapesSeance(s, sa);
+  return h`<div class="carte carte-auj">${du.length ? du.map(s => { const sa = ctx.saisie(s.id), e = etatSeance(s, sa, auj), et = etapesSeance(s, sa);
     const fait = e === "faite" || e === "abilan", reel = sa.debut && sa.fin ? Math.round(((sa.duree != null ? sa.duree * 60 : (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 1000))) : null;
-    return h`<button class="auj-seance" data-act="ouvrirSeance" data-id="${s.id}" data-activite="${activiteAffichee(s, sa)}"><span><b>${nomSeance(s, sa)}</b>${s.bonus ? h` <span class="tag-bonus">bonus</span>` : ""}<br><span class="petit">${s.date === auj ? "" : `prévue ${court(s.date)} · `}${fait && reel != null ? `✓ faite en ${hm(reel)}` : `≈ ${hm(dureeSeance(s, et, ctx.data, ctx.doc.reglages))}${fait ? " · ✓ faite" : e === "encours" ? " · en cours" : ""}`}</span></span><span class="auj-go" aria-hidden="true">›</span></button>`; })}</div>`;
+    const avant = !sa.debut && !sa.fin, grimpe = ["Voie", "Bloc"].includes(discipline(s, sa));
+    return h`<button class="auj-seance" data-act="ouvrirSeance" data-id="${s.id}" data-activite="${activiteAffichee(s, sa)}"><span><b>${nomSeance(s, sa)}</b>${s.bonus ? h` <span class="tag-bonus">bonus</span>` : ""}<br><span class="petit">${s.date === auj ? "" : `prévue ${court(s.date)} · `}${fait && reel != null ? `✓ faite en ${hm(reel)}` : `≈ ${hm(dureeSeance(s, et, ctx.data, ctx.doc.reglages))}${fait ? " · ✓ faite" : e === "encours" ? " · en cours" : ""}`}</span></span><span class="auj-go" aria-hidden="true">›</span></button>
+      ${si(avant, h`<div class="auj-btns"><button class="principal" data-act="aujDemarrer" data-id="${s.id}">${ico("play")} Commencer</button>${si(grimpe, h`<button data-act="aujNoter" data-id="${s.id}">Noter seulement</button>`)}</div>`)}`; })
+    : h`<p class="auj-repos">Pas de séance prévue aujourd'hui.</p>`}
+    ${si(proch, () => h`<button class="auj-ensuite" data-act="ouvrirSeance" data-id="${proch.id}"><span>Ensuite : <b>${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</b></span><span aria-hidden="true">›</span></button>`)}</div>`;
+}
+
+// R48 (8.43) : tout ce qui attend une réponse, réuni : sauvegarde, bloc refait, bilan de bloc, séance d'hier, « à préciser »,
+// séances sans nouvelles, mesures. Une ligne « ⚠ N à régler » sur la page ; le détail (les mêmes cartes) dans une fenêtre.
+// La sauvegarde reste en entier sur la page si la dernière date de plus de 7 jours (ou s'il n'y en a jamais eu).
+function elementsARegler(ctx, auj, wNow) {
+  const { doc, data } = ctx, debut = doc.reglages.dateDebut || data.dateDebut, lundi = dateSeance(debut, wNow, "Lundi"), items = [];
+  let urgent = "";
+  const sv = carteSauvegarde(ctx);
+  if (sv) { const sync = doc.derniereSync, ref = Math.max(doc.dernierExport ? new Date(doc.dernierExport).getTime() : 0, sync && sync.ok ? new Date(sync.quand).getTime() : 0);
+    if (!ref || Date.now() - ref > 7 * 864e5) urgent = sv; else items.push({ court: "sauvegarde", html: sv }); }
+  const mo = carteModele(ctx, wNow); if (mo) items.push({ court: "bloc refait", html: mo });
+  carteBilanBloc(ctx, wNow).forEach(b => items.push({ court: "bilan du bloc", html: b }));
+  const hier = seanceARegler(ctx.programme, doc, auj), hc = carteHier(ctx);
+  if (hier && hc && String(hc).includes("carte hier")) items.push({ court: `${court(hier.date).slice(0, 3).toLowerCase()}. ${nomSeance(hier, ctx.saisie(hier.id)).toLowerCase()}`, html: hc });
+  const ap = cartesAPreciser(ctx); if (ap.length) items.push({ court: `${ap.length} à préciser`, html: h`${ap}` });
+  const sr = seancesARegler(ctx, auj, lundi).filter(s => !hier || s.id !== hier.id);
+  if (sr.length) items.push({ court: `${sr.length} séance${sr.length > 1 ? "s" : ""} sans nouvelles`, html: h`<div class="carte"><b>Sans nouvelles</b><p class="petit">Pour chacune : faite (tu donnes le bilan) ou sautée.</p><div class="a-regler">${sr.map(s => h`<div class="a-regler-ligne" data-activite="${activiteAffichee(s, ctx.saisie(s.id))}"><span><b>${nomSeance(s, ctx.saisie(s.id))}</b><br><span class="petit">${court(s.date)}</span></span>
+      <button class="petit-btn" data-act="aReglerSautee" data-id="${s.id}">Sautée</button><button class="petit-btn" data-act="ouvrirSeance" data-id="${s.id}">Faite ›</button></div>`)}</div></div>` });
+  const j = jourSemaine(auj), sansMesures = x => !(doc.mesures[x] && Object.keys(doc.mesures[x]).length), mes = [];
+  if (j >= 5 && sansMesures(wNow)) mes.push(h`<button class="item" data-act="mesuresOuvrir" data-w="${wNow}"><span>Mesures de la semaine</span><span class="petit">week-end ›</span></button>`);
+  if (j === 0 && wNow > 1 && sansMesures(wNow - 1)) mes.push(h`<button class="item" data-act="mesuresOuvrir" data-w="${wNow - 1}"><span>Mesures de la semaine ${wNow - 1}</span><span class="petit">si tu les as ›</span></button>`);
+  if (mes.length) items.push({ court: "mesures", html: h`<div class="carte"><b>Mesures</b><div class="liste">${mes}</div></div>` });
+  return { items, urgent };
+}
+function ligneARegler(items) {
+  if (!items.length) return "";
+  return h`<button class="ligne-regler" data-act="aReglerOuvrir"><span>⚠ <b>${items.length} à régler</b> <span class="petit">· ${items.map(x => x.court).join(", ")}</span></span><span aria-hidden="true">›</span></button>`;
 }
 
 // Les séances passées (7 jours avant la semaine compris) sans bilan ni « sautée »
 function seancesARegler(ctx, auj, lundi) {
   return ctx.programme.filter(s => s.date < auj && s.date >= ajouterJours(lundi, -7) && (s.bonus ? ["abilan", "encours"] : ["abilan", "encours", "passee"]).includes(etatSeance(s, ctx.saisie(s.id), auj)));
 }
-// La fenêtre « à régler » : chaque séance, avec « Faite › » (ouvre la séance pour le bilan) et « Sautée »
+// La fenêtre « À régler » : les cartes elles-mêmes, une sous l'autre (elle se met à jour à chaque réponse)
 function fenetreARegler(ctx) {
-  const auj = ctx.aujourdhui(), { doc, data } = ctx, debut = doc.reglages.dateDebut || data.dateDebut, lundi = dateSeance(debut, semaineDe(debut, auj), "Lundi"), l = seancesARegler(ctx, auj, lundi);
-  return h`<h2>Séances à régler</h2><p class="petit">Pour chacune : faite (tu donnes le bilan) ou sautée.</p>
-    ${l.length ? h`<div class="a-regler">${l.map(s => h`<div class="a-regler-ligne" data-activite="${activiteAffichee(s, ctx.saisie(s.id))}"><span><b>${nomSeance(s, ctx.saisie(s.id))}</b><br><span class="petit">${court(s.date)}</span></span>
-      <button class="petit-btn" data-act="aReglerSautee" data-id="${s.id}">Sautée</button><button class="petit-btn" data-act="ouvrirSeance" data-id="${s.id}">Faite ›</button></div>`)}</div>` : h`<p>Tout est réglé ✓</p>`}
-    <div class="actions"><button data-act="mFermer">Fermer</button></div>`;
+  const auj = ctx.aujourdhui(), { doc, data } = ctx, debut = doc.reglages.dateDebut || data.dateDebut, R = elementsARegler(ctx, auj, semaineDe(debut, auj));
+  return h`<h2>À régler</h2>${R.items.length ? h`<div class="regler-liste">${R.items.map(x => x.html)}</div>` : h`<p>Tout est réglé ✓</p>`}
+    <div class="actions"><button class="fermer" data-act="mFermer">Fermer</button></div>`;
 }
 function semaineDetail(ctx, w, sem, auj) {
   const { doc, data } = ctx, debut = doc.reglages.dateDebut || data.dateDebut, lundi = dateSeance(debut, w, "Lundi");
   const jours = JOURS.map((j, i) => { const d = ajouterJours(lundi, i); return { j, d, seances: ctx.programme.filter(s => s.date === d) }; });
   const mesures = doc.mesures[w] && Object.keys(doc.mesures[w]).length, wNow = semaineDe(debut, auj);
-  // À faire (semaine en cours) : les séances à régler et les mesures, sans reproche
-  const aFaire = [];
-  if (w === wNow) {
-    const aRegler = seancesARegler(ctx, auj, lundi);
-    // Plusieurs séances passées sans nouvelles : une seule ligne, qui ouvre une fenêtre pour tout régler d'un coup
-    if (aRegler.length > 1) aFaire.push(h`<button class="item" data-act="aReglerOuvrir"><span>${aRegler.length} séances sans nouvelles</span><span class="petit">régler ›</span></button>`);
-    else aRegler.forEach(s => aFaire.push(h`<button class="item" data-act="ouvrirSeance" data-id="${s.id}"><span>${court(s.date)} · ${nomSeance(s, ctx.saisie(s.id))}</span><span class="petit">${etatSeance(s, ctx.saisie(s.id), auj) === "passee" ? "faite ? sautée ?" : "bilan"} ›</span></button>`));
-    const j = jourSemaine(auj), sansMesures = x => !(doc.mesures[x] && Object.keys(doc.mesures[x]).length);
-    if (j >= 5 && sansMesures(w)) aFaire.push(h`<button class="item" data-act="mesuresOuvrir" data-w="${w}"><span>Mesures de la semaine</span><span class="petit">week-end ›</span></button>`);
-    if (j === 0 && w > 1 && sansMesures(w - 1)) aFaire.push(h`<button class="item" data-act="mesuresOuvrir" data-w="${w - 1}"><span>Mesures de la semaine ${w - 1}</span><span class="petit">si tu les as ›</span></button>`);
-  }
+  // R51 (8.43) : ce qui était « À faire » ici (séances sans nouvelles, mesures) est dans « À régler », en haut de la page
   // Bilan de la semaine (dès qu'une séance est faite)
   const faites = sem.filter(s => ctx.saisie(s.id).fin), ts = faites.flatMap(s => ctx.saisie(s.id).tentatives || []), efforts = faites.map(s => ctx.saisie(s.id).effort).filter(x => x != null);
   const bilanSem = faites.length ? `${faites.length} séance${faites.length > 1 ? "s" : ""} faite${faites.length > 1 ? "s" : ""}${ts.length ? ` · ${ts.length} passage${ts.length > 1 ? "s" : ""}, ${ts.filter(reussi).length} réussi${ts.filter(reussi).length > 1 ? "s" : ""}` : ""}${efforts.length ? ` · effort moyen ${(efforts.reduce((a, b) => a + b, 0) / efforts.length).toFixed(1).replace(".", ",")}` : ""}` : "";
   // Passages hors séance de la semaine : une ligne, qu'on touche pour les voir
   const dim = ajouterJours(lundi, 6), hors = (doc.passagesAnciens || []).filter(p => p.date && p.date >= lundi && p.date <= dim);
   const ligneHors = hors.length ? h`<button class="item ligne-hors" data-act="ouvrirVue" data-vue="historique"><span>Hors séance · ${hors.length} passage${hors.length > 1 ? "s" : ""}${(n => n ? ` · ${n} réussi${n > 1 ? "s" : ""}` : "")(hors.filter(p => p.res === "ok").length)}</span><span class="petit">voir ›</span></button>` : "";
-  return h`${si(bilanSem, h`<p class="bilan-sem">${bilanSem}</p>`)}${ligneHors}${si(aFaire.length, () => h`<div class="a-faire"><b>À faire</b><div class="liste">${aFaire}</div></div>`)}<div class="jours">${jours.map(x => h`<div class="jour ${x.d === auj ? "auj" : ""}">${x.seances.length === 1 ? h`<button class="jour-nom jour-btn" data-act="ouvrirSeance" data-id="${x.seances[0].id}">${x.j.slice(0, 3)}<br><span class="petit">${x.d.slice(8, 10)}</span></button>` : h`<div class="jour-nom">${x.j.slice(0, 3)}<br><span class="petit">${x.d.slice(8, 10)}</span></div>`}
+  return h`${si(bilanSem, h`<p class="bilan-sem">${bilanSem}</p>`)}${ligneHors}<div class="jours">${jours.map(x => h`<div class="jour ${x.d === auj ? "auj" : ""}">${x.seances.length === 1 ? h`<button class="jour-nom jour-btn" data-act="ouvrirSeance" data-id="${x.seances[0].id}">${x.j.slice(0, 3)}<br><span class="petit">${x.d.slice(8, 10)}</span></button>` : h`<div class="jour-nom">${x.j.slice(0, 3)}<br><span class="petit">${x.d.slice(8, 10)}</span></div>`}
       ${x.seances.map(s => { const sa = ctx.saisie(s.id), e = etatSeance(s, sa, auj), a = activiteAffichee(s, sa), t = sa.tentatives || [];
         // R4 (8.40) : la bande dit tout — durée (prévue, ou réelle si faite), résultat, bonus, déplacée ; appui long : le menu de la séance
         const dur = (e === "faite" || e === "abilan") && sa.debut && sa.fin ? Math.round(sa.duree != null ? sa.duree * 60 : (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 1000) : dureeSeance(s, etapesSeance(s, sa), data, doc.reglages);
@@ -174,7 +193,7 @@ function semaineDetail(ctx, w, sem, auj) {
 const hmCourt = sec => hm(sec).replace(" h ", "h");
 
 export function menuEcran(ctx) { const carte = !!document.querySelector("#ecran .carte-modele [data-act=assistantOuvrir], #ecran .carte-bilan-bloc [data-act=assistantOuvrir]");   // pas de doublon avec la page
-  return { titre: "Programme", items: [{ label: "Hors séance…", act: "ouvrirVue", data: { vue: "historique" } },
+  return { titre: "Programme", items: [{ label: "+ Séance", act: "creationOuvrir" }, { label: "Cette semaine", act: "semaineAujourdhui" }, { label: "Hors séance…", act: "ouvrirVue", data: { vue: "historique" } },
     { label: "Modifier une semaine…", act: "semaineModifOuvrir" }, ...((ctx.doc.blocs || []).length ? [{ label: "Modifier un bloc…", act: "blocModifOuvrir" }] : []), ...(carte ? [] : [{ label: "+ Nouveau bloc (assistant)", act: "assistantOuvrir" }])] }; }
 
 // Options › « Modifier une semaine… » / « Modifier un bloc… » : choisir dans des listes, puis l'action
@@ -202,6 +221,9 @@ function fenetreBloc(ctx, M = ctx.state.modal) {
 export const actions = {
   sauvegardePlusTard: ctx => { ctx.state.sauvegardePlusTard = true; ctx.rendre(); },
   aReglerOuvrir: ctx => ctx.ouvrirModal({ type: "externe", rendu: fenetreARegler }),
+  // R49 (8.43) : Commencer / Noter seulement depuis la carte du jour : ouvre la séance, puis lance comme son propre bouton
+  aujDemarrer: (ctx, d) => { ctx.agir("ouvrirSeance", { id: d.id }); ctx.agir("demarrer"); },
+  aujNoter: (ctx, d) => { ctx.agir("ouvrirSeance", { id: d.id }); ctx.agir("demarrerNoter"); },
   aReglerSautee: (ctx, d) => { ctx.modifierSeance(d.id, "séance sautée", sa => { sa.statut = "sautee"; delete sa.debut; delete sa.fin; }); ctx.rendre(); },
   semaineModifOuvrir: ctx => { const debut = ctx.doc.reglages.dateDebut || ctx.data.dateDebut, w = ctx.state.semaineVue || semaineDe(debut, ctx.aujourdhui()), ws = [...new Set(ctx.programme.map(s => s.semaine))];
     const w2 = ws.includes(w) ? w : Math.min(...ws); ctx.ouvrirModal({ type: "externe", rendu: fenetreSemaine, w: w2, g: groupeDe(ctx, w2) }); },
@@ -216,7 +238,7 @@ export const actions = {
   semaineAujourdhui: ctx => { const w = semaineDe(ctx.doc.reglages.dateDebut || ctx.data.dateDebut, ctx.aujourdhui()), s = ctx.programme.find(x => x.semaine === w && x.bloc) || ctx.programme.find(x => x.semaine === w);
     const nb = s ? (s.phase || "").split(" · ")[0] : "", avant = s && !s.bloc && (ctx.doc.blocs || []).some(x => x.nom === nb);
     ctx.state.semaineVue = w; if (s) forcerOuvert(`prog-bloc-${s.bloc || (avant ? "avant-" : "") + (nb || "p")}`); ctx.rendre();
-    const t = document.querySelector(`#ecran [data-act=semaine][data-w="${w}"]`); if (t) { const haut = (document.getElementById("entete").offsetHeight || 52) + (document.querySelector(".barre-prog") || {}).offsetHeight + 12;
+    const t = document.querySelector(`#ecran [data-act=semaine][data-w="${w}"]`); if (t) { const haut = (document.getElementById("entete").offsetHeight || 52) + 12;
       window.scrollTo({ top: Math.max(0, window.scrollY + t.getBoundingClientRect().top - haut), behavior: "smooth" }); } },
   preciserOuvrir: (ctx, d) => ctx.agir("bilanOuvrir", { id: d.id }),
   // R18 (8.41) : la séance retient l'écran d'où on l'ouvre (Programme, Progrès…) ; la flèche ‹ y ramène

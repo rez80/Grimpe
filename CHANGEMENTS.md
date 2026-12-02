@@ -2,6 +2,15 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.43 — Programme plus clair
+- **Correction (B16)** : la fenêtre rapide d'une voie plantait (« iso.slice ») quand la voie n'avait que des passages « date inconnue ». Elle affiche maintenant « date inconnue ».
+- **Programme, en haut « Aujourd'hui »** :
+  - les rappels (séance d'hier, séances sans nouvelles, À préciser, sauvegarde, bloc refait, bilan de bloc, mesures) sont réunis en une ligne **« ⚠ N à régler »** ; un appui ouvre les cartes dans une fenêtre. La sauvegarde reste en entier si elle date de plus de 7 jours (ou s'il n'y en a jamais eu) ;
+  - **la carte du jour** a ses boutons **Commencer** et **Noter seulement**, et dessous **« Ensuite : »** la prochaine séance.
+  - la barre « Cette semaine · Prochaine · + Séance » disparaît : « + Séance » et « Cette semaine » sont dans Options.
+- **« Ton programme »** : un titre et un panneau beige séparent les blocs de ce qui précède ; plus de titres « Avant » / « Après ». Le bloc en cours garde sa carte ocre et la ligne de temps des semaines ; plus d'« À faire » dans la semaine (il est dans « À régler »).
+- **La jauge du bloc** est remplie du violet foncé de l'en-tête au lieu du vert : on la voit sur l'ocre.
+
 ## 8.42 — clarté
 - **Séance : le plan reste dans la carte.** Quand tu commences, rien ne se détache : le temps, l'étape et la frise remplacent les boutons de départ, et le plan reste en dessous, dans son ordre. Les étapes passées restent à leur place (✓ faite, ⤼ sautée) ; au-delà de 3, les plus anciennes se replient en une ligne. L'étape en cours se déplie à sa place.
 - **Les couleurs des étapes se voient** : le plan est sur un panneau blanc, chaque étape a une pastille pleine de sa couleur (plus de bleu sur bleu ni de rouge sur rouge).

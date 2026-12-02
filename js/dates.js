@@ -24,8 +24,8 @@ export const semaineDe = (debut, iso) => Math.floor(ecartJours(debut, iso) / 7) 
 export const lundiDe = iso => ajouterJours(iso, -jourSemaine(iso));
 
 // Affichage
-export const jourMois = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-export const court = iso => `${nomJour(iso).slice(0, 3)}. ${jourMois(iso)}`;
+export const jourMois = iso => iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : "";
+export const court = iso => iso ? `${nomJour(iso).slice(0, 3)}. ${jourMois(iso)}` : "date inconnue";      // B16 (8.43) : un passage « date inconnue » n'a pas de date
 export const hhmm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
 export const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 // Une durée, toujours écrite pareil : « 45 s », « 1 min 30 », « 20 min », « 1 h 22 »
