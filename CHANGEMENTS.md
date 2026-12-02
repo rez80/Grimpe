@@ -2,6 +2,29 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.42 — clarté
+- **Séance : le plan reste dans la carte.** Quand tu commences, rien ne se détache : le temps, l'étape et la frise remplacent les boutons de départ, et le plan reste en dessous, dans son ordre. Les étapes passées restent à leur place (✓ faite, ⤼ sautée) ; au-delà de 3, les plus anciennes se replient en une ligne. L'étape en cours se déplie à sa place.
+- **Les couleurs des étapes se voient** : le plan est sur un panneau blanc, chaque étape a une pastille pleine de sa couleur (plus de bleu sur bleu ni de rouge sur rouge).
+- **Commencer et Noter seulement en bas de l'écran**, sous le pouce, comme ✓ Fait et Suivante pendant la séance. Sautée et Déjà faite en petits boutons. (Corrige aussi le décalage de « Commencer ».)
+- **Pas de carte Consignes** quand la séance n'en a pas. La carte affiche la phase (« B1 · S3-4 Construction ») au lieu de répéter le type.
+- **Après la séance**, la même carte : la durée, le résumé (étapes, effort, douleur, réussites), ✎ Bilan, puis le plan.
+- **Noter seulement** : le temps et le nombre de passages en grand ; « Aujourd'hui » replié tant qu'il n'y a aucun passage.
+- **Programme** :
+  - le bloc en cours : titre sur une ligne, semaines et objectif dessous, une jauge lisible « 6 / 24 séances » ; toujours ouvert en arrivant ;
+  - une ligne de temps dans le bloc : ✓ semaines passées (avec « ? 2 » s'il reste des séances sans nouvelles), ● en cours, ○ à venir ;
+  - l'étiquette de chaque semaine prend la couleur de sa phase (les couleurs de l'assistant) ;
+  - « Avant » et « Après » encadrent le bloc en cours : bloc terminé en gris avec ✓, bloc à venir « dès le… » en pointillés.
+- **Salle** : les secteurs encadrés, avec un en-tête teinté ; le nom et le symbole d'inclinaison, le résumé dessous (plus de nom coupé) ; une barre collée en haut, **+ Voie · + Secteur · Échelle** (les équivalences dans une fenêtre).
+- **Progrès** : de vrais onglets reliés à leur panneau, chacun avec sa couleur et son icône, un compteur sur Corps s'il y a une douleur récente ; on glisse sur le panneau pour changer d'onglet.
+- **Harmonisation partout** :
+  - les sections ordinaires (Réglages, Sauvegarde, Aide, En bref…) sont blanches avec un trait gris : l'ocre est réservé aux consignes et aux rappels ;
+  - un seul style de carte, le contour complet (plus de bord épais à gauche) ;
+  - le bouton principal est réservé à ce qui enregistre (Fermer et OK sont neutres) ; un bouton désactivé est gris ;
+  - chaque ligne de menu a son icône ; les écrans vides ont tous la même présentation ;
+  - « Forme (facultatif) » dans le bilan ; la tuile de la fiche d'une voie s'agrandit selon la cote ;
+  - une même taille de pastille de couleur pour les étapes et les icônes de section.
+- Correction : un message posé sur une fenêtre ne s'étire plus sur tout l'écran quand la barre du bas est affichée.
+
 ## 8.41 — harmonisation, Progrès en onglets
 - **Séance** :
   - « Commencer » et « Noter seulement » ont la même taille ;

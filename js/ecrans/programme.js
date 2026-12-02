@@ -22,23 +22,39 @@ export function rendre(ctx) {
   let out = h`<div class="barre-prog"><button class="btn-prog btn-nav" data-act="semaineAujourdhui">Cette semaine</button>${proch ? h`<button class="btn-prog btn-nav btn-prochaine" data-act="ouvrirSeance" data-id="${proch.id}">Prochaine <span class="petit">${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</span></button>` : ""}<button class="btn-prog btn-ajout" data-act="creationOuvrir">+ Séance</button></div>${carteRestaurer(ctx)}${carteSauvegarde(ctx)}${carteModele(ctx, wNow)}${carteBilanBloc(ctx, wNow)}${carteHier(ctx)}${cartesAPreciser(ctx)}${carteAujourdhui(ctx, auj)}`;   // la barre d'abord : toujours en haut
   // Les blocs (B1, B2…) : une carte par bloc, son état se voit (en cours : ouvert, bord ocre ; terminé : atténué ; à venir : pointillés).
   // Dedans, une ligne par semaine, avec la phase en pastille de couleur (mêmes couleurs que l'assistant).
+  // R35 (8.42) : « Avant » et « Après » encadrent le bloc en cours ; R29 : le bloc en cours est toujours ouvert en arrivant
+  const etatDe = ph => ph.semaines.includes(wNow) ? "en-cours" : ph.semaines[ph.semaines.length - 1] < wNow ? "termine" : "avenir";
+  const aUnEnCours = phases.some(ph => etatDe(ph) === "en-cours");
+  let titreAvant = false, titreApres = false;
   for (const ph of phases) {
+    if (aUnEnCours && etatDe(ph) === "termine" && !titreAvant) { titreAvant = true; out = h`${out}<div class="prog-groupe">Avant</div>`; }
+    if (aUnEnCours && etatDe(ph) === "avenir" && !titreApres) { titreApres = true; out = h`${out}<div class="prog-groupe">Après</div>`; }
     const construit = ph.id ? (doc.blocs || []).find(x => x.id === ph.id) : ph.avant ? null : (doc.blocs || []).filter(x => x.nom === ph.bloc).pop(), semB = P.filter(s => ph.semaines.includes(s.semaine) && !s.bonus), faitesB = semB.filter(s => ctx.saisie(s.id).fin).length;
     const fin = ph.semaines[ph.semaines.length - 1], etat = ph.semaines.includes(wNow) ? "en-cours" : fin < wNow ? "termine" : "avenir";
     const nomB = ph.avant ? "Avant le bloc" : (ph.bloc || "Programme").replace(/^B(\d+)$/, "Bloc $1"), pct = semB.length ? Math.round(100 * faitesB / semB.length) : 0;
-    let resume = h`<span class="tag-encours">en cours</span> <span class="jauge-mini"><i style="width:${pct}%"></i></span> ${faitesB}/${semB.length}`;
+    let resume = "";
     if (etat === "termine") { const F = construit ? feuxBloc(construit, { programme: P, doc, aujourdhui: dateSeance(debut, fin, "Dimanche"), dateDebut: debut }).filter(f => !f.info) : [];
-      resume = h`<span class="petit">${ph.avant ? "passé" : "terminé"} · ${F.length ? `feux ${F.filter(f => f.ok).length}/${F.length}` : `${faitesB}/${semB.length}`}</span>`; }
-    if (etat === "avenir") resume = h`<span class="petit">à venir · ${jourMois(dateSeance(debut, ph.semaines[0], "Lundi"))}</span>`;
+      resume = h`<span class="petit">terminé · ${F.length ? `feux ${F.filter(f => f.ok).length}/${F.length}` : `${faitesB}/${semB.length}`}</span>`; }
+    if (etat === "avenir") resume = h`<span class="petit">dès le ${jourMois(dateSeance(debut, ph.semaines[0], "Lundi"))}</span>`;
     const sous = h`${ph.semaines[0] === fin ? `semaine ${fin}` : `semaines ${ph.semaines[0]} → ${fin}`}${construit && construit.plan && construit.plan.objectif ? ` · objectif ${construit.plan.objectif.disc.toLowerCase()} ${construit.plan.objectif.cot}` : ""}`;
-    out = h`${out}${pli(`prog-bloc-${ph.id || (ph.avant ? "avant-" : "") + (ph.bloc || "p")}${etat === "termine" ? "-fini" : ""}`, etat === "en-cours", h`<span class="bloc-nom">${nomB}${construit ? ` · ${construit.titre}` : ""}</span><span class="bloc-sous petit">${sous}</span>`, () => contenuBloc(ph, construit), { resume, classe: `carte bloc-prog bloc-${etat}` })}`;
+    const cleB = `prog-bloc-${ph.id || (ph.avant ? "avant-" : "") + (ph.bloc || "p")}${etat === "termine" ? "-fini" : ""}`;
+    if (etat === "en-cours" && state.arriveeProgramme) forcerOuvert(cleB);
+    // R29 + R32 (8.42) : le titre sur une ligne ; dessous les semaines et l'objectif ; puis une jauge lisible « 6 / 24 séances »
+    const titreB = etat === "en-cours"
+      ? h`<span class="bloc-l1"><span class="bloc-nom">${nomB}${construit ? ` · ${construit.titre}` : ""}</span><span class="tag-encours">en cours</span></span><span class="bloc-sous petit">${sous}</span><span class="bloc-jauge"><span class="jauge-bloc"><i style="width:${pct}%"></i></span><b>${faitesB} / ${semB.length} séances</b></span>`
+      : h`<span class="bloc-l1">${etat === "termine" ? h`<span class="bloc-point fait" aria-hidden="true">✓</span>` : h`<span class="bloc-point" aria-hidden="true"></span>`}<span class="bloc-nom">${nomB}${construit ? ` · ${construit.titre}` : ""}</span></span><span class="bloc-sous petit">${sous}</span>`;
+    out = h`${out}${pli(cleB, etat === "en-cours", titreB, () => contenuBloc(ph, construit), { resume, classe: `carte bloc-prog bloc-${etat}` })}`;
   }
+  state.arriveeProgramme = false;
   function contenuBloc(ph, construit) { let o = h``;
     for (const w of ph.semaines) {
       const sem = P.filter(s => s.semaine === w), principales = sem.filter(s => !s.bonus), faites = principales.filter(s => ctx.saisie(s.id).fin).length, phase = (sem[0] || {}).phase || "", ph2 = phaseDe(phase);
-      const ouverte = state.semaineVue === w;
-      o = h`${o}<div class="semaine ${classes(ouverte && "ouverte", w === wNow && "courante")}">
-        <button class="semaine-tete" data-act="semaine" data-w="${w}"><span class="sem-nom"><b>Semaine ${w}</b> <span class="petit">· ${w === wNow ? "en cours" : jourMois(dateSeance(debut, w, "Lundi"))}</span></span><span class="sem-droite">${ph2.nom ? h`<span class="chip-phase ph-${ph2.type}">${ph2.nom}</span>` : ""}<span class="petit">${faites}/${principales.length}</span></span></button>
+      const ouverte = state.semaineVue === w, temps = w < wNow ? "passee" : w === wNow ? "encours" : "avenir";
+      const trous = temps === "passee" ? principales.filter(s => etatSeance(s, ctx.saisie(s.id), auj) === "passee").length : 0;
+      // R33 (8.42) : une ligne de temps à gauche — ✓ passée, ● en cours, ○ à venir ; R34 : l'étiquette prend la couleur de la phase ;
+      // R36 : une semaine passée avec des séances sans nouvelles le dit (« ? 2 »)
+      o = h`${o}<div class="semaine sem-${temps} ${classes(ouverte && "ouverte", w === wNow && "courante")}"><span class="sem-point" aria-hidden="true">${temps === "passee" ? "✓" : ""}</span>
+        <button class="semaine-tete" data-act="semaine" data-w="${w}"><span class="sem-nom"><b>Semaine ${w}</b> <span class="petit">· ${w === wNow ? "en cours" : jourMois(dateSeance(debut, w, "Lundi"))}</span></span><span class="sem-droite">${ph2.nom ? h`<span class="chip-phase ph-${ph2.type}">${ph2.nom}</span>` : ""}${trous ? h`<span class="sem-trous" title="Séances sans nouvelles">? ${trous}</span>` : ""}<span class="sem-compte">${faites}/${principales.length}</span></span></button>
         ${si(ouverte, () => semaineDetail(ctx, w, sem, auj))}</div>`;
     }
     return o; }

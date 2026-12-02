@@ -1,5 +1,5 @@
 // ecrans/progres.js — d'abord un tableau de bord (4 tuiles, et la douleur récente), une ligne de conseil, ensuite le détail. Rien n'est calculé ici.
-import { h, si, lier, pli, info, ico, forcerOuvert, brut } from "../html.js";
+import { h, si, lier, pli, info, ico, forcerOuvert, brut, ecranVide } from "../html.js";
 import { court, semaineDe, ecartJours, hm } from "../dates.js";
 import { etapesSeance, dureeSeance, etatSeance } from "../programme.js";
 import { dureeMinutes } from "../analyse.js";
@@ -110,12 +110,16 @@ export function rendre(ctx) {
     S.mesures = h`${pli("pg-mesures", false, "Mesures", () => h`${info("mesures", "Ce que mesurent ces tests")}<table class="tableau"><tr><th>Sem.</th>${cles.map(k => h`<th>${k}</th>`)}</tr>${mes.map(([w, m]) => h`<tr><td>${w}</td>${cles.map(k => h`<td>${m[k] ?? ""}</td>`)}</tr>`)}</table>`, { classe: "carte", resume: `${mes.length} semaine${mes.length > 1 ? "s" : ""}` })}`; }
   // R19 (8.41) : trois onglets sous le tableau de bord ; le dernier utilisé est retenu
   const o = ongletActif(), corps = o === "semaine" ? h`${S.forme || ""}${S.charge || ""}${S.travailler || ""}`
-    : o === "corps" ? h`${S.douleurs || ""}${S.mesures || h`<p class="petit centre">Pas encore de mesures.</p>`}`
+    : o === "corps" ? h`${S.douleurs || ""}${S.mesures || ecranVide("regle", "Pas encore de mesures.", h`<button class="petit-btn" data-act="mesuresOuvrir" data-w="${semaineDe(ctx.doc.reglages.dateDebut || ctx.data.dateDebut, ctx.aujourdhui())}">+ Mesures de cette semaine</button>`)}`
     : h`${S.niveau || ""}${S.feux || ""}${S.projets || ""}${S.meilleures || ""}`;
-  out = h`${out}<div class="pg-onglets" role="tablist">${ONGLETS.map(([k, t]) => h`<button role="tab" class="${o === k ? "actif" : ""}" aria-selected="${o === k ? "true" : "false"}" data-act="pgOnglet" data-o="${k}">${t}</button>`)}</div>${corps}`;
+  // R40 (8.42) : de vrais onglets — une barre commune, l'onglet choisi s'ouvre sur un panneau encadré de sa couleur (Niveau bleu,
+  // Semaine violet, Corps rouge), une icône chacun, un compteur quand il y a quelque chose à voir ; on glisse pour changer d'onglet
+  const badge = { corps: recente ? 1 : 0 };
+  out = h`${out}<div class="pg-onglets pg-o-${o}" role="tablist">${ONGLETS.map(([k, t, ic]) => h`<button role="tab" class="pg-onglet pg-o-${k} ${o === k ? "actif" : ""}" aria-selected="${o === k ? "true" : "false"}" data-act="pgOnglet" data-o="${k}">${ico(ic)}<span>${t}</span>${badge[k] ? h`<span class="pg-badge">${badge[k]}</span>` : ""}</button>`)}</div>
+    <div class="pg-panneau pg-o-${o}" role="tabpanel" data-glisser-onglets="1">${corps}</div>`;
   return { html: out, titre: h`<b>Progrès</b>` };
 }
-const ONGLETS = [["niveau", "Niveau"], ["semaine", "Semaine"], ["corps", "Corps"]];
+const ONGLETS = [["niveau", "Niveau", "progres"], ["semaine", "Semaine", "repos"], ["corps", "Corps", "alerte"]];
 const ONGLET_DE_SECTION = { "pg-niveau": "niveau", "pg-niveau-detail": "niveau", "pg-feux": "niveau", "pg-projets": "niveau", "pg-meilleures": "niveau", "pg-charge": "semaine", "pg-travailler": "semaine", "pg-douleurs": "corps", "pg-signalements": "corps", "pg-mesures": "corps" };
 const CLE_ONGLET = "grimpe-progres-onglet";
 let ongletMemoire = null;
@@ -128,6 +132,7 @@ export const actions = {
     if (!v) return ctx.toast("Cette voie n'est plus dans tes salles."); ctx.ouvrirModal({ type: "voie", salleId: sl.id, ...v, chiffre: (v.cotSalle || "")[0] || "" }); },
   // Une tuile du tableau de bord : ouvre sa section et s'y place
   pgOnglet: (ctx, d) => { choisirOnglet(d.o); ctx.rendre(); },
+  pgOngletGlisse: (ctx, d) => { const i = ONGLETS.findIndex(([k]) => k === ongletActif()), j = i + (+d.pas); if (j >= 0 && j < ONGLETS.length) { choisirOnglet(ONGLETS[j][0]); ctx.rendre(); } },
   pgOuvrir: (ctx, d) => { if (ONGLET_DE_SECTION[d.cle]) choisirOnglet(ONGLET_DE_SECTION[d.cle]); forcerOuvert(d.cle); ctx.rendre(); const t = document.querySelector(`#ecran [data-act=replier][data-cle="${d.cle}"]`); if (t) ctx.montrer(t.closest(".pli-bloc") || t); },
   signalementSupprimer: (ctx, d) => { ctx.modifierSeance(d.s, "douleur supprimée", sa => { const x = sa.douleur; if (!x) return;
       if (d.quand === "avant") { delete x.avant; delete x.zoneAvant; } else if (d.quand === "après") { delete x.apres; delete x.zone; } else (x.pendant || []).splice(+d.i, 1); });

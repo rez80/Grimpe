@@ -10,10 +10,16 @@ import { verifierImport, lireTexte } from "../export.js";
 import { cotesSalleProches, salleDe, couleursDe, hexDe, texteSur, cotationDe, cotApp, nouvelleVoie, voieExistante, tentativeDe, libelleVoie, secteurDe, renouveler, profilHabituel, inclinaisonSecteur, categorieInclinaison, FONDS_SALLE, fondSalle, ranger, PALETTE, CARACTERISTIQUES, salleParDefautPour, retenirSalle, sallesPour, passagesDe, supprimerVoies, dupliquerVoie, deplacerVoieSalle, deplacerSecteur, supprimerSecteur, supprimerSalle, renommerCouleur, supprimerCouleur, voiesDeCouleur, cotSalleDe, deuxCot } from "../salles.js";
 import { parVoie, tentatives as toutesTentatives, causePrincipale, essaisPrecedents, essaisAvantReussite, dejaReussie, AISANCES } from "../analyse.js";
 import * as editeur from "./editeur.js";
+import { echelleHtml } from "./mur.js";
 
 export const PROFILS = ["Dalle", "Vertical", "Léger dévers", "Dévers", "Surplomb", "Fort dévers", "Toit"];      // l'inclinaison ; arête, traversée… sont des caractéristiques
 const STYLES = ["À vue", "Flash", "Après travail"];
 // H6 (8.41) : les deux bouts d'une échelle de 0 ou 1 à 10, écrits sous ses extrémités
+// H18 (8.42) : chaque ligne de menu a son icône (devinée d'après son libellé quand l'écran n'en donne pas)
+const icoMenu = x => { const l = String(x.label).toLowerCase();
+  return x.danger || /supprim|effacer|retirer/.test(l) ? "alerte" : /hors séance/.test(l) ? "prise" : /modifier|renommer|✎/.test(l) ? "crayon" : /copier|dupliquer|répéter/.test(l) ? "copier"
+    : /déplacer|semaine|date|pause|calendrier/.test(l) ? "calendrier" : /export|sauvegard|envoyer/.test(l) ? "envoyer" : /import|restaur|recevoir/.test(l) ? "recevoir"
+    : /réglage|paramètre/.test(l) ? "reglages" : /bloc \(assistant\)|construire|nouveau bloc/.test(l) ? "cible" : /passage|voie|bloc|salle|secteur|démont/.test(l) ? "prise" : /aide|pourquoi/.test(l) ? "aide" : /^\+/.test(l) ? "plus" : "programme"; };
 const bornes = (a, b) => h`<div class="echelle-bornes petit"><span>${a}</span><span>${b}</span></div>`;
 const CAUSES = ["Lecture", "Pieds", "Placement ou gainage", "Force", "Endurance", "Peur"];
 const MESURES = [["planche", "Planche (s)"], ["course", "Course continue (min)"], ["tractions", "Tractions"], ["genou", "Genou contre le mur (cm)"], ["squat", "Squat profond (s)"], ["notes", "Notes"]];
@@ -186,7 +192,7 @@ export function rendre(ctx) {
       const cle = (c, r) => `${c}|${r}|${gd}`, deGd = k => (k.split("|")[2] || disc) === gd;
       const presentes = [...new Set([...etapesSeance(s, sa).filter(e => e.grimpe && e.grimpe.cot && e.grimpe.disc === gd).flatMap(e => cotesSalleProches(salleB, gd, e.grimpe.cot, data.echelles[gd] || [])), ...Object.keys(M.grille).filter(deGd).map(k => k.split("|")[0])])].filter(Boolean).sort((a, b) => cots.indexOf(a) - cots.indexOf(b));
       return h`<h2>Bilan · ${court(M.jour || s.date)} · ${nomSeance(s, sa)}</h2>
-      <label class="champ">Forme du jour <span class="petit">${M.formeAvant ? "notée au début, à corriger si besoin" : "facultatif"}</span></label>${choix("mChamp", [["bien", "🙂 Bien"], ["moyen", "😐 Moyen"], ["pastop", "😣 Pas top"]], M.forme || "", { data: { champ: "forme" } })}
+      <label class="champ">Forme <span class="petit">(${M.formeAvant ? "notée au début" : "facultatif"})</span></label>${choix("mChamp", [["bien", "🙂 Bien"], ["moyen", "😐 Moyen"], ["pastop", "😣 Pas top"]], M.forme || "", { data: { champ: "forme" } })}
       <label class="champ">Effort${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}${bornes("très facile", "maximal")}
       <label class="champ">Douleur après</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}${bornes("aucune", "maximale")}
       ${si(M.apres > 0, () => liste("zone", data.zones.filter(z => z !== "Aucune"), M.zone, { label: "Zone", vide: "Choisir…" }))}
@@ -202,14 +208,15 @@ export function rendre(ctx) {
     case "preciser": return fenetrePreciser(ctx, M, s, sa);
 
     case "menu": return h`<h2>${court(sa.dateReelle || s.date)} · ${nomSeance(s, sa)}</h2><div class="menu">
-      ${si(!M.surPage, h`<button data-act="menuBilan">Bilan / terminer</button>`)}<button data-act="menuEditer">✎ Modifier le plan</button><button data-act="menuDeplacer">${ico("calendrier")} Déplacer</button><button data-act="menuCopier">${ico("copier")} Copier vers une autre date</button>
-      ${si(sa.debut && !sa.fin && ["Voie", "Bloc"].includes(discipline(s, sa)), () => sa.mode === "noter" ? h`<button data-act="modeGuide">Séance guidée (le plan)</button>` : h`<button data-act="modeNoter">Noter seulement</button>`)}
-      ${si(!(M.surPage && M.avant) && !(sa.debut && !sa.fin), h`<button data-act="menuSauter">Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
-      <button class="danger" data-act="menuReinit">Effacer les saisies de cette séance</button>${si(s.libre || s.copie, h`<button class="danger" data-act="menuSupprimerSeance">Supprimer cette séance</button>`)}</div><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
+      ${si(!M.surPage, h`<button data-act="menuBilan">${ico("seance")} Bilan / terminer</button>`)}<button data-act="menuEditer">${ico("crayon")} Modifier le plan</button><button data-act="menuDeplacer">${ico("calendrier")} Déplacer</button><button data-act="menuCopier">${ico("copier")} Copier vers une autre date</button>
+      ${si(sa.debut && !sa.fin && ["Voie", "Bloc"].includes(discipline(s, sa)), () => sa.mode === "noter" ? h`<button data-act="modeGuide">${ico("programme")} Séance guidée (le plan)</button>` : h`<button data-act="modeNoter">${ico("prise")} Noter seulement</button>`)}
+      ${si(!(M.surPage && M.avant) && !(sa.debut && !sa.fin), h`<button data-act="menuSauter">${ico("pause")} Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
+      <button class="danger" data-act="menuReinit">${ico("alerte")} Effacer les saisies de cette séance</button>${si(s.libre || s.copie, h`<button class="danger" data-act="menuSupprimerSeance">${ico("alerte")} Supprimer cette séance</button>`)}</div><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 
-    case "info": { const [titre, l] = INFOS[M.k] || ["", []]; return h`<h2>${titre}</h2>${l.map(p => h`<p>${p}</p>`)}<div class="actions"><button class="principal" data-act="infoFermer">OK</button></div>`; }
+    case "echelleSalle": { const s = salleDe(ctx.doc, ctx.state.salleId); return s ? echelleHtml(ctx, s) : ""; }     // R39 (8.42)
+    case "info": { const [titre, l] = INFOS[M.k] || ["", []]; return h`<h2>${titre}</h2>${l.map(p => h`<p>${p}</p>`)}<div class="actions"><button class="fermer" data-act="infoFermer">OK</button></div>`; }
 
-    case "menuEcran": return h`<h2>${M.titre}</h2><div class="menu">${M.items.map((x, i) => h`<button class="${x.danger ? "danger" : ""}" data-act="menuItem" data-i="${i}">${x.label}</button>`)}
+    case "menuEcran": return h`<h2>${M.titre}</h2><div class="menu">${M.items.map((x, i) => h`<button class="${x.danger ? "danger" : ""}" data-act="menuItem" data-i="${i}">${ico(x.ico || icoMenu(x))}${String(x.label).replace(/^[✎⧉📅＋+]\s*/u, x.label.startsWith("+") ? "+ " : "")}</button>`)}
       ${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}</div><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 
     case "copierSeance": return h`<h2>Copier la séance</h2><p class="petit">${s.activite} du ${court(s.date)} : une nouvelle séance identique, à la date choisie. L'originale ne bouge pas.</p>
@@ -228,12 +235,12 @@ export function rendre(ctx) {
     case "ficheRoutine": { const e = data.routines.filter(x => x.routine === M.nom), tot = e.reduce((t, x) => t + (x.duree || 0), 0);
       return h`<h2>${M.nom}</h2><p class="petit"><span class="cat-chip" style="--cat:${COULEUR_ROUTINES}">Routine</span> ${GENRES_ROUTINE[(e[0] || {}).genre] || ""}${tot ? ` · ${dureeTexte(tot)} en tout` : ""}</p>
       <ol class="routine">${e.map(x => h`<li><b>${x.etape}</b>${x.duree ? h` <span class="petit">${dureeTexte(x.duree)}</span>` : ""}<div>${lier(x.quoi, data.exercices)}</div></li>`)}</ol>
-      <div class="actions"><button data-act="favori" data-nom="${M.nom}">${doc.favoris.includes(M.nom) ? "★ Favori" : "☆ Favori"}</button><button class="principal" data-act="mFermer">Fermer</button></div>`; }
+      <div class="actions"><button data-act="favori" data-nom="${M.nom}">${doc.favoris.includes(M.nom) ? "★ Favori" : "☆ Favori"}</button><button class="fermer" data-act="mFermer">Fermer</button></div>`; }
     case "ficheExo": { const x = data.exercices[+M.k]; return h`<h2>${x.nom}</h2><p class="petit"><span class="cat-chip" style="--cat:${couleurCategorie(x.categorie)}">${x.categorie}</span> ${etiquetteNiveau(x.niveau)}${x.discipline ? " · " + x.discipline : ""}${+x.duree > 0 ? ` · ≈ ${x.duree} min` : ""}</p>
       ${si(x.but, h`<p><b>But.</b> ${x.but}</p>`)}<ol>${x.comment.split("\n").filter(Boolean).map(l => h`<li>${l}</li>`)}</ol>
       ${si(x.erreurs, h`<p><b>Erreurs fréquentes.</b> ${x.erreurs}</p>`)}${si(x.facile, h`<p><b>Plus facile.</b> ${x.facile}</p>`)}${si(x.securite, h`<p class="securite">${ico("bouclier")} ${x.securite}</p>`)}
       ${si(x.perso, () => h`<p class="petit">${x.perso === "mien" ? "Exercice à toi." : `Fiche modifiée (d'origine : « ${x.base} »).`} Reporté dans Programme.xlsx au prochain « grimpe.py rapport ».</p>`)}
-      <div class="actions"><button data-act="favori" data-nom="${x.nom}">${doc.favoris.includes(x.nom) ? "★ Favori" : "☆ Favori"}</button><button data-act="exoEditer" data-k="${M.k}">${ico("crayon")} Modifier</button><button class="principal" data-act="mFermer">Fermer</button></div>`; }
+      <div class="actions"><button data-act="favori" data-nom="${x.nom}">${doc.favoris.includes(x.nom) ? "★ Favori" : "☆ Favori"}</button><button data-act="exoEditer" data-k="${M.k}">${ico("crayon")} Modifier</button><button class="fermer" data-act="mFermer">Fermer</button></div>`; }
     case "exoEdit": { const cats = [...new Set(data.exercices.map(e => e.categorie).filter(Boolean))], groupes = FAMILLES.map(([, l], i) => ({ groupe: NOMS_FAMILLES[i], options: l.filter(c => cats.includes(c)) })).filter(g => g.options.length);
       const autres = cats.filter(c => !FAMILLES.some(([, l]) => l.includes(c))); if (autres.length) groupes.push({ groupe: "Autres", options: autres });
       const champ = (k, label, ph, zone = false) => h`<label class="champ">${label}</label>${zone ? h`<textarea data-champ="${k}" rows="${k === "comment" ? 5 : 2}" placeholder="${ph}">${M[k] || ""}</textarea>` : h`<input type="text" data-champ="${k}" value="${M[k] || ""}" placeholder="${ph}">`}`;
@@ -417,7 +424,7 @@ function fenetreBravo(ctx, M = ctx.state.modal) {
       <div><b>${sa.effort ?? "—"}/10</b><span class="petit">effort</span></div></div>
     ${meilleure.length ? h`<p><b>Meilleure réussite</b> : ${meilleure.map(([d, l]) => `${d.toLowerCase()} ${l}`).join(" · ")}</p>` : ""}
     ${feux.length ? h`<p><b>Feux verts</b> : ${feuxOk}/${feux.length}${nouveaux ? h` · <span class="bravo-feu">${nouveaux} nouveau${nouveaux > 1 ? "x" : ""} !</span>` : ""}</p>` : ""}
-    </div><div class="actions"><button class="principal" data-act="mFermer">Fermer</button></div>`;
+    </div><div class="actions"><button class="fermer" data-act="mFermer">Fermer</button></div>`;
 }
 export const actions = {
   ...editeur.actions,
@@ -635,6 +642,7 @@ export const actions = {
     ctx.modifier("salle du jour", doc => { const sa = doc.seances[s.id] = doc.seances[s.id] || {}; sa.salle = d.id; retenirSalle(doc, m.disc, d.id); }, { annulable: false }); ctx.fermerModal(); },
   salleDuJourNouvelle: ctx => { const m = M(ctx); ctx.ouvrirModal({ type: "salle", nom: "", typeSalle: m.disc, cotation: { Voie: { mode: "standard", liste: [] }, Bloc: { mode: "standard", liste: [] } }, noms: [], pourSeance: m.seanceId, pourDisc: m.disc }); },
   menuSupprimerSeance: ctx => { const id = M(ctx).seanceId; ctx.modifier("séance supprimée", d => { d.ops = d.ops.filter(o => o.cible !== id); delete d.seances[id]; }); ctx.state.seanceId = null; ctx.fermerModal(); ctx.toast("Séance supprimée", () => ctx.store.annuler()); },
+  echelleSalle: ctx => ctx.ouvrirModal({ type: "echelleSalle" }),
   infoOuvrir: (ctx, d) => ctx.ouvrirModal({ type: "info", k: d.k, precedent: ctx.state.modal }),
   infoFermer: ctx => { const p = M(ctx).precedent; ctx.fermerModal(); if (p) ctx.ouvrirModal(p); },
   menuItem: (ctx, d) => { const x = M(ctx).items[+d.i]; ctx.fermerModal(); ctx.agir(x.act, x.data || {}); },

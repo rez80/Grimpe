@@ -50,15 +50,11 @@ export function rendre(ctx) {
     <p class="petit">${s.secteurs.length} secteur${s.secteurs.length > 1 ? "s" : ""}${nDem ? ` · ${nDem} démontée${nDem > 1 ? "s" : ""}` : ""} · touche un bâton pour ne voir que ce niveau</p>`,
     { resume: compteVoies(enPlace, s), classe: "carte recap-salle" });
   const nE = e => s.voies.filter(v => v.statut !== "demontee" && etatDe(v) === e).length;
-  // L'échelle de la salle : ses niveaux et leur équivalent dans l'échelle de l'app (officielle)
-  const echelle = ["Voie", "Bloc"].filter(d => s.type === "Bloc et voie" || s.type === d).map(d => { const c = cotationDe(s, d);
-    return h`<div class="echelle-disc"><b>${d}</b>${c.mode === "liste" && c.liste.length ? h`<table class="tableau echelle"><tr><th>${s.nom}</th><th>≈ échelle de l'app</th></tr>${c.liste.map(x => h`<tr><td><b>${x.salle}</b></td><td>${x.app || "—"}</td></tr>`)}</table>`
-      : c.mode === "couleurs" ? h`<table class="tableau echelle"><tr><th>Couleur</th><th>≈ échelle de l'app</th></tr>${c.liste.map(x => h`<tr><td><span class="pastille" style="background:${hexDe(doc, x.salle, s)}"></span> ${x.salle}</td><td>${x.app || "—"}</td></tr>`)}</table>`
-      : h`<p class="petit">${c.mode === "aucune" ? "Pas de cotation dans cette salle." : "Échelle officielle : la même que l'app."}</p>`}</div>`; });
-  const blocEchelle = pli(`echelle-${s.id}`, false, "Échelle de la salle", () => h`${echelle}<p class="petit">À modifier dans Options › Modifier la salle. Partout dans l'app, une cotation s'écrit « salle · ≈ app ».</p>`, { classe: "carte", resume: "équivalences" });
-  const html = h`${si(!ranger && !demontees && enPlace.length, () => recap)}${si(!ranger && !demontees, () => blocEchelle)}<div class="barre-mur">
-      ${si(!demontees && !ranger, h`<button class="petit-btn btn-ajout" data-act="voieNouvelle" data-secteur="${s.secteurs.some(x => x.id === state.dernierSecteur) ? state.dernierSecteur : ""}" data-disc="${discDefaut}">+ ${discDefaut === "Bloc" ? "Bloc" : "Voie"}</button>`)}
-      ${si(!demontees, h`<button class="petit-btn btn-ajout" data-act="secteurNouveau">+ Secteur</button>`)}</div>
+  // R39 (8.42) : une seule barre, collée en haut : + Voie (ou + Bloc) · + Secteur · Échelle (qui s'ouvre dans une fenêtre)
+  const html = h`${si(!ranger && !demontees && enPlace.length, () => recap)}<div class="barre-mur">
+      ${si(!demontees && !ranger, h`<button class="btn-mur btn-ajout" data-act="voieNouvelle" data-secteur="${s.secteurs.some(x => x.id === state.dernierSecteur) ? state.dernierSecteur : ""}" data-disc="${discDefaut}">+ ${discDefaut === "Bloc" ? "Bloc" : "Voie"}</button>`)}
+      ${si(!demontees, h`<button class="btn-mur btn-ajout" data-act="secteurNouveau">+ Secteur</button>`)}
+      ${si(!ranger && !demontees, h`<button class="btn-mur" data-act="echelleSalle">Échelle</button>`)}</div>
     ${si(s.voies.length && !ranger, () => h`<div class="barre-filtres">
       ${si(s.type === "Bloc et voie", () => h`<div class="segment segment-filtre">${[["", "Tout"], ["Voie", "Voies"], ["Bloc", "Blocs"]].map(([v, l]) => h`<button data-act="filtreMurSeg" data-valeur="${v}" class="${(filtre || "") === v ? "choisi" : ""}">${l}</button>`)}</div>`)}
       ${si(!demontees, () => listeDeroulante("etat-mur", [["reussie", `✓ Réussi${s.type === "Bloc" ? "s" : "es"} (${nE("reussie")})`], ["projet", `✗ Projets (${nE("projet")})`], ["jamais", `Jamais essayé${s.type === "Bloc" ? "s" : "es"} (${nE("jamais")})`]], fEtat, { act: "filtreEtat", vide: "Tous les états" }))}
@@ -67,12 +63,12 @@ export function rendre(ctx) {
       return f.length ? h`<div class="filtres-actifs"><span class="petit">Filtre :</span>${f.map(([l, act, d]) => h`<button class="etiquette-filtre" data-act="${act}" ${brutData(d)}>${l} ✕</button>`)}</div>` : ""; })()}
     ${groupes.filter(g => g.voies.length || (!filtreActif && g.id)).map(g => { const cle = `sec-${s.id}-${g.id}`, o = tout || ouvert(cle, false);
       return h`<div class="secteur ${o ? "ouvert" : "replie"}" data-secteur="${g.id}"><div class="secteur-tete">
-        <button class="secteur-plier" data-act="replier" data-cle="${cle}" data-defaut="" ${brut(g.id ? `data-appui="secteurEditer" data-id="${g.id}"` : "")} aria-expanded="${o ? "true" : "false"}"><span class="pli-fleche">${o ? "▾" : "▸"}</span><span class="sect-nom"><b>${g.nom}</b>${g.profil ? h` <span class="petit">${g.profil.toLowerCase()}</span>` : ""}</span>${resume(g)}</button>
+        <button class="secteur-plier" data-act="replier" data-cle="${cle}" data-defaut="" ${brut(g.id ? `data-appui="secteurEditer" data-id="${g.id}"` : "")} aria-expanded="${o ? "true" : "false"}"><span class="pli-fleche">${o ? "▾" : "▸"}</span><span class="sect-texte"><span class="sect-nom"><b>${g.nom}</b>${g.profil ? h`<span class="sect-profil" title="${g.profil}">${pictoProfil(g.profil, "picto-secteur")}</span>` : ""}</span>${resume(g)}</span></button>
         <span class="ed-outils">${si(g.id, h`<button data-act="secteurEditer" data-id="${g.id}" aria-label="Modifier le secteur">✎</button>`)}${si(!demontees, h`<button class="btn-ajout rond" data-act="voieNouvelle" data-secteur="${g.id}" data-disc="${discDefaut}" aria-label="Ajouter dans ${g.nom}">+</button>`)}</span></div>
         ${si(o, () => h`<div class="tuiles zone-depot" data-secteur="${g.id}">${g.voies.map(tuile)}${si(!g.voies.length, h`<span class="petit depot-vide">${ranger ? "déposer ici" : s.type === "Bloc" ? "aucun bloc" : "aucune voie"}</span>`)}</div>`)}</div>`; })}
     ${si(filtreActif && !liste.length && s.voies.length, () => ecranVide("prise", `${s.type === "Bloc" ? "Aucun bloc" : "Aucune voie"} avec ces filtres.`, h`<button class="petit-btn" data-act="filtresMurRaz">Retirer les filtres</button>`))}
     ${si(!s.voies.length, () => ecranVide("prise", `Aucun${s.type === "Bloc" ? " bloc" : "e voie"} pour l'instant. Ajoute-les avec « + ${discDefaut === "Bloc" ? "Bloc" : "Voie"} », ou directement pendant une séance.`, h`<button class="gros principal" data-act="inventaireOuvrir">Inventaire rapide : combien de ${motSalle(s)} par niveau ?</button>`))}
-    ${si(!ranger && s.voies.length, () => h`<p class="petit">Touche ${s.type === "Bloc" ? "un bloc" : "une voie"} pour sa fiche ; garde le doigt dessus pour ${s.type === "Bloc" ? "le" : "la"} déplacer. ${info("murAide")}</p>`)}`;
+    ${si(!ranger && s.voies.length, () => h`<p class="petit mur-aide">Touche ${s.type === "Bloc" ? "un bloc" : "une voie"} pour sa fiche ; garde le doigt dessus pour ${s.type === "Bloc" ? "le" : "la"} déplacer. ${info("murAide")}</p>`)}`;
   document.body.classList.toggle("mode-ranger", !!ranger);
   return { html, titre: h`<b>${s.nom}</b>` };            // une seule ligne de titre (la cotation est dans « Échelle de la salle »)
 }
@@ -132,6 +128,14 @@ export function apresRendu(ctx) {
 }
 
 // ⋯ de l'en-tête sur le mur
+// R39 (8.42) : l'échelle de la salle — ses niveaux et leur équivalent dans l'échelle de l'app — dans une fenêtre
+export function echelleHtml(ctx, s) { const { doc } = ctx;
+  const echelle = ["Voie", "Bloc"].filter(d => s.type === "Bloc et voie" || s.type === d).map(d => { const c = cotationDe(s, d);
+    return h`<div class="echelle-disc"><b>${d}</b>${c.mode === "liste" && c.liste.length ? h`<table class="tableau echelle"><tr><th>${s.nom}</th><th>≈ échelle de l'app</th></tr>${c.liste.map(x => h`<tr><td><b>${x.salle}</b></td><td>${x.app || "—"}</td></tr>`)}</table>`
+      : c.mode === "couleurs" ? h`<table class="tableau echelle"><tr><th>Couleur</th><th>≈ échelle de l'app</th></tr>${c.liste.map(x => h`<tr><td><span class="pastille" style="background:${hexDe(doc, x.salle, s)}"></span> ${x.salle}</td><td>${x.app || "—"}</td></tr>`)}</table>`
+      : h`<p class="petit">${c.mode === "aucune" ? "Pas de cotation dans cette salle." : "Échelle officielle : la même que l'app."}</p>`}</div>`; });
+  return h`<h2>Échelle de ${s.nom}</h2>${echelle}<p class="petit">À modifier dans Options › Modifier la salle. Partout dans l'app, une cotation s'écrit « salle · ≈ app ».</p><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
+}
 export function menuEcran(ctx) { const s = salleDe(ctx.doc, ctx.state.salleId); if (!s) return null; const dem = !!ctx.state.filtre.demontees;
   return { titre: s.nom, items: [
     ...(dem ? [] : [{ label: `+ Ajouter plusieurs ${motSalle(s)}…`, act: "ajoutPlusieursOuvrir" }]),

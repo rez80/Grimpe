@@ -1,6 +1,6 @@
 // ecrans/editeur.js — l'éditeur de séance pour le téléphone : des étapes et des sélecteurs, jamais une grammaire à taper.
 // Le texte à marqueurs reste le format de stockage (et le « mode texte » pour qui le préfère).
-import { h, si, choix, liste } from "../html.js";
+import { h, si, choix, liste , ecranVide } from "../html.js";
 import { lignesDe, contenuDe, analyserLigne, texteDuree } from "../parseur.js";
 import { nouvelId, correspondanceCles, remapperSaisie } from "../programme.js";
 import { semaineDe, nomJour, duree as dureeTexte } from "../dates.js";
@@ -53,7 +53,7 @@ export function rendre(ctx) {
   return h`<div class="editeur-ecran">
     ${si(!m.cible, () => h`<div class="carte ed-entete">${R("Date", h`<input type="date" data-champ="date" value="${m.date}">`)}${R("Activité", liste("activite", data.listes.Activités || ["Voie", "Bloc", "Maison", "Course"], m.activite, { vide: null, act: "edListe" }))}</div>`)}
     ${m.texte ? h`<textarea data-champ="contenu" rows="12" class="code">${m.contenu}</textarea><p class="petit"><button class="lien" data-act="ouvrirAide" data-k="syntaxe">Syntaxe</button></p>`
-      : h`<h3 class="ed-titre">Étapes</h3><div class="ed-lignes">${m.lignes.map(ligne)}${si(!m.lignes.length, h`<p class="petit">Aucune étape : ajoute-en une ci-dessous.</p>`)}</div>
+      : h`<h3 class="ed-titre">Étapes</h3><div class="ed-lignes">${m.lignes.map(ligne)}${si(!m.lignes.length, () => ecranVide("programme", "Aucune étape : ajoute-en une avec « + une étape… » ci-dessous."))}</div>
         <div class="ed-ajout">${R("Ajouter", h`<select data-act="edAjoutListe"><option value="">+ une étape…</option>${Object.entries(NATURES).map(([k, l]) => h`<option value="${k}">${l}</option>`)}</select>`)}</div>`}
     <div class="actions ed-actions"><button data-act="edMode">${m.texte ? "Formulaire" : "Texte"}</button><button data-act="edAnnuler">Annuler</button><button class="principal" data-act="edOk">Enregistrer</button></div></div>`;
 }

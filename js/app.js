@@ -18,13 +18,13 @@ import * as mur from "./ecrans/mur.js";
 import * as fenetres from "./ecrans/fenetres.js";
 import { ecran as editeurEcran } from "./ecrans/editeur.js";
 
-export const APP_VERSION = "8.41";
+export const APP_VERSION = "8.42";
 const ECRANS = { seance, programme, progres, plus, salle: mur, editeur: editeurEcran };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
 const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", editeur: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
 const SOUS_ECRANS = ["biblio", "salle", "historique", "assistant", "calendrier", "reglages", "aide", "sauvegarde", "editeur"];
 
-const state = { vue: "seance", seanceId: null, semaineVue: null, ouverts: new Set(), modal: null, scroll: {}, pile: [], salleId: null, toast: null, filtre: {}, dernierSecteur: "",
+const state = { vue: "seance", arriveeProgramme: true, seanceId: null, semaineVue: null, ouverts: new Set(), modal: null, scroll: {}, pile: [], salleId: null, toast: null, filtre: {}, dernierSecteur: "",
   origine: null,          // « programme » : la séance a été ouverte depuis le programme → la flèche ‹ y ramène
   classer: null, ranger: false, ouvertsAvantAide: null };
 definirRoutines(DATA.routines);                                                     // genre des routines (sécurité, récupération…) dans les étapes
@@ -66,6 +66,7 @@ function ouvrir(vue, params = {}) {
   if (vue !== "salle") { state.classer = null; state.ranger = false; }                                   // modes du mur : seulement sur le mur
   if (vue === "aide") state.ouvertsAvantAide = { vue: state.vue, ouverts: state.ouverts };              // le « ? » rend l'écran tel quel au retour
   if (vue !== "seance" && vue !== "aide") state.origine = null;
+  if (vue === "programme" && state.vue !== "programme") state.arriveeProgramme = true;     // R29 (8.42) : le bloc en cours s'ouvre en arrivant
   if (SOUS_ECRANS.includes(vue) && vue !== state.vue) state.pile.push(state.vue); else if (!SOUS_ECRANS.includes(vue)) state.pile = [];
   Object.assign(state, params, { vue, modal: null }); state.ouverts = new Set();
   const avant = state.ouvertsAvantAide; if (avant && avant.vue === vue && vue !== "aide") { state.ouverts = avant.ouverts; state.ouvertsAvantAide = null; }
@@ -141,7 +142,7 @@ function fenetreEnErreur(e) {
   const trace = `${new Date().toLocaleString("fr-BE")} · ${APP_VERSION} · fenêtre « ${(state.modal && state.modal.type) || "?"} » · écran ${state.vue} · ${e && e.message ? e.message : e}`;
   console.error("Fenêtre impossible à afficher", e);
   try { localStorage.setItem("grimpe-derniere-erreur", trace); } catch { /* stockage indisponible */ }
-  return String(h`<h2>Cette fenêtre n'a pas pu s'ouvrir</h2><p class="petit">Tes données ne sont pas touchées. Ferme, puis réessaie ; si ça recommence, fais une capture de ce message.</p><p class="petit">${trace}</p><div class="actions"><button class="principal" data-act="mFermer">Fermer</button></div>`);
+  return String(h`<h2>Cette fenêtre n'a pas pu s'ouvrir</h2><p class="petit">Tes données ne sont pas touchées. Ferme, puis réessaie ; si ça recommence, fais une capture de ce message.</p><p class="petit">${trace}</p><div class="actions"><button class="fermer" data-act="mFermer">Fermer</button></div>`);
 }
 function rendreBande() {
   const b = $("bande-encours"), s = seanceOuverte(); if (!b) return;
@@ -274,6 +275,12 @@ document.addEventListener("touchstart", e => { if (!glisserActif || e.touches.le
   depart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
 document.addEventListener("touchend", e => { if (!depart || !glisserActif) return; const t = e.changedTouches[0], dx = t.clientX - depart.x, dy = t.clientY - depart.y, rapide = Date.now() - depart.t < 600; depart = null;
   if (rapide && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) ACTIONS[dx < 0 ? "suiv" : "prec"](ctx, {}); }, { passive: true });
+
+// R40 (8.42) : dans Progrès, glisser sur le panneau change d'onglet
+let departOnglet = null;
+document.addEventListener("touchstart", e => { departOnglet = e.touches.length === 1 && e.target.closest("[data-glisser-onglets]") && !e.target.closest("input, select, textarea, .choix, svg") ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+document.addEventListener("touchend", e => { if (!departOnglet) return; const t = e.changedTouches[0], dx = t.clientX - departOnglet.x, dy = t.clientY - departOnglet.y, rapide = Date.now() - departOnglet.t < 600; departOnglet = null;
+  if (rapide && Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && ACTIONS.pgOngletGlisse) ACTIONS.pgOngletGlisse(ctx, { pas: dx < 0 ? 1 : -1 }); }, { passive: true });
 
 // --- Retour dans l'app (téléphone déverrouillé, autre app quittée) ---
 // Le temps passé téléphone verrouillé COMPTE dans la séance : en salle, le téléphone est dans le sac entre deux voies.

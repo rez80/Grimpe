@@ -84,7 +84,7 @@ export function rendre(ctx) {
   const apercu = inf.length ? inf[0].texte.replace(/[{}«»]/g, "").slice(0, 48) + (inf[0].texte.length > 48 || inf.length > 1 ? "…" : "") : "aucune";
   // R1 (8.40) : toujours tout en haut ; une carte ocre avec le nombre de consignes ; ouvertes avant la séance, repliées pendant
   const cleC = enCours ? "consignes-encours" : "consignes-seance", defC = avant;
-  const consignes = () => pli(cleC, defC, h`${ico("consignes")} Consignes${inf.length ? h` <span class="nb-consignes">${inf.length}</span>` : ""}`, () => inf.length ? h`<div class="consignes">${inf.map(e => h`<div class="info">${lier(e.texte, data.exercices)}</div>`)}</div>` : h`<p class="petit">Pas de consigne pour cette séance.</p>`, { resume: inf.length ? (ouvert(cleC, defC) ? "" : apercu) : "aucune", classe: `carte pli-consignes ${inf.length ? "avec" : "sans"}` });
+  const consignes = () => !inf.length ? "" : pli(cleC, defC, h`${ico("consignes")} Consignes${inf.length ? h` <span class="nb-consignes">${inf.length}</span>` : ""}`, () => inf.length ? h`<div class="consignes">${inf.map(e => h`<div class="info">${lier(e.texte, data.exercices)}</div>`)}</div>` : h`<p class="petit">Pas de consigne pour cette séance.</p>`, { resume: inf.length ? (ouvert(cleC, defC) ? "" : apercu) : "aucune", classe: `carte pli-consignes ${inf.length ? "avec" : "sans"}` });
   const averts = avertissements(s, ctx.programme, doc), fj = forme(sa, data.params);
   const blocAverts = () => { let o = h``; for (const a of averts) o = h`${o}<div class="avert">${ico("alerte")} ${a}</div>`;
     const allegee = versions.findIndex(v => /allég|léger|legere|court|récup/i.test(v));
@@ -93,7 +93,7 @@ export function rendre(ctx) {
 
   // Plan de séance : dans la carte colorée, repliable comme le détail (ouvert avant la séance, replié pendant)
   const faites = actives(etapes).filter(e => etapeFinie(sa, e)).length;
-  const planInt = (cle, def) => h`<div class="plan-int">${pliPlan(cle, def)}<button class="plan-modifier" data-act="planModifier" aria-label="Modifier le plan de la séance">✎ Plan</button></div>`;
+  const planInt = (cle, def) => h`<div class="plan-int plan-panneau">${pliPlan(cle, def)}<button class="plan-modifier" data-act="planModifier" aria-label="Modifier le plan de la séance">✎ Plan</button></div>`;
   const pliPlan = (cle, def) => pli(cle, def, "Plan de séance", () => h`<div class="detail-cadre plan-cadre"><div class="etapes">
     ${actives(etapes).map((e, n) => ligneEtape(ctx, s, sa, e, n + 1, enCours && courante && courante.k === e.k, enCours))}
     ${si(s.libre && !etapes.length, h`<p class="petit">Séance libre : note simplement ce que tu fais.</p>`)}</div></div>`,
@@ -104,14 +104,16 @@ export function rendre(ctx) {
 
   if (!enCours) {
     // Avant ou après : la bannière dans la couleur de l'activité (salle, plan dedans), les consignes au-dessus
-    out = h`${out}${consignes()}<div class="bandeau-seance"><div class="titre-seance"><h1>${nomSeance(s, sa)}${s.libre ? " · séance créée" : ""}</h1>${choixSalleListe()}</div><div class="phase">${s.phase}${s.modifie ? " · modifiée" : ""}${s.dateFixee ? ` · déplacée (prévue ${court(s.datePrevue)})` : ""}${sa.dateReelle && sa.dateReelle !== s.date ? ` · faite ${court(sa.dateReelle)} (prévue ${court(s.date)})` : ""}</div>
+    out = h`${out}${consignes()}<div class="bandeau-seance"><div class="titre-seance"><h1>${s.phase || nomSeance(s, sa)}${s.libre ? " · séance créée" : ""}</h1>${choixSalleListe()}</div><div class="phase">${s.phase ? nomSeance(s, sa) : ""}${s.modifie ? " · modifiée" : ""}${s.dateFixee ? ` · déplacée (prévue ${court(s.datePrevue)})` : ""}${sa.dateReelle && sa.dateReelle !== s.date ? ` · faite ${court(sa.dateReelle)} (prévue ${court(s.date)})` : ""}</div>
       ${frise(ctx, s, sa, etapes, null)}<div class="sous-titre">${sousTitre}</div>
       ${theme ? h`<div class="theme">${ico("cible")} ${lier(theme.texte.replace(/^thème[^:]*:\s*/i, ""), data.exercices)}</div>` : ""}
       ${si(avant && versions.length > 1, h`<div class="segment blanc">${versions.map((v, n) => h`<button data-act="version" data-n="${n}" class="${(sa.version || 0) === n ? "choisi" : ""}">${v.replace(/\s*\(.*\)\s*$/, "")}</button>`)}</div>`)}
-      ${si(avant, h`${estGrimpe ? h`<div class="depart-2"><button class="gros blanc" data-act="demarrer">${ico("play")} Commencer</button><button class="gros contour-blanc" data-act="demarrerNoter">Noter seulement</button></div>` : h`<button class="gros blanc" data-act="demarrer">${ico("play")} Commencer</button>`}<div class="liens-bandeau"><button class="petit-blanc" data-act="sauterOuvrir">Sautée</button><button class="petit-blanc" data-act="bilanOuvrir">Déjà faite</button></div>`)}
+      ${si(sa.fin && etat === "faite", () => resumeFaite(sa, disc, actives(etapes)))}
       ${si(etat === "abilan", h`<button class="gros blanc" data-act="bilanOuvrir">Donner le bilan</button>`)}
-      ${si(actives(etapes).length || s.libre, () => planInt("plan-seance", avant))}
-    </div>${blocAverts()}`;
+      ${si(actives(etapes).length || s.libre, () => planInt("plan-seance", avant || !!sa.fin))}
+      ${si(avant, h`<div class="liens-bandeau"><button class="petit-blanc" data-act="sauterOuvrir">Sautée</button><button class="petit-blanc" data-act="bilanOuvrir">Déjà faite</button></div>`)}
+    </div>${blocAverts()}
+    ${si(avant, h`<div class="barre-seance barre-depart" data-activite="${nom}"><div class="bs-ligne bs-etape${estGrimpe ? "" : " seul"}"><button class="btn-fait btn-commencer" data-act="demarrer">${ico("play")} Commencer</button>${si(estGrimpe, h`<button class="btn-suivante" data-act="demarrerNoter"><span>Noter seulement</span><span class="suiv-titre">passages, bilan plus tard</span></button>`)}</div></div>`)}`;
   } else if (sa.mode === "noter") {
     // N1 (8.38) : « Noter seulement » — séance accompagnée : pas de plan, de frise ni de minuteur. Les cotes de la salle autour
     // de ton niveau, ✓ · sec · ✗ en un appui (sans fenêtre de précisions), et « Aujourd'hui » pour ne rien oublier.
@@ -119,13 +121,15 @@ export function rendre(ctx) {
     const T = sa.tentatives || [], nOk = T.filter(reussi).length;
     out = h`${out}${consignes()}<div class="carte encours noter-seul" data-activite="${nom}">
       <div class="encours-tete"><span class="encours-nom"><b>Noter seulement</b> <span class="petit">· ${dS}</span></span><button class="btn-voile" data-act="modeGuide">Plan ›</button></div>
-      <div class="encours-temps"><span class="petit"><span data-chrono-debut="${sa.debut}" data-chrono-pause="${sa.pauseTotale || 0}" data-chrono-duree="${duree}">${texteChrono(sa.debut, sa.pauseTotale || 0, duree)}</span>${T.length ? ` · ${T.length} passage${T.length > 1 ? "s" : ""}, ${nOk} réussi${nOk > 1 ? "s" : ""}` : ""}</span>${choixSalleListe()}</div>
+      <div class="encours-temps">${choixSalleListe()}</div>
+      <div class="ec-chrono"><span class="ec-ch-g"><span class="petit">Séance</span><b data-temps-depuis="${sa.debut}" data-temps-pause="${sa.pauseTotale || 0}">${hm((Date.now() - sa.debut - (sa.pauseTotale || 0)) / 1000)}</b></span>
+        <span class="ec-ch-d"><span class="petit">Passages</span><b>${T.length}${T.length ? h` <small>· ${nOk} ✓</small>` : ""}</b></span></div>
       ${choixDisc(ctx, s, sa, salle0)}
     </div>
     ${estGrimpe ? h`<p class="petit noter-aide">Autour de ton niveau · un appui = un passage</p>
     <div class="noter-seul-cotes">${lignesCotes(ctx, s, sa, dS, cotesNoter(ctx, s, sa, dS))}</div>
     <div class="voies-outils noter-seul-outils"><button class="petit-btn btn-ajout" data-act="rapideAutre">+ Cote</button>${si(salleS, h`<button class="petit-btn btn-ajout" data-act="nouvelleVoieOuvrir">+ ${dS === "Bloc" ? "Nouveau" : "Nouvelle"}</button>`)}<button class="petit-btn" data-act="noterOuvrir">Autres…</button></div>` : ""}
-    ${carteJour(ctx, s, sa, dS, true)}
+    ${carteJour(ctx, s, sa, dS, T.length > 0)}
     <div class="barre-seance" data-activite="${nom}"><div class="bs-ligne"><button class="contour-orange" data-act="douleurOuvrir">${ico("alerte")} Douleur</button><button class="fin-seance" data-act="bilanOuvrir">${ico("stop")} Fin de séance</button></div></div>`;
   } else {
     // Pendant (8.38, S1) : le plan EST l'écran. En haut, la séance (salle, temps, forme, frise) ; puis les étapes faites, regroupées
@@ -139,10 +143,6 @@ export function rendre(ctx) {
     const passees = act.filter(e => (etapeFinie(sa, e) || etapeSautee(sa, e)) && !(cour && cour.k === e.k)), nSaut = passees.filter(e => etapeSautee(sa, e)).length;
     const aVenir = act.filter(e => !(cour && cour.k === e.k) && !passees.includes(e));
     const numDe = e => act.indexOf(e) + 1, genreDe = e => e.type === "routine" ? e.genre || "echauffement" : e.genre;
-    // R15 (8.41) : une ligne fine « ✓ 1 · ⤼ 3 sautées ▸ », sans les titres
-    const nFaites = passees.length - nSaut;
-    const groupeFaites = passees.length ? pli(`faites-${s.id}`, false, h`${nFaites ? h`<span class="ok-coche">✓ ${nFaites}</span>` : ""}${nFaites && nSaut ? " · " : ""}${nSaut ? h`<span class="saut-coche">⤼ ${nSaut} sautée${nSaut > 1 ? "s" : ""}</span>` : ""}`,
-      () => h`<div class="plan-cadre etapes">${passees.map(e => ligneEtape(ctx, s, sa, e, numDe(e), false, true))}</div>`, { classe: "ec-faites" }) : "";
     let barreHaut = "", coeur = "";
     if (!cour) {
       coeur = h`<div class="carte ec-toutfait"><b>✓ Toutes les étapes sont faites</b><span class="petit">Bravo ! Il reste le bilan : effort, douleur, et ce que tu as grimpé.</span>
@@ -184,27 +184,32 @@ export function rendre(ctx) {
         <div class="ec-detail">${detailEtape(ctx, e)}</div>
         <div class="ec-apercu-actions"><button class="petit-btn" data-act="apercuFermer">Fermer</button><button class="petit-btn btn-aller" data-act="allerA" data-k="${e.k}">Y aller ›</button></div></section>`
       : h`<button class="carte ec-avenir genre-${genreDe(e)}" data-act="apercu" data-k="${e.k}"><span class="num">${numDe(e)}</span><span class="titre">${titreDe(e)}</span>${e.type === "action" && e.n > 1 ? h`<span class="petit fois">× ${e.n}</span>` : ""}<span class="petit duree">${hm(dureeEtape(e, s, data, doc.reglages))}</span></button>`;
+    // R41 + R42 (8.42) : le plan reste dans la carte de la séance, sur un panneau blanc, dans son ordre : les étapes passées à leur
+    // place (✓ ou ⤼ ; au-delà de 3, les plus anciennes repliées en une ligne), l'étape en cours dépliée, la suite en lignes.
+    const posCour = cour ? numDe(cour) : Infinity, anciennes = passees.filter(e => numDe(e) < posCour), replier = anciennes.length > 3 ? anciennes.slice(0, anciennes.length - 3) : [];
+    const cleF = `faites-${s.id}`, voirF = state.ouverts.has(cleF);
+    let lignes = replier.length ? h`<button class="pp-faites" data-act="plier" data-k="${cleF}" aria-expanded="${voirF ? "true" : "false"}"><span class="ok-coche">✓</span> Étapes ${numDe(replier[0])} à ${numDe(replier[replier.length - 1])} passées <span class="pli-fleche">${voirF ? "▾" : "▸"}</span></button>` : h``;
+    for (const e of act) {
+      if (!voirF && replier.includes(e)) continue;
+      lignes = h`${lignes}${cour && e.k === cour.k ? coeur : passees.includes(e) ? ligneEtape(ctx, s, sa, e, numDe(e), false, true) : ligneAVenir(e)}`;
+    }
+    if (!cour) lignes = h`${lignes}${coeur}`;
+    const planEnCours = h`<div class="plan-panneau plan-encours"><div class="plan-cadre etapes">${lignes}</div>
+      ${si(s.libre && !act.length, h`<p class="petit">Séance libre : note simplement ce que tu fais.</p>`)}
+      <div class="ec-modifier"><button class="petit-btn plan-modifier" data-act="planModifier">✎ Plan</button></div></div>`;
     // R3 (8.40) : le temps de la séance en grand, l'étape (numéro et temps passé) à droite ; la frise se remplit sur l'étape en cours
     out = h`${out}${consignes()}<div class="carte encours ec-tete-seance" data-activite="${nom}">
-      <div class="encours-tete"><span class="encours-nom">${sa.recup && emoji ? h`<span class="forme-choisie" aria-label="Forme du jour">${emoji}</span> ` : ""}<b>${nomSeance(s, sa)}</b> <span class="petit">${s.phase}</span></span>${choixSalleListe()}</div>
+      <div class="encours-tete"><span class="encours-nom">${sa.recup && emoji ? h`<span class="forme-choisie" aria-label="Forme du jour">${emoji}</span> ` : ""}<b>${s.phase || nomSeance(s, sa)}</b></span>${choixSalleListe()}</div>
       <div class="ec-chrono"><span class="ec-ch-g"><span class="petit">Séance</span><b data-temps-depuis="${sa.debut}" data-temps-pause="${sa.pauseTotale || 0}">${hm((Date.now() - sa.debut - (sa.pauseTotale || 0)) / 1000)}</b></span>
         ${cour ? h`<span class="ec-ch-d"><span class="petit">Étape ${numDe(cour)}/${act.length}</span><b><span data-temps-depuis="${t0}">${hm((Date.now() - t0) / 1000)}</span>${dEtape ? h` <small>/ ${Math.max(1, Math.round(dEtape / 60))}</small>` : ""}</b></span>` : h`<span class="ec-ch-d"><span class="petit">Étapes</span><b>✓ ${act.length}/${act.length}</b></span>`}</div>
       ${frise(ctx, s, sa, etapes, cour, cour ? { t0, duree: dEtape } : null)}
       <div class="encours-temps"><span class="petit" data-fin-debut="${sa.debut}" data-fin-pause="${sa.pauseTotale || 0}" data-fin-duree="${duree}">${texteFin(sa.debut, sa.pauseTotale || 0, duree)}</span>${si(!sa.recup, h`<span class="forme-mini"><span class="petit">Forme ?</span><button data-act="forme" data-f="bien" aria-label="Bien">🙂</button><button data-act="forme" data-f="moyen" aria-label="Moyen">😐</button><button data-act="forme" data-f="pastop" aria-label="Pas top">😣</button></span>`)}</div>
-    </div>${groupeFaites}${coeur}
-    <div class="ec-suite">${aVenir.map(ligneAVenir)}</div>
-    ${si(s.libre && !act.length, h`<p class="petit">Séance libre : note simplement ce que tu fais.</p>`)}
-    <div class="ec-modifier"><button class="petit-btn plan-modifier" data-act="planModifier">✎ Plan</button></div>${blocAverts()}
+    ${planEnCours}</div>${blocAverts()}
     <div class="barre-seance" data-activite="${nom}">${barreHaut}<div class="bs-ligne"><button class="contour-orange" data-act="douleurOuvrir">${ico("alerte")} Douleur</button><button class="fin-seance" data-act="bilanOuvrir">${ico("stop")} Fin de séance</button></div></div>`;
   }
 
   // Résumé après la séance
-  if (sa.fin && etat === "faite") { const t = sa.tentatives || [], ok = t.filter(reussi).length;
-    out = h`${out}<div class="carte resume"><div class="ligne-res"><span>Effort</span><b>${sa.effort ?? "—"}/10</b></div>
-      <div class="ligne-res"><span>Douleur après</span><b>${sa.douleur && sa.douleur.apres ? `${sa.douleur.apres}/10 · ${sa.douleur.zone || ""}` : "aucune"}</b></div>
-      ${t.length ? h`<div class="ligne-res"><span>${disc === "Bloc" ? "Blocs réussis" : "Voies réussies"}</span><b>${ok} sur ${t.length}</b></div>` : ""}
-      ${sa.notes ? h`<p class="petit">« ${sa.notes} »</p>` : ""}
-      <div class="liens"><button class="petit-btn" data-act="bilanOuvrir">✎ Bilan</button><button class="petit-btn" data-act="reprendre">Reprendre la séance</button></div></div>`; }
+  // R46 (8.42) : le résumé d'une séance faite est en tête de sa carte (resumeFaite)
   if (etat === "sautee") out = h`${out}<p class="petit centre">Séance sautée · <button class="petit-btn" data-act="desauter">annuler</button></p>`;
 
   // Les passages du jour (repliés) : pour les revoir et les corriger
@@ -212,6 +217,15 @@ export function rendre(ctx) {
 
   if (s.libre || s.copie) out = h`${out}<button class="gros contour danger" data-act="supprimerLibre">Supprimer cette séance</button>`;
   return { html: out, titre: h`<b>${court(sa.dateReelle || s.date)}</b> · ${nomSeance(s, sa)}`, fleches: true, menu: true, activite: disc === "Bloc" ? "Bloc" : s.activite, infos: "", glisser: !enCours };
+}
+
+// R46 (8.42) : après la séance, le résumé est en tête de la carte : durée, étapes faites, effort, douleur, réussites
+function resumeFaite(sa, disc, act) {
+  const t = sa.tentatives || [], ok = t.filter(reussi).length, nF = act.filter(e => etapeFinie(sa, e)).length;
+  const case_ = (v, l) => h`<div class="rf-case"><b>${v}</b><span>${l}</span></div>`;
+  return h`<div class="resume-faite"><div class="rf-cases">${act.length ? case_(`${nF}/${act.length}`, "étapes") : ""}${case_(sa.effort ?? "—", "effort")}${case_(sa.douleur && sa.douleur.apres ? `${sa.douleur.apres}` : "0", "douleur")}${t.length ? case_(`${ok}/${t.length}`, disc === "Bloc" ? "blocs réussis" : "voies réussies") : ""}</div>
+    ${sa.notes ? h`<p class="rf-notes">« ${sa.notes} »</p>` : ""}
+    <div class="liens-bandeau"><button class="petit-blanc" data-act="bilanOuvrir">✎ Bilan</button><button class="petit-blanc" data-act="reprendre">Reprendre la séance</button></div></div>`;
 }
 
 // Boutons d'une étape : repos, chrono, fractions, guidée (jamais de case à cocher)
@@ -405,9 +419,9 @@ function cotesAffichees(ctx, s, sa, aN = aNoterEtape(ctx, s, sa, etapeCourante(s
   return l.sort((a, b) => ordreD(a.disc) - ordreD(b.disc) || rang(a) - rang(b));
 }
 // Les passages du jour, regroupés par voie (repliés) : « 5b bleu  ✗ ✗ ✓  + encore » ; un appui sur un résultat le corrige
-function carteJour(ctx, s, sa, disc, ouvertDef = false) {
+function carteJour(ctx, s, sa, disc, ouvertDef = false, noter = sa.mode === "noter") {
   const { doc } = ctx, groupes = groupesDuJour(sa), n = (sa.tentatives || []).length, ok = (sa.tentatives || []).filter(reussi).length;
-  return pli(ouvertDef ? "jour-passages-noter" : "jour-passages", ouvertDef, "Aujourd'hui", () => h`<div class="jour-passages">${groupes.map(g => h`<div class="groupe-passages"><span class="gp-voie"><span class="pastille" style="background:${hexDe(doc, g.t.couleur, salleDe(doc, g.t.salle))}"></span> ${libelleVoie(g.t)}${anonyme(g.t) ? h` <span class="petit">${g.t.disc === "Bloc" ? (g.t.nouvelle ? "nouveau" : "déjà fait") : (g.t.nouvelle ? "nouvelle" : "déjà faite")}</span>` : ""}</span>
+  return pli(ouvertDef || noter ? "jour-passages-noter" : "jour-passages", ouvertDef, "Aujourd'hui", () => h`<div class="jour-passages">${groupes.map(g => h`<div class="groupe-passages"><span class="gp-voie"><span class="pastille" style="background:${hexDe(doc, g.t.couleur, salleDe(doc, g.t.salle))}"></span> ${libelleVoie(g.t)}${anonyme(g.t) ? h` <span class="petit">${g.t.disc === "Bloc" ? (g.t.nouvelle ? "nouveau" : "déjà fait") : (g.t.nouvelle ? "nouvelle" : "déjà faite")}</span>` : ""}</span>
         <span class="gp-res">${g.l.map(([t, i]) => h`<button class="tentative res res-${t.res}" data-act="resultatEditer" data-appui="resultatEditer" data-i="${i}" aria-label="Corriger ce passage">${t.res === "sec" ? `${t.sec} sec` : resLabel(t)}${t.aisance === "facile" ? " facile" : ""}${t.approx ? " ~" : ""}</button>`)}<button class="encore btn-ajout" data-act="encore" data-i="${g.l[g.l.length - 1][1]}" aria-label="Encore un passage sur cette voie">+ encore</button></span></div>`)}</div>${si(n, h`<p class="petit">Touche un résultat pour le corriger.</p>`)}
     ${si(sa.fin, h`<div class="voies-outils"><button class="petit-btn btn-ajout" data-act="noterOuvrir">+ Un passage oublié…</button></div>`)}`,
     { resume: n ? `${ok} réussi${ok > 1 ? "s" : ""} sur ${n}` : "aucun passage", classe: `carte voies carte-jour disc-${disc === "Bloc" ? "bloc" : "voie"}` });
