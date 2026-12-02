@@ -2,6 +2,17 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.47 — suivi sur des mois et une année, suivi des exercices
+- **Progrès › Historique** (nouvel onglet, ocre), puces Mois · Année et ‹ › pour changer de période :
+  - **Mois** : bilan (séances faites sur prévues, temps d'escalade par discipline, essais, réussite) avec ▲ ▼ par rapport au mois d'avant (N7) ; pyramide des réussites des 3 derniers mois, bloc ou voie (N4) ; jalons calculés tout seuls (N5) ; exercices faits ; journal (N11) ; « Exporter le mois (CSV) » ;
+  - **Année** : bilan comparé aux 12 mois d'avant, niveau consolidé du début à la fin (N7) ; niveau par mois avec la meilleure réussite, sur fond de blocs, pauses et douleurs (N3) ; calendrier d'une case par jour (N6) ; réussite par inclinaison et par trimestre (N12) ; douleurs mois par mois (N9) ; mesures en courbes (N8).
+- **Mon objectif** (N10) : une ligne sous les tuiles ; texte, discipline, cotation visée et date ; jauge = réussite sur la cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé.
+- **Exercices faits et maîtrisés** (N13) : dans chaque fiche, « Mon suivi » (À découvrir · Essayé · Réussi · Maîtrisé, « + Fait aujourd'hui », nombre de fois et dernière date). Une étape « ✓ Fait » en séance guidée qui cite la fiche compte aussi, pas « Noter seulement » ni les voies. Bibliothèque : l'état sur chaque ligne et un filtre « Mon suivi ».
+- **Bilan de séance** : « Notes » devient « Ce que j'ai appris » (une phrase facultative), visible sans déplier ; elle remplit le journal.
+- **Export CSV** : 8 tableaux (nouveau : `suivi_exercices.csv`).
+- **Bandeau Bloc plus foncé** (#C9483B) : son petit texte blanc se lit mieux (A22b, contraste 4,7:1 au lieu de 3,4:1).
+- Document version 8 (objectif de saison, suivi des exercices), migration automatique.
+
 ## 8.46 — feuille de style rangée, tuiles du mur de même hauteur
 - **Salles** : toutes les tuiles du mur ont la même hauteur ; celles dont la cote de la salle est celle de l'app (Malmedy) étaient plus basses que celles de Verviers (R58).
 - **Ménage de `style.css`, sans changement visible** : 154 sélecteurs visant des classes qui n'existent plus et 326 déclarations recouvertes plus loin par le même sélecteur ont été retirés (180 → 158 Ko). Vérifié en comparant pixel par pixel 104 captures (26 écrans et fenêtres, clair et sombre, données de test et données réelles) avant / après : seules restent les petites variations de lissage déjà présentes entre deux captures identiques.

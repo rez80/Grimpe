@@ -75,7 +75,9 @@ export function basculer(cle, defaut = false) { const r = lireReplis(); r[cle] =
 export function forcerOuvert(cle) { const r = lireReplis(); r[cle] = true; try { localStorage.setItem(CLE_REPLIS, JSON.stringify(r)); } catch { /* ignore */ } }
 // pli(clé, ouvert par défaut ?, titre, contenu (fonction), { resume, classe, toujours })  — « toujours » : ouvert de force (mode Ranger, recherche…)
 // R5 (8.40) : les sections de Progrès ont une icône dans une pastille de leur couleur
-const ICONES_PLI = { "pg-projets": "prise", "pg-feux": "cible", "pg-niveau": "progres", "pg-travailler": "ampoule", "pg-charge": "repos", "pg-meilleures": "calendrier", "pg-douleurs": "alerte", "pg-mesures": "regle" };
+const ICONES_PLI = { "pg-projets": "prise", "pg-feux": "cible", "pg-niveau": "progres", "pg-travailler": "ampoule", "pg-charge": "repos", "pg-meilleures": "calendrier", "pg-douleurs": "alerte", "pg-mesures": "regle",
+  "hi-bilan": "calendrier", "hi-pyramide": "progres", "hi-jalons": "cible", "hi-exos": "livre", "hi-journal": "crayon",
+  "hi-an-bilan": "calendrier", "hi-an-courbe": "progres", "hi-an-cal": "programme", "hi-an-incl": "prise", "hi-an-douleurs": "alerte", "hi-an-mesures": "regle" };      // 8.47 : Historique
 export function pli(cle, defaut, titre, contenu, { resume = "", classe = "", toujours = false } = {}) {
   const o = toujours || ouvert(cle, defaut), ic = ICONES_PLI[cle];
   return h`<section class="pli-bloc ${classe} ${o ? "ouvert" : ""}"><button class="pli-tete" data-act="replier" data-cle="${cle}" data-defaut="${defaut ? "1" : ""}" aria-expanded="${o ? "true" : "false"}"><span class="pli-fleche">${o ? "▾" : "▸"}</span>${ic ? h`<span class="pli-ico">${ico(ic)}</span>` : ""}<span class="pli-titre">${titre}</span>${resume ? h`<span class="pli-resume">${resume}</span>` : ""}</button>${o ? h`<div class="pli-corps">${contenu()}</div>` : ""}</section>`;

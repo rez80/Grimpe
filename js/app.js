@@ -3,6 +3,8 @@ import { DATA } from "../data.js";
 import { ouvrirStore } from "./store.js";
 import { programmeEffectif, clotureAutomatique, etapesSeance, activiteAffichee, nomSeance, definirRoutines, etatSeance } from "./programme.js";
 import { bilanComplet as calculerBilan } from "./analyse.js";
+import { faitsEnSeance } from "./suivi.js";
+import { passages as passagesHist } from "./historique.js";
 import { construireExport } from "./export.js";
 import { creerSync, lireJeton, configValide } from "./sync.js";
 import { aujourdhui as dateDuJour, semaineDe, hm } from "./dates.js";
@@ -18,7 +20,7 @@ import * as mur from "./ecrans/mur.js";
 import * as fenetres from "./ecrans/fenetres.js";
 import { ecran as editeurEcran } from "./ecrans/editeur.js";
 
-export const APP_VERSION = "8.46";
+export const APP_VERSION = "8.47";
 const ECRANS = { seance, programme, progres, plus, salle: mur, editeur: editeurEcran };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
 const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", editeur: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
@@ -40,6 +42,9 @@ const ctx = {
   aujourdhui: () => state.dateSimulee || dateDuJour(),
   get programme() { if (cache.doc !== store.doc) cache = { doc: store.doc, programme: programmeEffectif(DATA, store.doc), bilan: null }; return cache.programme; },
   get bilan() { ctx.programme; if (!cache.bilan) cache.bilan = calculerBilan({ data: DATA, doc: store.doc, programme: cache.programme, aujourdhui: ctx.aujourdhui() }); return cache.bilan; },
+  // 8.47 : les exercices faits en séance guidée (N13) et les passages pour l'Historique, calculés une fois par version du document
+  get faitsExos() { ctx.programme; if (!cache.faits) cache.faits = faitsEnSeance(cache.programme, store.doc, ctx.data, etapesSeance); return cache.faits; },
+  get passages() { ctx.programme; if (!cache.passages) cache.passages = passagesHist({ data: DATA, doc: store.doc, programme: cache.programme, aujourdhui: ctx.aujourdhui() }); return cache.passages; },
   seance: id => ctx.programme.find(s => s.id === id),
   saisie: id => store.doc.seances[id] || {},
   // Modifier la saisie d'une séance (crée l'entrée au besoin)

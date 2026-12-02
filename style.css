@@ -1,5 +1,5 @@
 /* style.css — Grimpe. Une couleur = un sens. Variables en tête, clair et sombre. */
-:root { --fond: #f6f4ef; --carte: #ffffff; --texte: #1d2a2f; --texte-2: #5f6669; --trait: #e7e1d4; --accent: #9A6B1C; --accent-txt: #ffffff; --ocre: #C08A2E; --voie: #2F80C0; --bloc: #E0664F; --maison: #7A8F2E; --course: #5B3F8C; --exterieur: #0E6E6E; --bandeau-voie: #2F80C0; --bandeau-bloc: #E0664F; --bandeau-maison: #7A8F2E; --bandeau-course: #5B3F8C; --entete-txt: #E3B45A; --entete-txt-2: #B9AEC8; --echauffement: #E8A33C; --securite: #2E6FB7; --facile: #3FA066; --effort: #D93636; --recup: #7B5EA7; --vert: #2E7D32; --orange: #E8A33C; --rouge: #D93636; --gris: #6B7780; --entete: #261F30; --rayon: 14px; --ombre: 0 1px 3px rgba(0,0,0,.08); --t-xs: 11px; --t-s: 12px; --t-m: 14px; --t-n: 16px; --t-l: 18px; --t-xl: 22px; --t-xxl: 26px; --r-s: 8px; --r-m: 12px; --h-c: 34px; --h-n: 44px; --ok: #2E9E6B; --ok-txt: #1f8a57; --ko: #C9483B; --sec: #E8B04B; --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px); }
+:root { --fond: #f6f4ef; --carte: #ffffff; --texte: #1d2a2f; --texte-2: #5f6669; --trait: #e7e1d4; --accent: #9A6B1C; --accent-txt: #ffffff; --ocre: #C08A2E; --voie: #2F80C0; --bloc: #E0664F; --maison: #7A8F2E; --course: #5B3F8C; --exterieur: #0E6E6E; --bandeau-voie: #2F80C0; --bandeau-bloc: #C9483B; --bandeau-maison: #7A8F2E; --bandeau-course: #5B3F8C; --entete-txt: #E3B45A; --entete-txt-2: #B9AEC8; --echauffement: #E8A33C; --securite: #2E6FB7; --facile: #3FA066; --effort: #D93636; --recup: #7B5EA7; --vert: #2E7D32; --orange: #E8A33C; --rouge: #D93636; --gris: #6B7780; --entete: #261F30; --rayon: 14px; --ombre: 0 1px 3px rgba(0,0,0,.08); --t-xs: 11px; --t-s: 12px; --t-m: 14px; --t-n: 16px; --t-l: 18px; --t-xl: 22px; --t-xxl: 26px; --r-s: 8px; --r-m: 12px; --h-c: 34px; --h-n: 44px; --ok: #2E9E6B; --ok-txt: #1f8a57; --ko: #C9483B; --sec: #E8B04B; --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px); }
 html.grand { --t-xs: 13px; --t-s: 14px; --t-m: 16px; --t-n: 18px; --t-l: 20px; --t-xl: 24px; --t-xxl: 30px; --h-c: 40px; --h-n: 50px; }
 html.sombre { --ok-txt: #7FD0A6; --entete: #261F30; --fond: #151310; --carte: #221F1A; --texte: #ECE7DE; --texte-2: #A79F92; --trait: #2E2A23; --accent: #E3B45A; --accent-txt: #1E1505; --ocre: #E3B45A; --voie: #5AA6E0; --bloc: #F08A73; --maison: #A3B84E; --course: #9A7CD0; --exterieur: #1f9a9a; --echauffement: #f0b65a; --ombre: none; --bandeau-voie: #245F8F; --bandeau-bloc: #A9483A; --bandeau-maison: #56671F; --bandeau-course: #4A3473; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.46"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.47"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1572,3 +1572,100 @@ button.btn-ajout, .barre-mur .btn-ajout { color: #8A5F18; } html.sombre button.b
 
 /* ===== 8.46 · R58 : toutes les tuiles du mur ont la même hauteur (celles sans « ≈ cote » étaient plus basses) ===== */
 #ecran .zone-depot .tuile-voie { min-height: 45px; } html.grand #ecran .zone-depot .tuile-voie { min-height: 54px; }
+
+/* ===== 8.47 · Historique, objectif, suivi des exercices ===== */
+/* A22b : bandeau Bloc en #C9483B (variable --bandeau-bloc, :root) — texte blanc 4,7:1 */
+.pg-onglets { grid-template-columns: repeat(4, 1fr); }
+.pg-onglets .pg-onglet { flex-direction: column; gap: 1px; font-size: var(--t-m); padding: 4px 0; min-height: 50px; }
+.pg-o-historique { --oc: var(--accent); }
+.pli-bloc.carte:has(> [data-cle^="hi-"]) { --lis: var(--accent); }
+/* N10 : « Mon objectif », une ligne sous les tuiles (même forme que le conseil ; l'ocre foncé, c'est un choix de Red) */
+.ligne-objectif { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; margin: 10px 0 0; padding: 6px 12px; min-height: var(--h-moyen, 40px); border-radius: var(--rayon); background: var(--carte); border: 1.5px solid var(--accent); color: var(--texte); font-size: var(--t-m); }
+.ligne-objectif.vide { border-color: var(--trait); color: var(--texte-2); }
+.ligne-objectif .lo-ico { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+.ligne-objectif.vide .lo-ico { background: var(--gris); }
+.ligne-objectif .lo-ico .ico-svg { width: 16px; height: 16px; color: #fff; }
+.ligne-objectif .lo-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ligne-objectif .lo-titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ligne-objectif .lo-av { display: flex; align-items: center; gap: 8px; }
+.ligne-objectif .jauge { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--texte) 12%, transparent); overflow: hidden; }
+.ligne-objectif .jauge i { display: block; height: 100%; background: var(--accent); }
+.ligne-objectif .lc-go { flex: none; font-size: var(--t-xl); color: var(--accent); }
+/* Historique : Mois · Année, période, chiffres */
+.segment.hi-seg, .segment.suivi-etats { margin: 0 0 10px; border: 1px solid var(--trait); background: var(--carte); }
+.segment.hi-seg button, .segment.suivi-etats button { background: var(--carte); color: var(--texte); min-height: var(--h-moyen, 40px); font-size: var(--t-m); border-left: 1px solid var(--trait); padding: 4px 6px; }
+.segment.hi-seg button:first-child, .segment.suivi-etats button:first-child { border-left: none; }
+.segment.hi-seg button.choisi, .segment.suivi-etats button.choisi { background: var(--accent); color: var(--accent-txt); font-weight: 700; }
+.hi-periode { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.hi-periode b { flex: 1; text-align: center; font-size: var(--t-n); }
+.hi-nav { width: 44px; min-height: var(--h-moyen, 40px); border: 1.5px solid var(--trait); border-radius: var(--r-m); background: var(--carte); color: var(--texte); font-size: var(--t-l); }
+.hi-nav:disabled { color: var(--trait); }
+.hi-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.hi-chiffre { border: 1px solid var(--trait); border-radius: var(--r-m); padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hi-chiffre b { font-size: var(--t-xl); }
+.hi-plus { color: var(--ok-txt); font-size: var(--t-s); font-weight: 700; } .hi-moins { color: var(--ko); font-size: var(--t-s); font-weight: 700; }
+.hi-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.hi-disc { margin-top: 0; }
+/* Pyramide */
+.hi-pyr { display: flex; flex-direction: column; gap: 5px; margin: 4px 0; }
+.hi-pyr-l { display: grid; grid-template-columns: 38px 1fr 52px; align-items: center; gap: 8px; }
+.hi-pyr-l b { text-align: right; }
+.hi-pyr-b { display: flex; justify-content: center; }
+.hi-pyr-e { display: flex; justify-content: center; height: 18px; border-radius: 4px; background: color-mix(in srgb, var(--c) 25%, var(--carte)); }
+.hi-pyr-r { display: block; height: 100%; border-radius: 4px; background: var(--c); }
+.hi-bloc { --c: var(--bloc); } .hi-voie { --c: var(--voie); }
+.hi-carre { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--c) 25%, var(--carte)); } .hi-carre.plein { background: var(--c); }
+.hi-pt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.hi-rond { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--c); background: var(--carte); }
+.hi-tri { color: var(--rouge); }
+/* Jalons et journal */
+.hi-jalons, .hi-journal { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hi-jalons li { display: grid; grid-template-columns: 56px 12px 1fr; align-items: baseline; gap: 6px; }
+.hi-jalons .hi-pt { transform: translateY(1px); }
+.hi-journal li { display: flex; flex-direction: column; gap: 2px; border-left: none; padding: 6px 8px; border: 1px solid var(--trait); border-radius: var(--r-m); }
+.hi-export { width: 100%; min-height: var(--h-n); border: 1.5px solid var(--trait); border-radius: var(--r-m); background: var(--carte); color: var(--texte); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--t-m); margin-top: 6px; }
+.hi-export .ico-svg { width: 18px; height: 18px; }
+/* Courbe de niveau par mois */
+.hi-courbe { margin: 4px 0; } .hi-courbe svg { width: 100%; height: auto; display: block; }
+.hc-fond { fill: color-mix(in srgb, var(--ocre) 14%, var(--carte)); } .hc-fond.b2 { fill: color-mix(in srgb, var(--ocre) 6%, var(--carte)); }
+.hc-pause { fill: color-mix(in srgb, var(--texte) 10%, var(--carte)); }
+.hc-grille { stroke: var(--trait); stroke-width: 1; }
+.hc-txt { font-size: 10px; fill: var(--texte-2); }
+.hc-ligne { fill: none; stroke-width: 3; stroke: var(--c); } .hc-pt { fill: var(--c); } .hc-meil { fill: var(--carte); stroke: var(--c); stroke-width: 2; }
+.hc-d-bloc { --c: var(--bloc); } .hc-d-voie { --c: var(--voie); }
+.hc-doul { fill: var(--rouge); }
+/* Calendrier : une ligne par mois, une case par jour */
+.hi-cal { display: flex; flex-direction: column; gap: 2px; }
+.hi-cal-l { display: grid; grid-template-columns: 34px 1fr 20px; align-items: center; gap: 4px; }
+.hi-cal-j { display: grid; grid-template-columns: repeat(31, 1fr); gap: 1px; }
+.hi-cal-j i, .hi-cal-cle i { display: block; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--texte) 8%, var(--carte)); }
+.hi-cal-j i.hors { background: none; }
+.hi-cal-cle { display: inline-flex; align-items: center; gap: 4px; } .hi-cal-cle i { width: 10px; }
+.hi-cal-n { text-align: right; }
+i[data-a="Voie"] { background: var(--voie) !important; } i[data-a="Bloc"] { background: var(--bloc) !important; } i[data-a="Maison"] { background: var(--maison) !important; }
+i[data-a="Course"] { background: var(--course) !important; } i[data-a="Escalade extérieur"] { background: var(--exterieur) !important; } i[data-a="Autre sport"] { background: var(--gris) !important; }
+/* Réussite par inclinaison : 4 trimestres */
+.hi-incl { display: grid; grid-template-columns: 96px repeat(4, 1fr); gap: 3px; align-items: center; font-size: var(--t-m); margin: 4px 0; }
+.hi-incl > b { text-align: center; }
+.hi-cel { text-align: center; padding: 6px 0; border-radius: 6px; }
+.hi-cel.n0 { background: color-mix(in srgb, var(--ko) 14%, var(--carte)); } .hi-cel.n1 { background: color-mix(in srgb, var(--ocre) 18%, var(--carte)); }
+.hi-cel.n2 { background: color-mix(in srgb, var(--ok) 14%, var(--carte)); } .hi-cel.n3 { background: color-mix(in srgb, var(--ok) 28%, var(--carte)); }
+/* Douleurs sur 12 mois */
+.hi-doul { display: grid; grid-template-columns: 64px repeat(var(--n), 1fr); gap: 2px; align-items: center; font-size: var(--t-s); }
+.hi-doul > .petit { text-align: center; }
+.hi-dp { display: block; justify-self: center; width: var(--t, 8px); height: var(--t, 8px); border-radius: 50%; background: var(--orange); }
+.hi-leg .hi-dp { display: inline-block; width: 9px; height: 9px; }
+.hi-dp.fort { background: var(--rouge); } .hi-dp.vide { width: 4px; height: 4px; background: var(--trait); }
+/* Mesures */
+.hi-mes { display: grid; grid-template-columns: 1fr 96px 76px; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--trait); font-size: var(--t-m); }
+.hi-mes > .petit { text-align: right; }
+.hi-spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
+/* N13 : « Mon suivi » dans la fiche, et dans la Bibliothèque */
+.suivi-exo { border: 1.5px solid var(--accent); border-radius: var(--rayon); padding: 10px; margin: 8px 0 12px; display: flex; flex-direction: column; gap: 8px; background: color-mix(in srgb, var(--accent) 4%, var(--carte)); }
+.suivi-exo p { margin: 0; }
+.suivi-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.suivi-exo .segment.suivi-etats { margin: 0; } .segment.suivi-etats button { font-size: var(--t-s); padding: 4px 2px; }
+.suivi-fait { align-self: flex-start; min-height: var(--h-n); padding: 0 16px; }
+.suivi-filtre { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.suivi-filtre .choix { margin: 0; gap: 4px; } .suivi-filtre .choix.compact button { min-height: 32px; padding: 4px 8px; font-size: var(--t-s); }
+.suivi-gris { color: var(--texte-2); } .suivi-gris.reussi, .suivi-gris.maitrise { color: var(--ok-txt); font-weight: 700; }

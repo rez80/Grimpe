@@ -9,6 +9,7 @@ import { fondSalle, hexDe } from "../salles.js";
 import { court, mmss, duree as dureeTexte, semaineDe } from "../dates.js";
 import { RES_LABEL, resLabel } from "./seance.js";
 import { FILTRES_DISCIPLINE, dansDiscipline, texteRecherche } from "../bibliotheque.js";
+import { ETATS, suiviTous, compterEtats } from "../suivi.js";
 
 export function rendre(ctx) {
   switch (ctx.state.vue) {
@@ -54,7 +55,7 @@ function sauvegarde(ctx) {
       <label class="gros contour fichier">Restaurer depuis un fichier…<input type="file" accept=".json,.txt,application/json,text/plain" data-act="importFichier"></label>
       <button class="gros contour" data-act="collerOuvrir">Restaurer en collant le texte…</button>
       ${(r => r ? h`<p class="petit">Dernière restauration le ${new Date(r.quand).toLocaleString("fr-BE")} : tes données d'avant sont gardées sur ce téléphone.</p><button class="gros contour" data-act="annulerRestauration">${ico("annuler")} Annuler la restauration</button>` : "")(ctx.store.restaurationAnnulable)}`, { classe: "carte", resume: doc.dernierExport ? "export " + new Date(doc.dernierExport).toLocaleDateString("fr-BE") : "" })}
-    ${pli("sv-analyse", false, "Pour analyse · CSV", () => h`<p class="petit">Un zip de 7 tableaux (passages, séances, voies, mesures, douleurs, blocs et leurs feux verts, tes fiches d'exercice), à ouvrir dans Excel ou LibreOffice, ou avec <code>grimpe.py csv</code> sur PC. Il est fabriqué sur ce téléphone : rien ne passe par Internet, et le jeton GitHub n'y est jamais. Pour restaurer l'app, garde le fichier JSON ci-dessus.</p>
+    ${pli("sv-analyse", false, "Pour analyse · CSV", () => h`<p class="petit">Un zip de 8 tableaux (passages, séances, voies, mesures, douleurs, blocs et leurs feux verts, suivi des exercices, tes fiches d'exercice), à ouvrir dans Excel ou LibreOffice, ou avec <code>grimpe.py csv</code> sur PC. Il est fabriqué sur ce téléphone : rien ne passe par Internet, et le jeton GitHub n'y est jamais. Pour restaurer l'app, garde le fichier JSON ci-dessus.</p>
       <div class="ligne-reg"><span>Inclure les notes<br><span class="petit">textes libres des séances et des passages</span></span><button class="bascule ${ctx.state.filtre.csvSansNotes ? "" : "on"}" data-act="csvNotes" aria-label="Inclure les notes"></button></div>
       <button class="gros principal" data-act="exporterCSV">${ico("envoyer")} Exporter pour analyse (CSV)</button>
       <p class="petit">Sur iPhone : « Enregistrer dans Fichiers ».</p>`, { classe: "carte" })}
@@ -68,8 +69,14 @@ function biblio(ctx) {
   return { titre: h`<b>Bibliothèque</b>`, html: h`<div class="barre-fixe"><div class="recherche-ligne"><input type="search" class="recherche" placeholder="Rechercher un exercice, une routine…" value="${r}" data-frappe="biblioRecherche" aria-label="Rechercher"><button class="btn-plus" data-act="exoNouveau" aria-label="Nouvel exercice" title="Nouvel exercice">+</button></div>
     <div class="barre-filtres filtres-biblio">${liste("niveau-exo", ["Débutant", "Intermédiaire", "Avancé"].map(n => [n, `${n} (${compte(n)})`]), niv, { act: "niveauExoListe", vide: `Tous niveaux (${compte("")})` })}
       ${liste("discipline-exo", FILTRES_DISCIPLINE.map(f => [f, `${f} (${compteD(f)})`]), disc, { act: "disciplineExoListe", vide: `Disciplines (${compteD("")})` })}
-      <div class="segment segment-filtre">${[["", "Tout"], ["semaine", "Semaine"], ["favoris", "★"]].map(([v, l]) => h`<button data-act="afficherExoSeg" data-valeur="${v}" class="${aff === v ? "choisi" : ""}">${l}</button>`)}</div></div></div>
+      <div class="segment segment-filtre">${[["", "Tout"], ["semaine", "Semaine"], ["favoris", "★"]].map(([v, l]) => h`<button data-act="afficherExoSeg" data-valeur="${v}" class="${aff === v ? "choisi" : ""}">${l}</button>`)}</div></div>
+    ${filtreSuivi(ctx)}</div>
     <div id="biblio-liste">${listeBiblio(ctx, r)}</div>` };
+}
+// N13 (8.47) : « Mon suivi » — filtrer par état (rien d'allumé = tout ; un second appui éteint), avec le nombre de fiches de chaque état
+function filtreSuivi(ctx) {
+  const f = ctx.state.filtre.suiviExo || "", n = compterEtats(suiviTous(ctx.data.exercices, ctx.doc, ctx.faitsExos));
+  return h`<div class="suivi-filtre"><span class="petit">Mon suivi</span><div class="choix compact">${ETATS.map(([k, l]) => h`<button data-act="suiviExoSeg" data-valeur="${k}" class="${f === k ? "choisi" : ""}" aria-pressed="${f === k ? "true" : "false"}">${l} ${n[k]}</button>`)}</div></div>`;
 }
 // Routines : leurs étapes, leur durée, leur genre
 export const GENRES_ROUTINE = { echauffement: "Échauffement", recup: "Récupération", securite: "Sécurité", facile: "Facile" };
@@ -102,7 +109,10 @@ function listeBiblio(ctx, recherche) {
   const disc = state.filtre.disciplineExo || ""; if (disc) { tous = tous.filter(x => dansDiscipline(x, disc)); routines = []; }      // E8 (8.44)
   if (S) { tous = tous.filter(x => S.exercices.has(x.nom.toLowerCase())); routines = routines.filter(r => S.routines.has(r.nom.toLowerCase())); }
   if (fav) { tous = tous.filter(x => doc.favoris.includes(x.nom)); routines = routines.filter(r => doc.favoris.includes(r.nom)); }
-  const item = x => h`<button class="item item-cat" style="--cat:${couleurCategorie(x.categorie)}" data-act="ficheExo" data-k="${x.k}"><span>${doc.favoris.includes(x.nom) ? h`<span class="etoile-fav">★</span> ` : ""}${x.nom}</span><span class="petit">${x.perso ? h`<span class="tag-bonus">${x.perso === "mien" ? "à toi" : "modifiée"}</span> ` : ""}${q || S ? h`<span class="cat-chip">${x.categorie}</span> ` : ""}<span class="niv-gris">${[x.niveau, +x.duree > 0 ? `${x.duree} min` : ""].filter(Boolean).join(" · ")}</span></span></button>`;          // H32 (8.45) : un seul badge ; le niveau en petit texte gris
+  const suivis = suiviTous(data.exercices, doc, ctx.faitsExos), fs = state.filtre.suiviExo || "";
+  if (fs) { tous = tous.filter(x => (suivis[x.nom] || {}).etat === fs); routines = []; }
+  const etatGris = x => { const s = suivis[x.nom]; return s && s.etat !== "decouvrir" ? h` <span class="suivi-gris ${s.etat}">· ${s.etat === "maitrise" ? "✓✓ " : s.etat === "reussi" ? "✓ " : ""}${s.libelle.toLowerCase()}${s.fois ? ` · ${s.fois}×` : ""}</span>` : ""; };
+  const item = x => h`<button class="item item-cat" style="--cat:${couleurCategorie(x.categorie)}" data-act="ficheExo" data-k="${x.k}"><span>${doc.favoris.includes(x.nom) ? h`<span class="etoile-fav">★</span> ` : ""}${x.nom}</span><span class="petit">${x.perso ? h`<span class="tag-bonus">${x.perso === "mien" ? "à toi" : "modifiée"}</span> ` : ""}${q || S ? h`<span class="cat-chip">${x.categorie}</span> ` : ""}<span class="niv-gris">${[x.niveau, +x.duree > 0 ? `${x.duree} min` : ""].filter(Boolean).join(" · ")}</span>${etatGris(x)}</span></button>`;          // H32 (8.45) : un seul badge ; le niveau en petit texte gris
   const itemR = r => h`<button class="item item-cat" style="--cat:${COULEUR_ROUTINES}" data-act="ficheRoutine" data-nom="${r.nom}"><span>${doc.favoris.includes(r.nom) ? h`<span class="etoile-fav">★</span> ` : ""}${r.nom}</span><span class="petit">${q || S ? h`<span class="cat-chip">Routine</span> ` : ""}${GENRES_ROUTINE[r.genre] || ""}${r.duree ? " · " + dureeTexte(r.duree) : ""}</span></button>`;
   const raz = h`<button class="petit-btn" data-act="biblioFiltresRaz">Retirer les filtres</button>`;
   const vide = ecranVide("livre", S ? `Rien de la bibliothèque n'est cité dans les séances de la semaine ${S.w}${niv ? " à ce niveau" : ""}.` : fav ? "Pas encore de favori ici. Ouvre un exercice et touche ☆ Favori." : "Aucun exercice avec ces filtres.", raz);
@@ -114,7 +124,7 @@ function listeBiblio(ctx, recherche) {
     ${si(favs.length, () => h`<div class="cat-bloc" style="--cat:var(--ocre)">${pli("biblio-favoris", true, "★ Favoris", () => h`<div class="liste">${favs}</div>`, { resume: String(favs.length), classe: "carte" })}</div>`)}
     ${si(routines.length, () => h`<div class="cat-bloc" style="--cat:${COULEUR_ROUTINES}">${pli("biblio-routines", false, "Routines", () => h`<div class="liste">${routines.map(itemR)}</div>`, { resume: String(routines.length), classe: "carte" })}</div>`)}
     ${familles(tous).map(([nomF, coul, cs]) => { const n = cs.reduce((t, c) => t + tous.filter(x => x.categorie === c).length, 0);
-      return h`<div class="cat-bloc" style="--cat:${coul}">${pli(`biblio-fam-${nomF}`, false, nomF, () => cs.map(c => h`<h4 class="sous-cat">${c} <span class="petit">${tous.filter(x => x.categorie === c).length}</span></h4><div class="liste">${tous.filter(x => x.categorie === c).map(item)}</div>`), { resume: String(n), classe: "carte" })}</div>`; })}`;
+      return h`<div class="cat-bloc" style="--cat:${coul}">${pli(`biblio-fam-${nomF}`, false, nomF, () => cs.map(c => h`<h4 class="sous-cat">${c} <span class="petit">${tous.filter(x => x.categorie === c).length}</span></h4><div class="liste">${tous.filter(x => x.categorie === c).map(item)}</div>`), { resume: String(n), classe: "carte", toujours: !!fs })}</div>`; })}`;
 }
 // Étiquette de niveau : même forme partout (exercices, fiches)
 export const etiquetteNiveau = n => n ? h`<span class="niv-tag niv-${sansAccent(n).slice(0, 3)}">${n}</span>` : "";
@@ -194,8 +204,8 @@ function textesAide(ctx) {
       <p><b>8. Un objectif, mesurable.</b> Un feu vert dit quand c'est atteint (essais, taux, cotations différentes), plus un garde-fou douleur.</p>
       <p><b>9. Noter et ajuster.</b> Effort au-dessus de la cible deux fois de suite : alléger. Doigt à 2/10 : ni objectif ni dévers ; à 3/10 : voir un professionnel. Forme « pas top » : volume facile. Une séance manquée ne se rattrape pas.</p>
       <p><b>Profils.</b> Débutant, Intermédiaire, Avancé ne changent que les valeurs proposées (essais, volume, suspensions) : tout reste modifiable. À l'étape Séances, tu peux retirer, remplacer ou ajouter des exercices par type de séance, et choisir la consigne de chaque semaine.</p>`,
-    progres: h`<p>En haut, quatre tuiles : Niveau, Feux verts, Cette semaine (temps grimpé sur le temps prévu), Projets ; puis le conseil en une ligne (un appui ouvre la section dont il parle). « À ce rythme… » n'apparaît qu'après 4 semaines de programme, quand il y a de quoi estimer.</p>
-      <p>Dessous, trois onglets reliés à leur panneau, chacun avec sa couleur (l'app retient le dernier ; glisse à gauche ou à droite sur le panneau pour passer de l'un à l'autre) : <b>Niveau</b> (niveau consolidé et sa courbe, feux verts, projets, meilleures cotations), <b>Semaine</b> (la forme, la charge, à travailler, la prochaine séance dure), <b>Corps</b> (douleurs et signalements, mesures). Toucher une tuile ouvre le bon onglet. ⓘ explique chaque calcul. Toucher un projet ouvre la fiche de la voie.</p>`,
+    progres: h`<p>En haut, quatre tuiles : Niveau, Feux verts, Cette semaine (temps grimpé sur le temps prévu), Projets ; puis « Mon objectif » (l'objectif de saison et sa jauge) et le conseil en une ligne (un appui ouvre la section dont il parle). « À ce rythme… » n'apparaît qu'après 4 semaines de programme, quand il y a de quoi estimer.</p>
+      <p>Dessous, quatre onglets reliés à leur panneau, chacun avec sa couleur (l'app retient le dernier ; glisse à gauche ou à droite sur le panneau pour passer de l'un à l'autre) : <b>Niveau</b> (niveau consolidé et sa courbe, feux verts, projets, meilleures cotations), <b>Semaine</b> (la forme, la charge, à travailler, la prochaine séance dure), <b>Corps</b> (douleurs et signalements, mesures), <b>Historique</b> (Mois : bilan comparé au mois d'avant, pyramide, jalons, exercices faits, journal, export CSV du mois ; Année : bilan sur 12 mois, niveau par mois, calendrier, réussite par inclinaison, douleurs, mesures). Toucher une tuile ouvre le bon onglet. ⓘ explique chaque calcul. Toucher un projet ouvre la fiche de la voie.</p>`,
     salles: h`<p><b>Une salle</b> garde ses voies par secteur, leur couleur, leur niveau et ton historique sur chacune. Sur le mur, « Échelle de la salle » montre les équivalences ; partout, une cotation s'écrit « salle · ≈ app » (en séance, les cibles « bloc 5 » deviennent « 3 · ≈ 5 » dans une salle qui a sa propre échelle). Façon de coter : comme l'app, ses propres niveaux, par couleurs, ou aucune.</p>
       <p><b>Le mur.</b> En haut, une barre collée : + Voie (ou + Bloc), + Secteur, Échelle (les équivalences, dans une fenêtre) ; puis les filtres : Voies | Blocs (salle mixte) et ✓ | ✗ | ○ (réussis, projets, jamais essayés, avec leur nombre) — rien d'allumé = tout, un second appui éteint —, Caractéristique. Les filtres actifs s'affichent en étiquettes ✕. « En bref » compte réussis, projets et jamais essayés ; chaque bâton est en trois parties (plein, hachuré, clair : voir la légende) et se touche pour ne voir que ce niveau. Sur les tuiles : ✓ réussie, ✗ projet. Déplacer : appui long ½ s sur une tuile. Sélectionner plusieurs voies, ajouter plusieurs voies (par niveau ou une par une), démontées : Options (Options ne reprend jamais un bouton déjà sur la page).</p>
       <p><b>Couleurs.</b> 12 couleurs de base ; appui long sur une couleur pour ses nuances.</p>
@@ -257,7 +267,7 @@ const cotationVide = () => ({ Voie: { mode: "standard", liste: [] }, Bloc: { mod
 export const actions = {
   ouvrirVue: (ctx, d) => ctx.ouvrir(d.vue),
   csvNotes: ctx => { ctx.state.filtre.csvSansNotes = !ctx.state.filtre.csvSansNotes; ctx.rendre(); },
-  exporterCSV: async ctx => { try { const m = await import("../csv.js"), fichiers = m.tables({ programme: ctx.programme, doc: ctx.doc, aujourdhui: ctx.aujourdhui(), dateDebut: ctx.doc.reglages.dateDebut || ctx.data.dateDebut, notes: !ctx.state.filtre.csvSansNotes });
+  exporterCSV: async ctx => { try { const m = await import("../csv.js"), fichiers = m.tables({ programme: ctx.programme, doc: ctx.doc, aujourdhui: ctx.aujourdhui(), dateDebut: ctx.doc.reglages.dateDebut || ctx.data.dateDebut, notes: !ctx.state.filtre.csvSansNotes, exercices: ctx.data.exercices, faits: ctx.faitsExos });
       if (await m.partagerZip(m.zip(fichiers), m.nomZip(ctx.aujourdhui()))) ctx.toast("Export pour analyse prêt"); } catch (e) { console.error(e); ctx.toast(`Export CSV impossible : ${e.message}`); } },
   ouvrirAide: (ctx, d) => { ctx.state.filtre.aide = d.k; forcerOuvert(`aide-${d.k}`); if (ctx.state.vue !== "aide") ctx.ouvrir("aide"); else ctx.rendre(); },
   aideRecherche: (ctx, d, el) => { ctx.state.filtre.aideRecherche = el.value; const z = document.getElementById("aide-liste"); if (z) z.innerHTML = String(listeAide(ctx, el.value)); },
@@ -286,6 +296,7 @@ export const actions = {
   niveauExo: (ctx, d) => { ctx.state.filtre.niveauExo = d.valeur; ctx.rendre(); },
   niveauExoListe: (ctx, d, el) => { ctx.state.filtre.niveauExo = el.value; ctx.rendre(); },
   disciplineExoListe: (ctx, d, el) => { ctx.state.filtre.disciplineExo = el.value; ctx.rendre(); },
+  suiviExoSeg: (ctx, d) => { ctx.state.filtre.suiviExo = ctx.state.filtre.suiviExo === d.valeur ? "" : d.valeur; ctx.rendre(); },
   afficherExoSeg: (ctx, d) => { ctx.state.filtre.afficherExo = d.valeur || ""; ctx.rendre(); },
   afficherExo: (ctx, d, el) => { ctx.state.filtre.afficherExo = el ? el.value : ""; ctx.rendre(); },
   ficheRoutine: (ctx, d) => ctx.ouvrirModal({ type: "ficheRoutine", nom: d.nom, precedent: ctx.state.modal }),
@@ -297,7 +308,7 @@ export const actions = {
     ctx.ouvrirModal({ type: "menuEcran", titre: sl.nom, items: [{ label: "Ouvrir le mur", act: "salleOuvrir", data: { id: sl.id } }, { label: "✎ Modifier la salle", act: "salleEditer", data: { id: sl.id } },
       { label: `+ Ajouter plusieurs ${mot}…`, act: "salleOutil", data: { id: sl.id, outil: "ajoutPlusieursOuvrir" } }] }); },
   salleOutil: (ctx, d) => { ctx.ouvrir("salle", { salleId: d.id }); ctx.agir(d.outil); },
-  biblioFiltresRaz: ctx => { Object.assign(ctx.state.filtre, { niveauExo: "", disciplineExo: "", afficherExo: "", biblio: "" }); ctx.rendre(); },
+  biblioFiltresRaz: ctx => { Object.assign(ctx.state.filtre, { niveauExo: "", disciplineExo: "", afficherExo: "", biblio: "", suiviExo: "" }); ctx.rendre(); },
   salleNouvelle: ctx => ctx.ouvrirModal({ type: "salle", nom: "", typeSalle: "Bloc et voie", cotation: cotationVide(), noms: [] }),
   salleEditer: (ctx, d) => { const s = ctx.doc.salles.find(x => x.id === ((d && d.id) || ctx.state.salleId)); ctx.ouvrirModal({ type: "salle", id: s.id, nom: s.nom, typeSalle: s.type, cotation: JSON.parse(JSON.stringify(s.cotation || cotationVide())) }); },
   passageAncienOuvrir: ctx => ctx.ouvrirModal({ type: "passageAncien", date: ctx.aujourdhui(), dateInconnue: false, disc: "Voie", cot: "", chiffre: "", profil: "Vertical", res: "", n: 1, couleur: "", nom: "", salle: "" }),

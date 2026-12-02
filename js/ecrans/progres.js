@@ -4,6 +4,7 @@ import { court, semaineDe, ecartJours, hm } from "../dates.js";
 import { etapesSeance, dureeSeance, etatSeance } from "../programme.js";
 import { dureeMinutes } from "../analyse.js";
 import { hexDe, salleDe, salleReference, cotSalleDe } from "../salles.js";
+import { rendreHistorique, ligneObjectif, actions as ACTIONS_HIST } from "./hist.js";
 
 const FORME = { vert: "Bonne forme", orange: "Forme moyenne", rouge: "Forme basse" };
 const barre = (val, max, classe = "") => h`<span class="barre ${classe}"><span style="width:${max ? Math.min(100, val / max * 100) : 0}%"></span></span>`;
@@ -65,7 +66,7 @@ export function rendre(ctx) {
   const alerteForme = B.formeJour && B.formeJour.forme !== "vert" && soutenu ? `Forme ${B.formeJour.forme === "rouge" ? "basse" : "moyenne"} : passe l'autre sport soutenu de ${soutenu.jour.toLowerCase()} en facile, ou reporte-le.` : "";
   // R19 (8.41) : le conseil en une ligne, qui ouvre la section dont il parle ; la forme, la vigilance et la prochaine séance dure vont dans l'onglet Semaine
   const S = {};
-  out = h`${out}<button class="ligne-conseil" data-act="pgOuvrir" data-cle="${(conseil && SECTION[String(conseil.cle).replace(/-.*/, "")]) || "pg-travailler"}"><span class="lc-ico">${ico("ampoule")}</span><span class="lc-txt">${conseil ? conseil.texte : "Pas encore de conseil : grimpe, note deux ou trois voies, et reviens."}</span><span class="lc-go">›</span></button>`;
+  out = h`${out}${ligneObjectif(ctx)}<button class="ligne-conseil" data-act="pgOuvrir" data-cle="${(conseil && SECTION[String(conseil.cle).replace(/-.*/, "")]) || "pg-travailler"}"><span class="lc-ico">${ico("ampoule")}</span><span class="lc-txt">${conseil ? conseil.texte : "Pas encore de conseil : grimpe, note deux ou trois voies, et reviens."}</span><span class="lc-go">›</span></button>`;
   S.forme = h`<div class="carte compacte ligne-forme forme-${B.formeJour ? B.formeJour.forme : "aucune"}"><div class="ligne-res"><span>Forme</span><b>${B.formeJour ? h`<span class="point ${B.formeJour.forme}"></span>${FORME[B.formeJour.forme]} <span class="petit">(${court(B.formeJour.date)})</span>` : h`<span class="petit">pas encore notée</span>`}</b></div>
     ${B.vigilance.filter(v => v.niveau !== "vert").map(v => h`<div class="vig ${v.niveau}">${v.texte}</div>`)}
     ${si(alerteForme, () => h`<p class="cc-forme">${alerteForme}</p>`)}
@@ -111,6 +112,7 @@ export function rendre(ctx) {
   // R19 (8.41) : trois onglets sous le tableau de bord ; le dernier utilisé est retenu
   const o = ongletActif(), corps = o === "semaine" ? h`${S.forme || ""}${S.charge || ""}${S.travailler || ""}`
     : o === "corps" ? h`${S.douleurs || ""}${S.mesures || ecranVide("regle", "Pas encore de mesures.", h`<button class="petit-btn" data-act="mesuresOuvrir" data-w="${semaineDe(ctx.doc.reglages.dateDebut || ctx.data.dateDebut, ctx.aujourdhui())}">+ Mesures de cette semaine</button>`)}`
+    : o === "historique" ? rendreHistorique(ctx)
     : h`${S.niveau || ""}${S.feux || ""}${S.projets || ""}${S.meilleures || ""}`;
   // R40 (8.42) : de vrais onglets — une barre commune, l'onglet choisi s'ouvre sur un panneau encadré de sa couleur (Niveau bleu,
   // Semaine violet, Corps rouge), une icône chacun, un compteur quand il y a quelque chose à voir ; on glisse pour changer d'onglet
@@ -119,13 +121,14 @@ export function rendre(ctx) {
     <div class="pg-panneau pg-o-${o}" role="tabpanel" data-glisser-onglets="1">${corps}</div>`;
   return { html: out, titre: h`<b>Progrès</b>` };
 }
-const ONGLETS = [["niveau", "Niveau", "progres"], ["semaine", "Semaine", "repos"], ["corps", "Corps", "alerte"]];
+const ONGLETS = [["niveau", "Niveau", "progres"], ["semaine", "Semaine", "repos"], ["corps", "Corps", "alerte"], ["historique", "Historique", "calendrier"]];      // 8.47 : 4e onglet
 const ONGLET_DE_SECTION = { "pg-niveau": "niveau", "pg-niveau-detail": "niveau", "pg-feux": "niveau", "pg-projets": "niveau", "pg-meilleures": "niveau", "pg-charge": "semaine", "pg-travailler": "semaine", "pg-douleurs": "corps", "pg-signalements": "corps", "pg-mesures": "corps" };
 const CLE_ONGLET = "grimpe-progres-onglet";
 let ongletMemoire = null;
 function ongletActif() { if (ongletMemoire) return ongletMemoire; let o = null; try { o = localStorage.getItem(CLE_ONGLET); } catch { /* ignore */ } return (ongletMemoire = ONGLETS.some(([k]) => k === o) ? o : "niveau"); }
 function choisirOnglet(o) { ongletMemoire = o; try { localStorage.setItem(CLE_ONGLET, o); } catch { /* ignore */ } }
 export const actions = {
+  ...ACTIONS_HIST,
   feuCoche: (ctx, d) => ctx.modifier("feu coché", x => { const b = (x.blocs || []).find(y => y.id === d.bloc); if (!b) return; b.coches = b.coches || {}; if (b.coches[d.cle]) delete b.coches[d.cle]; else b.coches[d.cle] = true; }),
   // Un projet → sa fiche de voie (historique, ajouter, corriger)
   projetOuvrir: (ctx, d) => { const sl = salleDe(ctx.doc, d.salle) || ctx.doc.salles.find(x => x.voies.some(v => v.id === d.id)); const v = sl && sl.voies.find(x => x.id === d.id);

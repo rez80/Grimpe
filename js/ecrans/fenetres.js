@@ -7,6 +7,7 @@ import { discipline, etapesSeance, nouvelId, idsAPauser, opsCopieSeance, opsCopi
 import { RES_LABEL, resLabel, choixResultat, refPassage, ajouterTentative, cleRattachement, fenetreNoter, actions as ACTIONS_SEANCE } from "./seance.js";
 import { court, semaineDe, nomJour, ajouterJours, mmss, duree as dureeTexte } from "../dates.js";
 import { verifierImport, lireTexte } from "../export.js";
+import { ETATS, suiviExo, choisirEtat, faitAujourdhui, retirerJour, PROPOSER_MAITRISE } from "../suivi.js";
 import { cotesSalleProches, salleDe, couleursDe, hexDe, texteSur, cotationDe, cotApp, nouvelleVoie, voieExistante, tentativeDe, libelleVoie, secteurDe, renouveler, profilHabituel, inclinaisonSecteur, categorieInclinaison, FONDS_SALLE, fondSalle, ranger, PALETTE, CARACTERISTIQUES, salleParDefautPour, retenirSalle, sallesPour, passagesDe, supprimerVoies, dupliquerVoie, deplacerVoieSalle, deplacerSecteur, supprimerSecteur, supprimerSalle, renommerCouleur, supprimerCouleur, voiesDeCouleur, cotSalleDe, deuxCot } from "../salles.js";
 import { parVoie, tentatives as toutesTentatives, causePrincipale, essaisPrecedents, essaisAvantReussite, dejaReussie, AISANCES } from "../analyse.js";
 import * as editeur from "./editeur.js";
@@ -30,6 +31,16 @@ export const pastilles = (ctx, act, actuel, salle, data = {}) => { const attrs =
       return h`<button data-act="${act}" data-valeur="${n ? n[0] : b.nom}" ${attrs} data-base="${b.nom}" class="pastille ${n ? "choisi" : ""} ${b.nuances.length > 1 ? "a-nuances" : ""}" style="background:${hex}" aria-label="${n ? n[0] : b.nom}" title="${n ? n[0] : b.nom}"></button>`; })}
     ${((salle && salle.couleurs) || []).map(c => h`<button data-act="${act}" data-valeur="${c.nom}" ${attrs} class="pastille ${actuel === c.nom ? "choisi" : ""}" style="background:${c.hex}" aria-label="${c.nom}" title="${c.nom}"></button>`)}</div>
     ${actuel ? h`<p class="petit nom-couleur">${actuel}</p>` : h`<p class="petit nom-couleur">Appui long sur une couleur : ses nuances.</p>`}`; };
+// N13 (8.47) : « Mon suivi » en tête de la fiche : 4 états, « + Fait aujourd'hui », combien de fois et quand
+function suiviFiche(ctx, x) {
+  const s = suiviExo(x.nom, ctx.doc, ctx.faitsExos), j = ctx.aujourdhui(), auj = s.dates.includes(j), manuel = (((ctx.doc.exosSuivi || {})[x.nom] || {}).dates || []).includes(j);
+  return h`<div class="suivi-exo"><div class="suivi-tete"><b>Mon suivi</b><span class="petit">${s.fois ? `fait ${s.fois} fois · dernière fois le ${jourMoisLong(s.derniere)}` : "pas encore fait"}</span></div>
+    <div class="segment suivi-etats">${ETATS.map(([k, l]) => h`<button data-act="exoEtat" data-valeur="${k}" class="${s.etat === k ? "choisi" : ""}" aria-pressed="${s.etat === k ? "true" : "false"}">${l}</button>`)}</div>
+    ${si(s.proposerMaitrise, h`<p class="petit">Fait ${PROPOSER_MAITRISE} fois ou plus : maîtrisé ? C'est toi qui décides.</p>`)}
+    <button class="${auj ? "" : "principal"} suivi-fait" data-act="exoFait" ${auj && !manuel ? "disabled" : ""}>${auj ? "✓ Fait aujourd'hui" : "+ Fait aujourd'hui"}</button>
+    <p class="petit">Compté aussi quand tu fais ✓ Fait sur son étape en séance guidée, pas quand tu notes seulement tes voies.</p></div>`;
+}
+const jourMoisLong = iso => iso ? `${+iso.slice(8, 10)} ${["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][+iso.slice(5, 7) - 1]}` : "";
 const actionsBas = (ok = "Enregistrer", actOk = "mOk", desactive = false) => h`<div class="actions"><button data-act="mFermer">Annuler</button><button class="principal" data-act="${actOk}" ${desactive ? "disabled" : ""}>${ok}</button></div>`;
 // Sélecteur de cotation : chiffre puis lettre ; un deuxième appui efface
 export function selecteurCot(ctx, disc, actuel, champ = "cot") {
@@ -204,11 +215,21 @@ export function rendre(ctx) {
         <div class="grille">${presentes.map(c => h`<div class="grille-ligne"><b>${deuxCot(salleB, gd, "", c)}</b>${["ok", "ko"].map(r => h`<span class="compteur"><button data-act="mGrille" data-k="${cle(c, r)}" data-pas="-1">−</button><span>${M.grille[cle(c, r)] || 0} ${r === "ok" ? "✓" : "✗"}</span><button data-act="mGrille" data-k="${cle(c, r)}" data-pas="1">+</button></span>`)}</div>`)}
         <button class="fiche-ligne" data-act="mPlier" data-k="autresCots"><span>+ Cote</span><span class="val">${M.autresCots ? "▾" : "›"}</span></button>
         ${si(M.autresCots, () => h`<div class="fiche-contenu"><div class="choix compact">${cots.filter(c => !presentes.includes(c)).map(c => h`<button data-act="mGrille" data-k="${cle(c, "ok")}" data-pas="1">${deuxCot(salleB, gd, "", c)}</button>`)}</div></div>`)}</div>`)}
-      <button class="fiche-ligne" data-act="mPlier" data-k="details"><span>Heures, notes</span><span class="val">${M.hDebut} → ${M.hFin}${dureeHeures(M) != null ? ` · ${dureeHeures(M)} min` : ""} ${M.details ? "▾" : "›"}</span></button>
-      ${si(M.details, () => h`<div class="fiche-contenu"><div class="ed-rangee"><label class="champ">Début</label><input type="time" data-champ="hDebut" value="${M.hDebut}"><label class="champ">Fin</label><input type="time" data-champ="hFin" value="${M.hFin}"></div><label class="champ">Notes</label><textarea data-champ="notes" rows="3">${M.notes}</textarea></div>`)}
+      <label class="champ">Ce que j'ai appris <span class="petit">(facultatif · relu dans Progrès › Historique)</span></label><textarea data-champ="notes" rows="2" placeholder="Une phrase : un geste, une sensation, une idée">${M.notes}</textarea>
+      <button class="fiche-ligne" data-act="mPlier" data-k="details"><span>Heures</span><span class="val">${M.hDebut} → ${M.hFin}${dureeHeures(M) != null ? ` · ${dureeHeures(M)} min` : ""} ${M.details ? "▾" : "›"}</span></button>
+      ${si(M.details, () => h`<div class="fiche-contenu"><div class="ed-rangee"><label class="champ">Début</label><input type="time" data-champ="hDebut" value="${M.hDebut}"><label class="champ">Fin</label><input type="time" data-champ="hFin" value="${M.hFin}"></div></div>`)}
       ${actionsBas(sa.fin ? "Enregistrer" : "Terminer la séance", "bilanOk", M.effort === "")}`; }
 
     case "preciser": return fenetrePreciser(ctx, M, s, sa);
+    // N10 (8.47) : l'objectif de saison — un texte, et (facultatif) la discipline, la cotation et la date visées
+    case "objectif": return h`<h2>Objectif de saison</h2>
+      <label class="champ">En quelques mots <span class="petit">(facultatif)</span></label><input type="text" data-champ="texte" value="${M.texte}" placeholder="Le 6A+ en bloc avant l'été">
+      <label class="champ">Discipline</label>${choix("mChamp", ["Bloc", "Voie"], M.disc, { data: { champ: "disc" } })}
+      <label class="champ">Cotation visée <span class="petit">(pour suivre l'avancement)</span></label>${selecteurCot(ctx, M.disc, M.cot)}
+      <label class="champ">D'ici le <span class="petit">(facultatif)</span></label><input type="date" data-champ="date" value="${M.date}">
+      <p class="petit">L'avancement : ta réussite sur cette cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé.</p>
+      ${si(M.existe, h`<button class="lien rouge-txt" data-act="objectifEffacer">Retirer l'objectif</button>`)}
+      ${actionsBas("Enregistrer", "objectifOk")}`;
 
     case "menu": return h`<h2>${court(sa.dateReelle || s.date)} · ${nomSeance(s, sa)}</h2><div class="menu">
       ${si(!M.surPage, h`<button data-act="menuBilan">${ico("seance")} Bilan / terminer</button>`)}<button data-act="menuEditer">${ico("crayon")} Modifier le plan</button><button data-act="menuDeplacer">${ico("calendrier")} Déplacer</button><button data-act="menuCopier">${ico("copier")} Copier vers une autre date</button>
@@ -244,6 +265,7 @@ export function rendre(ctx) {
       const pasEncore = x.depuis && +x.semaine > wNow;
       return h`<h2>${x.nom}</h2><p class="petit"><span class="cat-chip" style="--cat:${couleurCategorie(x.categorie)}">${x.categorie}</span> ${etiquetteNiveau(x.niveau)}${x.discipline ? " · " + x.discipline : ""}${+x.duree > 0 ? ` · ≈ ${x.duree} min` : ""}</p>
       ${si(x.depuis, () => h`<p class="petit fiche-depuis">À partir de : <b>${x.depuis}</b>${pasEncore ? h` <span class="badge-pas-encore">pas encore</span>` : ""}</p>`)}
+      ${suiviFiche(ctx, x)}
       ${si(x.but, h`<p><b>But.</b> ${x.but}</p>`)}<ol>${x.comment.split("\n").filter(Boolean).map(l => h`<li>${l}</li>`)}</ol>
       ${si(x.erreurs, h`<p><b>Erreurs fréquentes.</b> ${x.erreurs}</p>`)}${si(x.facile, h`<p><b>Plus facile.</b> ${x.facile}</p>`)}${si(x.difficile, h`<p><b>Plus difficile.</b> ${x.difficile}</p>`)}${si(x.securite, h`<p class="securite">${ico("bouclier")} ${x.securite}</p>`)}
       ${si(suite >= 0, () => h`<button class="fiche-ensuite" data-act="ficheExo" data-k="${suite}"><span>Ensuite : <b>${x.ensuite}</b></span><span aria-hidden="true">›</span></button>`)}
@@ -440,6 +462,15 @@ export const actions = {
   menuReprendre: ctx => { const m = M(ctx); ctx.fermerModal(); ctx.modifierSeance(m.seanceId, "reprise", sa => { delete sa.fin; }); ctx.rendre(); },
   mFermer: ctx => { const p = ctx.state.modal && ctx.state.modal.precedent; p ? ctx.ouvrirModal(p) : ctx.fermerModal(); },
   ficheExo: (ctx, d) => ctx.ouvrirModal({ type: "ficheExo", k: d.k, precedent: ctx.state.modal }),
+  // N13 (8.47) : l'état d'un exercice (un second appui sur l'état choisi revient au calcul automatique) et « + Fait aujourd'hui »
+  exoEtat: (ctx, d) => { const nom = ctx.data.exercices[+M(ctx).k].nom, actuel = ((ctx.doc.exosSuivi || {})[nom] || {}).etat || "";
+    ctx.modifier("état de l'exercice", doc => choisirEtat(doc, nom, actuel === d.valeur ? "" : d.valeur)); ctx.rendre(); },
+  exoFait: ctx => { const nom = ctx.data.exercices[+M(ctx).k].nom, j = ctx.aujourdhui(), manuel = (((ctx.doc.exosSuivi || {})[nom] || {}).dates || []).includes(j);
+    ctx.modifier(manuel ? "exercice : pas fait aujourd'hui" : "exercice fait", doc => manuel ? retirerJour(doc, nom, j) : faitAujourdhui(doc, nom, j)); ctx.rendre(); },
+  objectifOk: ctx => { const m = M(ctx); if (!String(m.texte || "").trim() && !m.cot) return ctx.toast("Écris ton objectif ou choisis une cotation.");
+    const o = { texte: String(m.texte || "").trim(), disc: m.disc, cot: m.cot || "", date: m.date || "" };
+    ctx.modifier("objectif de saison", doc => { doc.objectif = o; }); ctx.fermerModal(); },
+  objectifEffacer: ctx => { ctx.modifier("objectif retiré", doc => { doc.objectif = null; }); ctx.fermerModal(); },
   collerOk: ctx => { try { const v = verifierImport(lireTexte(M(ctx).texte || ""), ctx.data); ctx.ouvrirModal({ type: "import", ...v, source: "texte collé" }); } catch (e) { ctx.toast(e.message); } },
   mListe: (ctx, d, el) => { const m = M(ctx); m[d.champ] = el.value; m.section = "";
     if (m.type === "passageAncien" && d.champ === "salle") m.cotSalle = m.cot ? cotSalleDe(salleDe(ctx.doc, m.salle), m.disc, m.cot).split(" / ")[0] || "" : "";     // l'autre salle : sa cotation à elle

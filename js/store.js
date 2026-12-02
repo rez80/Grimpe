@@ -13,7 +13,7 @@
 //   store.restaurationAnnulable / annulerRestauration()  revenir au document d'avant la dernière restauration (A2)
 //   store.abonner(fn)                                  fn(doc, libellé) après chaque changement
 
-export const VERSION_DOC = 7;
+export const VERSION_DOC = 8;
 
 export const documentVide = () => ({
   version: VERSION_DOC,
@@ -32,6 +32,8 @@ export const documentVide = () => ({
   passagesAnciens: [],               // tentatives faites sans l'app : { id, date, disc, cot, profil, res, couleur, nom, salle }
   feuxVus: {},                       // feu vert → date à laquelle la carte « feu vert ! » a été vue
   favoris: [],
+  objectif: null,                    // 8.47 (N10) : objectif de saison { texte, disc, cot, date }
+  exosSuivi: {},                     // 8.47 (N13) : nom d'exercice → { etat, dates: [] } (ce que Red règle dans la fiche)
   dernierExport: null, derniereSync: null,
 });
 
@@ -49,6 +51,8 @@ export const MIGRATIONS = {
   // 3 → 4 : les blocs construits dans l'app (assistant « Construire un bloc »)
   3: doc => { doc.blocs = doc.blocs || []; },
   4: doc => { doc.exos = doc.exos || []; },
+  // 7 → 8 (8.47) : objectif de saison et suivi des exercices
+  7: doc => { if (doc.objectif === undefined) doc.objectif = null; doc.exosSuivi = doc.exosSuivi || {}; },
   // 8.20 : un exercice ajouté aux séances voie était aussi recopié avant « ## Voie » ; ces blocs sont régénérés au démarrage (app.js)
   6: doc => { for (const b of doc.blocs || []) if (b.plan) b.aRegenerer = true; },       // 8.22 : plan B avec équivalents bloc, séances bonus au choix : tous les blocs construits sont réécrits
   5: doc => { for (const b of doc.blocs || []) if (b.plan && b.plan.exos && Object.values(b.plan.exos.ajouts || {}).some(l => l && l.length)) b.aRegenerer = true; },
