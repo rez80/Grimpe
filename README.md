@@ -1,4 +1,4 @@
-# Grimpe 8.42 — l'app d'escalade
+# Grimpe 8.43 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -22,18 +22,14 @@ En bas : **Programme · Salles · Progrès · Plus**.
 
 ### Programme
 
-- **En haut, toujours visibles** : « Cette semaine » (déplie la semaine en cours), « Prochaine » (la prochaine séance, ouverte directement) et « + Séance », trois boutons de même forme.
-- **Les cartes du haut**, quand il y a lieu :
-  - la séance d'hier pas encore réglée (Faite → bilan, Sautée, Plus tard) ;
-  - « À préciser », pour une séance « Noter seulement » à compléter ;
-  - « N séances depuis ta dernière sauvegarde » ;
-  - le bilan de fin de bloc, avec « Construire le bloc suivant » ;
-  - « Aujourd'hui » : la ou les séances du jour, teintées de la couleur de leur activité.
-- **Les blocs d'entraînement** (B1, B2…) sont des cartes. Le bloc en cours est mis en évidence (en-tête ocre, « en cours », une jauge « 6 / 24 séances ») et toujours ouvert en arrivant. « Avant » et « Après » l'encadrent : un bloc terminé (✓, fond gris, ses feux verts) ou à venir (« dès le… », pointillés) tient sur une ligne.
+- **En haut, « Aujourd'hui · date »** :
+  - **« ⚠ N à régler »**, une ligne qui réunit tout ce qui attend une réponse : la séance d'hier, les séances sans nouvelles, « À préciser » (séance « Noter seulement » à compléter), la sauvegarde, le bloc refait, le bilan de fin de bloc, les mesures du week-end. Un appui ouvre une fenêtre avec chaque carte et ses boutons. Si tu n'as jamais sauvegardé, ou plus depuis 7 jours, la carte de sauvegarde reste en entier sur la page ;
+  - **la carte du jour** : la ou les séances du jour, teintées de la couleur de leur activité, avec « Commencer » et « Noter seulement » tant qu'elles ne sont pas commencées ; dessous, « Ensuite : » la prochaine séance.
+- **« Ton programme »**, sous un titre et sur un panneau beige : les blocs d'entraînement (B1, B2…). Le bloc en cours est une carte ocre (« en cours », une jauge « 6 / 24 séances » en violet foncé), toujours ouverte en arrivant. Un bloc terminé (✓, ses feux verts) ou à venir (« dès le… », pointillés) tient sur une ligne.
 - **Dans un bloc, une ligne de temps** : ✓ semaine passée (atténuée, avec son résultat, et « ? 2 » s'il reste des séances sans nouvelles), ● semaine en cours (dépliée), ○ semaine à venir (sa date). L'étiquette de chaque semaine prend la couleur de sa phase (Base bleu, Construction ocre, Respiration vert, Réalisation rouge, Décharge gris).
-- **Une semaine dépliée** : son bilan, « À faire » (séances passées sans nouvelles, mesures du week-end) et la bande des jours. Sous chaque séance : sa durée (réelle si faite), le résultat (réussis/total), « bonus » ou « déplacée ». Un appui ouvre la séance, un appui long son menu. La semaine en cours est teintée, le jour du jour encadré.
+- **Une semaine dépliée** : son bilan et la bande des jours. Sous chaque séance : sa durée (réelle si faite), le résultat (réussis/total), « bonus » ou « déplacée ». Un appui ouvre la séance, un appui long son menu. La semaine en cours est teintée, le jour du jour encadré.
 - **Le menu d'une séance** (appui long sur sa pastille) : bilan, modifier le plan, déplacer, copier vers une autre date, marquer sautée, effacer les saisies, supprimer une séance que tu as créée ou copiée.
-- **Options du Programme** : « Hors séance… » (passages faits sans séance), « Modifier une semaine… » (Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter), « Modifier un bloc… » (assistant, ou Retirer), « + Nouveau bloc (assistant) ».
+- **Options du Programme** : « + Séance », « Cette semaine » (déplie la semaine en cours), « Hors séance… » (passages faits sans séance), « Modifier une semaine… » (Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter), « Modifier un bloc… » (assistant, ou Retirer), « + Nouveau bloc (assistant) ».
 - **Repères d'état**, les mêmes partout : ✓ faite, ✗ sautée, ● en cours ou aujourd'hui, ? passée sans nouvelles.
 
 ### Construire un bloc (assistant)
