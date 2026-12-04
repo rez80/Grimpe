@@ -5,7 +5,8 @@ import { ficheDe } from "../bibliotheque.js";
 import { INFOS } from "../infos.js";
 import { discipline, etapesSeance, nouvelId, idsAPauser, opsCopieSeance, opsCopieSemaine, activiteAffichee, nomSeance } from "../programme.js";
 import { RES_LABEL, resLabel, choixResultat, refPassage, ajouterTentative, cleRattachement, fenetreNoter, actions as ACTIONS_SEANCE } from "./seance.js";
-import { court, semaineDe, nomJour, ajouterJours, mmss, duree as dureeTexte } from "../dates.js";
+import { court, semaineDe, nomJour, ajouterJours, mmss, hhmm, duree as dureeTexte } from "../dates.js";
+import { voiesEnPlace } from "../salles.js";
 import { verifierImport, lireTexte } from "../export.js";
 import { ETATS, suiviExo, choisirEtat, faitAujourdhui, retirerJour, PROPOSER_MAITRISE } from "../suivi.js";
 import { cotesSalleProches, salleDe, couleursDe, hexDe, texteSur, cotationDe, cotApp, nouvelleVoie, voieExistante, tentativeDe, libelleVoie, secteurDe, renouveler, profilHabituel, inclinaisonSecteur, categorieInclinaison, FONDS_SALLE, fondSalle, ranger, PALETTE, CARACTERISTIQUES, salleParDefautPour, retenirSalle, sallesPour, passagesDe, supprimerVoies, dupliquerVoie, deplacerVoieSalle, deplacerSecteur, supprimerSecteur, supprimerSalle, renommerCouleur, supprimerCouleur, voiesDeCouleur, cotSalleDe, deuxCot } from "../salles.js";
@@ -221,6 +222,11 @@ export function rendre(ctx) {
       ${actionsBas(sa.fin ? "Enregistrer" : "Terminer la séance", "bilanOk", M.effort === "")}`; }
 
     case "preciser": return fenetrePreciser(ctx, M, s, sa);
+    // 9 (8.48) : « + Autre exercice » dans la liste « À faire » : une fiche de la Bibliothèque, ajoutée à la liste du jour
+    case "choixExo": { const ex = ctx.data.exercices, cats = [...new Set(FAMILLES.flatMap(([, l]) => l)), ...new Set(ex.map(x => x.categorie))].filter((c, i, a) => a.indexOf(c) === i && ex.some(x => x.categorie === c));
+      return h`<h2>Ajouter un exercice</h2><p class="petit aide-1">Il s'ajoute à la liste du jour ; coché, il compte comme fait.</p>
+        <label class="champ">Exercice</label><select class="liste" data-act="mListe" data-champ="nom"><option value="">Choisir…</option>${cats.map(c => h`<optgroup label="${c}">${ex.filter(x => x.categorie === c).sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map(x => h`<option value="${x.nom}" ${M.nom === x.nom ? "selected" : ""}>${x.nom}</option>`)}</optgroup>`)}</select>
+        ${actionsBas("Ajouter", "extraAjouter", !M.nom)}`; }
     // N10 (8.47) : l'objectif de saison — un texte, et (facultatif) la discipline, la cotation et la date visées
     case "objectif": return h`<h2>Objectif de saison</h2>
       <label class="champ">En quelques mots <span class="petit">(facultatif)</span></label><input type="text" data-champ="texte" value="${M.texte}" placeholder="Le 6A+ en bloc avant l'été">
@@ -559,6 +565,11 @@ export const actions = {
     // A18 (8.45) : plus de message « Aucune sauvegarde » par-dessus l'écran de fin ; la ligne de sauvegarde du Programme suffit
     ctx.synchroniser("fin de séance"); },
   // N1 : « À préciser »
+  precRelier: (ctx, d) => { const m = M(ctx), salle = salleDe(ctx.doc, d.salle), v = salle && salle.voies.find(x => x.id === d.id); if (!v) return;
+    ctx.modifierSeance(m.seanceId, "passage relié à une voie", sa => { const t = (sa.tentatives || [])[+d.i]; if (!t) return; const n = tentativeDe(v, salle);
+      for (const c of ["disc", "cot", "cotSalle", "profil", "couleur", "nom", "salle", "voieId"]) t[c] = n[c]; delete t.nouvelle; });
+    ctx.toast(`Relié à ${libelleVoie(v)}`, () => ctx.store.annuler()); ctx.rendre(); },
+  extraAjouter: ctx => { const m = M(ctx); if (!m.nom) return; ctx.modifierSeance(m.seanceId, "exercice ajouté à la liste", x => { x.extras = x.extras || []; if (!x.extras.some(e => e.nom === m.nom)) x.extras.push({ nom: m.nom, fait: false }); }); ctx.fermerModal(); ctx.rendre(); },
   precChoix: (ctx, d) => { const m = M(ctx), c = m.choix[d.k] = m.choix[d.k] || {}; const s = ctx.seance(m.seanceId), sa = ctx.saisie(m.seanceId);
     const g = reussitesAPreciser(ctx, s, sa).find(x => x.cle === d.k), t = g && sa.tentatives[g.l[0]], actuel = c[d.champ] !== undefined ? c[d.champ] : d.champ === "aisance" ? (t && t.aisance) || "" : commentDe({ style: t && t.style, essaisAvant: t && t.essaisAvant });
     c[d.champ] = actuel === d.valeur ? "" : d.valeur; ctx.rendre(); },
@@ -711,8 +722,13 @@ function fenetrePreciser(ctx, M, s, sa) {
     const t = sa.tentatives[g.l[0]]; return champ === "aisance" ? t.aisance || "" : commentDe({ style: t.style, essaisAvant: t.essaisAvant }); };
   const puces = (g, champ, l) => h`<div class="choix compact prec-choix">${l.map(([v, lib]) => h`<button data-act="precChoix" data-k="${g.cle}" data-champ="${champ}" data-valeur="${v}" class="${val(g, champ) === v ? "choisi" : ""}">${lib}</button>`)}</div>`;
   const pastille = t => h`<span class="pastille" style="background:${hexDe(ctx.doc, t.couleur, salleDe(ctx.doc, t.salle))}"></span>`;
+  // R66 (8.48) : les passages notés sans bloc précis, dans l'ordre de la séance avec leur heure ; d'abord les blocs les plus probables
+  const relier = aRelier(ctx, s, sa);
+  const blocRelier = !relier.length ? "" : h`<label class="champ">Relier à ${relier.every(x => x.t.disc === "Voie") ? "une voie" : "un bloc"} ? <span class="petit">(facultatif)</span></label><p class="petit aide-1">Dans l'ordre de la séance. D'abord : même cote, essayés ce jour-là, projets.</p>
+    ${relier.map(x => h`<div class="prec-relier"><div class="pr-tete"><span class="petit pr-heure">${x.t.t ? hhmm(x.t.t) : ""}</span><b>${libelleVoie(x.t)} · ${x.t.res === "ok" ? "✓" : x.t.res === "sec" ? `${x.t.sec || 1} sec` : "✗"}</b></div>
+      <div class="tuiles pr-tuiles">${x.sugg.map(v => h`<button class="tuile-voie" data-act="precRelier" data-i="${x.i}" data-id="${v.id}" data-salle="${x.salle.id}" style="background:${hexDe(ctx.doc, v.couleur, x.salle)};color:${texteSur(hexDe(ctx.doc, v.couleur, x.salle))}"><b>${v.cotSalle || v.cot}</b><span class="tuile-lieu">${(sec => sec ? (/^\d+$/.test(sec.nom) ? "S" + sec.nom : sec.nom) : (v.couleur || "").toLowerCase())(secteurDe(x.salle, v))}${x.auj.has(v.id) ? " · auj." : x.projets.has(v.id) ? " · projet" : ""}</span></button>`)}</div></div>`)}`;
   return h`<h2>À préciser · ${nomSeance(s, sa)}</h2><p class="petit">${court(sa.dateReelle || s.date)}${sa.debut ? ` · ${sa.fin ? `${Math.round((sa.duree || (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 60000))} min` : "en cours"}` : ""}. Tout est facultatif : ce que tu ne précises pas reste compté.</p>
-    ${G.length ? G.map(g => h`<div class="prec-reussite"><div class="prec-titre">${pastille(g.t)}<b>${libelleVoie(g.t)}${g.voie ? "" : h` · ${g.t.disc === "Bloc" ? "bloc déjà fait" : "voie déjà faite"}${g.l.length > 1 ? ` × ${g.l.length}` : ""}`}</b><span class="ok-coche">${"✓ ".repeat(Math.min(g.l.length, 5)).trim()}</span></div>
+    ${blocRelier}${G.length ? G.map(g => h`<div class="prec-reussite"><div class="prec-titre">${pastille(g.t)}<b>${libelleVoie(g.t)}${g.voie ? "" : h` · ${g.t.disc === "Bloc" ? "bloc déjà fait" : "voie déjà faite"}${g.l.length > 1 ? ` × ${g.l.length}` : ""}`}</b><span class="ok-coche">${"✓ ".repeat(Math.min(g.l.length, 5)).trim()}</span></div>
       ${si(g.voie && !g.repetition, () => h`<label class="champ">Comment ?</label>${puces(g, "comment", COMMENT_COURT)}`)}${si(g.repetition, h`<p class="petit">Déjà réussie avant : une répétition.</p>`)}
       <label class="champ">Aisance</label>${puces(g, "aisance", Object.entries(AISANCES))}</div>`) : h`<p class="petit">Aucune réussite notée aujourd'hui.</p>`}
     <label class="champ">Effort${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}${bornes("très facile", "maximal")}
@@ -720,6 +736,17 @@ function fenetrePreciser(ctx, M, s, sa) {
     ${si(M.apres > 0, () => liste("zone", ctx.data.zones.filter(z => z !== "Aucune"), M.zone, { label: "Zone", vide: "Choisir…" }))}
     <button class="fiche-ligne" data-act="precComplet"><span>Bilan complet</span><span class="val">›</span></button>
     <div class="actions"><button data-act="precPlusTard">Plus tard</button><button class="principal" data-act="precOk" ${M.effort === "" ? "disabled" : ""}>Terminer le bilan</button></div>`;
+}
+// R66 (8.48) : les passages sans voie précise qu'on peut relier à une voie de la salle (même cote), avec jusqu'à 4 propositions
+function aRelier(ctx, s, sa) {
+  const T = sa.tentatives || [], tous = toutesTentatives(ctx.programme, ctx.doc), auj = new Set(T.filter(t => t.voieId).map(t => t.voieId));
+  const out = [];
+  T.forEach((t, i) => { if (t.voieId || t.approx || !t.cot) return; const salle = salleDe(ctx.doc, t.salle); if (!salle) return;
+    const pv = parVoie(tous), projets = new Set(pv.filter(x => x.essais && !x.reussies).map(x => x.voieId));
+    const meme = voiesEnPlace(salle, t.disc).filter(v => String(v.cot || "") === String(t.cot) || (t.cotSalle && String(v.cotSalle || "") === String(t.cotSalle)));
+    const rangV = v => auj.has(v.id) ? 0 : projets.has(v.id) ? 1 : 2;
+    const sugg = meme.sort((a, b) => rangV(a) - rangV(b)).slice(0, 4); if (sugg.length) out.push({ t, i, salle, sugg, auj, projets }); });
+  return out.sort((a, b) => (a.t.t || 0) - (b.t.t || 0));
 }
 // Enregistre les précisions choisies (style et essais viennent de « Comment ? », comme après une réussite)
 function enregistrerPrecisions(ctx, M) {

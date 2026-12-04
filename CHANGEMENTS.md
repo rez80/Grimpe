@@ -2,6 +2,25 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.48 — séance légère : noter vite, compléter après
+- **Noter seulement** (séance accompagnée) :
+  - **Mes blocs du jour** : tes 3 derniers blocs ou voies, ✓ · ✗ pour un essai de plus en un appui (R65) ;
+  - **Je suis à :** le secteur où tu es ; ses tuiles s'affichent directement (R68) ;
+  - **une tuile se note sur place** : ✓ · sec · ✗ dessous, sans fenêtre ; juste après, 5 secondes de puces pour la cause, l'aisance ou le nombre de sec, à ignorer si tu veux (R64) ;
+  - plus aucun message après un passage (R69) ; boutons ✓ · ✗ d'au moins 40 px (R70) ;
+  - **« À faire · 2/7 › »** remplace « Plan › » : la liste du jour, sans quitter Noter seulement, sans étape en cours ni chrono ; un appui déplie, la case coche, dans l'ordre que tu veux ; une routine se déplie pour cocher ses exercices ; « + Autre exercice » ajoute une fiche de la Bibliothèque (R59, R60) ; la cote d'un exercice déplié passe en tête de l'écran Noter (R67).
+- **Suivi des exercices** : une étape cochée à la main en Noter seulement compte « faite », comme un exercice ajouté puis coché (Q5).
+- **À préciser** : un passage noté sans bloc précis se relie à un bloc de la salle, dans l'ordre de la séance avec l'heure, les blocs probables d'abord (R66).
+- **Séance guidée** :
+  - « Suivante › » devient **« Plus tard › »** : l'étape reste à faire ; après la dernière, le bouton propose les étapes laissées (« Laissée : 3 › ») ; **« Reprendre »** sur leur ligne (R61, R62) ;
+  - une routine se coche **dans l'ordre que tu veux** : le numéro de chaque sous-étape est une case (Q12) ;
+  - comme en Noter seulement : tuile notée sur place avec les puces, pas de message, boutons de 40 px.
+- **La frise** se lit sur toutes les activités : elle est posée sur un rail clair (le rouge « effort » disparaissait sur le bandeau Bloc) ; une étape faite est atténuée, avec ✓.
+- **« plus tard » / « sautée »** se lit à nouveau sur le panneau blanc du plan (il était blanc sur blanc).
+- **Programme** : dans le bloc en cours, les semaines passées se replient en une ligne « ✓ Semaines 1 à 5 » ; un appui les déplie.
+- **Réglages, Sauvegarde et Aide en couleurs**, comme la Bibliothèque : chaque section a sa teinte (prises parmi les couleurs de l'app), en clair et en sombre.
+- **Progrès › À travailler** : quand la cause d'échec la plus fréquente ne repose que sur un seul échec expliqué, l'app le dit.
+
 ## 8.47 — suivi sur des mois et une année, suivi des exercices
 - **Progrès › Historique** (nouvel onglet, ocre), puces Mois · Année et ‹ › pour changer de période :
   - **Mois** : bilan (séances faites sur prévues, temps d'escalade par discipline, essais, réussite) avec ▲ ▼ par rapport au mois d'avant (N7) ; pyramide des réussites des 3 derniers mois, bloc ou voie (N4) ; jalons calculés tout seuls (N5) ; exercices faits ; journal (N11) ; « Exporter le mois (CSV) » ;

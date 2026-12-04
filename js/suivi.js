@@ -3,7 +3,8 @@
 // Deux sources :
 //   - doc.exosSuivi[nom] = { etat, dates: [] } : ce que Red règle dans la fiche (état choisi, « + Fait aujourd'hui ») ;
 //   - les séances guidées : une étape cochée « ✓ Fait » (ou une sous-étape de routine faite) qui cite la fiche compte « fait » ce jour-là (Q1, choix de Red).
-//     « Noter seulement » et les voies notées ne comptent pas : on n'y fait pas forcément les exercices.
+//     8.48 (Q5) : en « Noter seulement », seules les étapes cochées à la main comptent (les passages n'y remplissent aucune étape) ;
+//     les exercices ajoutés à la liste du jour (« + Autre exercice », sa.extras) comptent une fois cochés.
 // L'état affiché : celui choisi par Red ; sans choix (ou « À découvrir ») et au moins une fois fait → « Essayé ». Jamais plus haut tout seul :
 // « Réussi » et « Maîtrisé », c'est Red qui décide (l'app propose « Maîtrisé ? » après 5 fois, sans rien changer).
 
@@ -15,6 +16,11 @@ const cle = nom => String(nom || "").trim().toLowerCase();
 const avecRonds = e => e.type === "action" && !e.grimpe && e.n > 1;
 const nbFait = (sa, e) => Math.max(0, (sa.faites || {})[e.k] || 0);
 const nbNotes = (sa, e) => (sa.tentatives || []).filter(t => t.k === e.k).length;
+// Q12 (8.48) : les sous-étapes faites d'une routine, dans n'importe quel ordre : sa.sousFaites[k] = [indices] ;
+// sans cette liste (séances d'avant la 8.48), les n premières (sa.sous[k] compte dans l'ordre)
+export function sousFaitesListe(sa, k, n) { const l = ((sa || {}).sousFaites || {})[k];
+  if (Array.isArray(l)) return [...new Set(l)].filter(i => i >= 0 && i < n).sort((a, b) => a - b);
+  return Array.from({ length: Math.min(n, ((sa || {}).sous || {})[k] || 0) }, (_, i) => i); }
 // Même règle que l'écran de séance (etapeFinie de seance.js)
 export const etapeFinie = (sa, e) => { const f = (sa.faites || {})[e.k]; if (f === -1) return false;
   return avecRonds(e) ? nbFait(sa, e) >= e.n : nbFait(sa, e) >= 1 || (!!e.grimpe && nbNotes(sa, e) >= e.n * Math.max(1, e.serie || 1)); };
@@ -32,14 +38,15 @@ export function fichesCitees(texte, nom, exercices) {
 export function faitsEnSeance(programme, doc, data, etapesDe) {
   const out = {}, ajouter = (nom, date) => { const l = out[nom] = out[nom] || []; if (!l.includes(date)) l.push(date); };
   for (const s of programme) {
-    const sa = (doc.seances || {})[s.id]; if (!sa || !sa.debut || sa.mode === "noter") continue;
+    const sa = (doc.seances || {})[s.id]; if (!sa || !sa.debut) continue;
     const date = sa.dateReelle || s.date; let etapes; try { etapes = etapesDe(s, sa); } catch { continue; }
     for (const e of etapes) {
       if (e.type === "routine") {
-        const sous = data.routines.filter(r => r.routine === e.nom), n = etapeFinie(sa, e) ? sous.length : Math.min(sous.length, (sa.sous || {})[e.k] || 0);
-        sous.slice(0, n).forEach(r => fichesCitees(r.quoi, r.etape, data.exercices).forEach(nom => ajouter(nom, date)));
+        const sous = data.routines.filter(r => r.routine === e.nom), faites = etapeFinie(sa, e) ? sous.map((_, i) => i) : sousFaitesListe(sa, e.k, sous.length);
+        faites.map(i => sous[i]).forEach(r => fichesCitees(r.quoi, r.etape, data.exercices).forEach(nom => ajouter(nom, date)));
       } else if (e.type === "action" && etapeFinie(sa, e)) (e.exos || []).forEach(x => fichesCitees("", x, data.exercices).forEach(nom => ajouter(nom, date)));
     }
+    for (const x of sa.extras || []) if (x.fait) fichesCitees("", x.nom, data.exercices).forEach(nom => ajouter(nom, date));
   }
   for (const l of Object.values(out)) l.sort();
   return out;

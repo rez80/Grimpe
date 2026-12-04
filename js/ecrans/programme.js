@@ -46,7 +46,16 @@ export function rendre(ctx) {
   out = h`${out}</div>`;
   state.arriveeProgramme = false;
   function contenuBloc(ph, construit) { let o = h``;
+    // 8.48 : dans le bloc en cours, les semaines passées (2 ou plus) se replient en une ligne « ✓ Semaines 1 à 5 » ; un appui les déplie.
+    // Les séances sans nouvelles (« ? 2 ») restent comptées sur cette ligne.
+    const passees = ph.semaines.filter(w => w < wNow), cleP = `sem-passees-${ph.id || ph.bloc || "p"}`, enCours = ph.semaines.includes(wNow);
+    const replier = enCours && passees.length >= 2 && !state.ouverts.has(cleP);
+    if (enCours && passees.length >= 2) {
+      const sP = P.filter(s => passees.includes(s.semaine) && !s.bonus), fP = sP.filter(s => ctx.saisie(s.id).fin).length, tP = sP.filter(s => etatSeance(s, ctx.saisie(s.id), auj) === "passee").length;
+      o = h`${o}<div class="semaine sem-passee sem-groupe"><span class="sem-point" aria-hidden="true">✓</span><button class="semaine-tete" data-act="plier" data-k="${cleP}" aria-expanded="${String(!replier)}"><span class="sem-nom"><b>Semaines ${passees[0]} à ${passees[passees.length - 1]}</b> <span class="petit">· ${fP}/${sP.length}</span></span><span class="sem-droite">${tP ? h`<span class="sem-trous" title="Séances sans nouvelles">? ${tP}</span>` : ""}<span class="pli-fleche" aria-hidden="true">${replier ? "▸" : "▾"}</span></span></button></div>`;
+    }
     for (const w of ph.semaines) {
+      if (enCours && passees.length >= 2 && replier && w < wNow) continue;
       const sem = P.filter(s => s.semaine === w), principales = sem.filter(s => !s.bonus), faites = principales.filter(s => ctx.saisie(s.id).fin).length, phase = (sem[0] || {}).phase || "", ph2 = phaseDe(phase);
       const ouverte = state.semaineVue === w, temps = w < wNow ? "passee" : w === wNow ? "encours" : "avenir";
       const trous = temps === "passee" ? principales.filter(s => etatSeance(s, ctx.saisie(s.id), auj) === "passee").length : 0;
