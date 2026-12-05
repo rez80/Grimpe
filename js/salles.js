@@ -185,3 +185,18 @@ export function cotesSalleProches(salle, disc, cot, echelle = []) {
   const tries = apps.filter(x => rang(x) >= 0).sort((a, b) => rang(a) - rang(b)), dessous = tries.filter(x => rang(x) < r).pop(), dessus = tries.find(x => rang(x) > r);
   const l = [dessous, dessus].filter(Boolean); return l.length ? l : [cot];
 }
+
+// R83 (8.50) : rattacher un passage noté après coup (fiche d'une voie, grimpe libre) à la séance du même jour.
+// S'il y a déjà dans la séance un passage de la même cotation et du même résultat, noté sans bloc précis, on le relie à la voie
+// (rien n'est compté deux fois) ; un passage sans voie est alors déjà compté. Sinon, on l'ajoute à la séance.
+// Renvoie "relie", "deja" ou "ajoute". x = la saisie de la séance (modifiable).
+export function rattacherPassage(x, p, quand) {
+  const T = x.tentatives = x.tentatives || [];
+  const meme = T.find(t => !t.voieId && !t.approx && t.disc === p.disc && String(t.cot || "") === String(p.cot || "") && t.res === p.res);
+  const champsVoie = ["disc", "cot", "cotSalle", "profil", "couleur", "nom", "salle", "voieId"], champsReussite = ["aisance", "style", "essaisAvant", "premierEssai", "cause"];
+  if (meme && p.voieId) { for (const c of champsVoie) if (p[c] !== undefined && p[c] !== "") meme[c] = p[c]; for (const c of champsReussite) if (p[c] !== undefined && meme[c] === undefined) meme[c] = p[c]; delete meme.nouvelle; return "relie"; }
+  if (meme) return "deja";
+  const t = { t: quand || p.t || Date.now() };
+  for (const c of [...champsVoie, ...champsReussite, "res", "sec", "nouvelle"]) if (p[c] !== undefined && p[c] !== "") t[c] = p[c];
+  T.push(t); return "ajoute";
+}

@@ -17,7 +17,7 @@ export function rendre(ctx) {
   const groupes = [...s.secteurs.map(sec => ({ id: sec.id, nom: sec.nom, profil: inclinaisonSecteur(s, sec.id), voies: liste.filter(v => v.secteurId === sec.id) })), { id: "", nom: "Sans secteur", profil: "", voies: liste.filter(v => !v.secteurId || !s.secteurs.some(x => x.id === v.secteurId)) }];
   const classer = state.classer, ranger = state.ranger;
   const tuile = v => { const hv = voies.find(x => x.voieId === v.id), hex = hexDe(doc, v.couleur, s);
-    return h`<div class="tuile-voie glissable ${hex === "transparent" ? "sans-couleur" : ""} ${classer && classer.has(v.id) ? "selectionnee" : ""}" draggable="false" data-id="${v.id}" data-act="${classer ? "classerBascule" : "voieEditer"}" style="background:${hex};color:${texteSur(hex)}"><b>${v.etoile ? "★ " : ""}${v.cotSalle || v.cot || "?"}</b>${v.cotSalle && v.cot && String(v.cotSalle) !== String(v.cot) ? h`<small class="tuile-eq">≈ ${v.cot}</small>` : ""}${pictoProfil(v.profil, "picto-tuile")}${si(v.nom, () => h`<span>${v.nom}</span>`)}${(m => m ? h`<span class="marque ${m.cls}" aria-label="${m.label}">${m.txt}</span>` : "")(marqueVoie(voies.find(x => x.voieId === v.id)))}${si(v.statut === "demontee", h`<span class="tuile-histo">démontée ${v.demontee ? court(v.demontee) : ""}</span>`)}</div>`; };
+    return h`<div class="tuile-voie glissable ${hex === "transparent" ? "sans-couleur" : ""} ${hex !== "transparent" && texteSur(hex) !== "#fff" ? "tuile-claire" : ""} ${classer && classer.has(v.id) ? "selectionnee" : ""}" draggable="false" data-id="${v.id}" data-act="${classer ? "classerBascule" : "voieEditer"}" style="background:${hex};color:${texteSur(hex)}"><b>${v.etoile ? "★ " : ""}${v.cotSalle || v.cot || "?"}</b>${v.cotSalle && v.cot && String(v.cotSalle) !== String(v.cot) ? h`<small class="tuile-eq">≈ ${v.cot}</small>` : ""}${pictoProfil(v.profil, "picto-tuile")}${si(v.nom, () => h`<span>${v.nom}</span>`)}${(m => m ? h`<span class="marque ${m.cls}" aria-label="${m.label}">${m.txt}</span>` : "")(marqueVoie(voies.find(x => x.voieId === v.id)))}${si(v.statut === "demontee", h`<span class="tuile-histo">démontée ${v.demontee ? court(v.demontee) : ""}</span>`)}</div>`; };
   if (classer) { const n = classer.size;
     const dis = n ? "" : "disabled", cotable = ["standard", "liste"].includes(cotationDe(s, filtre || (s.type === "Bloc" ? "Bloc" : "Voie")).mode);
     return { titre: h`<b>${s.nom}</b>`, infos: "Sélection", html: h`<p class="petit">Touche les ${motSalle(s)} à modifier ou supprimer ensemble.</p>
@@ -140,9 +140,16 @@ export function menuEcran(ctx) { const s = salleDe(ctx.doc, ctx.state.salleId); 
   return { titre: s.nom, items: [
     ...(dem ? [] : [{ label: `+ Ajouter plusieurs ${motSalle(s)}…`, act: "ajoutPlusieursOuvrir" }]),
     { label: `Sélectionner plusieurs ${motSalle(s)}`, act: "classerDebut" },
-    { label: dem ? `Voir les ${motSalle(s)} en place` : `Voir les ${motSalle(s)} démonté${s.type === "Bloc" ? "s" : "es"}`, act: "filtreDemontees" }, { label: "✎ Modifier la salle", act: "salleEditer" }] }; }
+    { label: dem ? `Voir les ${motSalle(s)} en place` : `Voir les ${motSalle(s)} démonté${s.type === "Bloc" ? "s" : "es"}`, act: "filtreDemontees" },
+    // H50 (8.50) : Options, lieu central des modifications (les ✎ restent sur chaque secteur)
+    ...(dem ? [] : [{ label: "+ Secteur", act: "secteurNouveau" }]), ...((s.secteurs || []).length ? [{ label: "Modifier un secteur…", act: "secteurChoisirOuvrir" }] : []),
+    { label: "✎ Modifier la salle", act: "salleEditer" }] }; }
+function fenetreSecteurs(ctx) { const s = salleDe(ctx.doc, ctx.state.salleId);
+  return h`<h2>Modifier un secteur</h2><div class="actions-colonne">${(s ? s.secteurs : []).map(x => h`<button class="gros contour" data-act="secteurEditer" data-id="${x.id}">${/^\d+$/.test(x.nom) ? `Secteur ${x.nom}` : x.nom}</button>`)}</div>
+    <div class="actions"><button data-act="mFermer">Fermer</button></div>`; }
 
 export const actions = {
+  secteurChoisirOuvrir: ctx => ctx.ouvrirModal({ type: "externe", rendu: fenetreSecteurs }),
   // Un seul point d'entrée pour l'ajout en série : par niveau (inventaire) ou une par une (couleur, cote)
   ajoutPlusieursOuvrir: ctx => { const s = salleDe(ctx.doc, ctx.state.salleId); if (!s) return;
     ctx.ouvrirModal({ type: "menuEcran", titre: `Ajouter plusieurs ${motSalle(s)}`, items: [{ label: `Par niveau : combien de ${motSalle(s)} en 4, en 5…`, act: "inventaireOuvrir" }, { label: `Une par une : couleur et cotation de chaque ${s.type === "Bloc" ? "bloc" : "voie"}`, act: "ajoutRapideOuvrir" }] }); },

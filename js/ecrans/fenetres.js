@@ -6,11 +6,11 @@ import { INFOS } from "../infos.js";
 import { discipline, etapesSeance, nouvelId, idsAPauser, opsCopieSeance, opsCopieSemaine, activiteAffichee, nomSeance } from "../programme.js";
 import { RES_LABEL, resLabel, choixResultat, refPassage, ajouterTentative, cleRattachement, fenetreNoter, actions as ACTIONS_SEANCE } from "./seance.js";
 import { court, semaineDe, nomJour, ajouterJours, mmss, hhmm, duree as dureeTexte } from "../dates.js";
-import { voiesEnPlace } from "../salles.js";
+import { voiesEnPlace, rattacherPassage } from "../salles.js";
 import { verifierImport, lireTexte } from "../export.js";
 import { ETATS, suiviExo, choisirEtat, faitAujourdhui, retirerJour, PROPOSER_MAITRISE } from "../suivi.js";
 import { cotesSalleProches, salleDe, couleursDe, hexDe, texteSur, cotationDe, cotApp, nouvelleVoie, voieExistante, tentativeDe, libelleVoie, secteurDe, renouveler, profilHabituel, inclinaisonSecteur, categorieInclinaison, FONDS_SALLE, fondSalle, ranger, PALETTE, CARACTERISTIQUES, salleParDefautPour, retenirSalle, sallesPour, passagesDe, supprimerVoies, dupliquerVoie, deplacerVoieSalle, deplacerSecteur, supprimerSecteur, supprimerSalle, renommerCouleur, supprimerCouleur, voiesDeCouleur, cotSalleDe, deuxCot } from "../salles.js";
-import { parVoie, tentatives as toutesTentatives, causePrincipale, essaisPrecedents, essaisAvantReussite, dejaReussie, AISANCES } from "../analyse.js";
+import { parVoie, tentatives as toutesTentatives, causePrincipale, essaisPrecedents, essaisAvantReussite, dejaReussie, AISANCES, seanceDuJour, dateDe } from "../analyse.js";
 import * as editeur from "./editeur.js";
 import { echelleHtml } from "./mur.js";
 
@@ -413,7 +413,12 @@ export function rendre(ctx) {
 
     case "passageAncien": { const sl = M.salle ? salleDe(doc, M.salle) : null, v = M.voieId && sl ? sl.voies.find(x => x.id === M.voieId) : null, plusieurs = M.res && M.res !== "ok";
       const dates = M.dates || [], nb = dates.length + (M.inconnues || 0);
-      return h`<h2>${v ? "Ajouter des passages" : "Passage hors séance"}</h2>
+      // R83 (8.50) : un jour de séance de grimpe faite, le passage va dans la séance ; une séance prévue mais pas faite : on demande (Q18)
+      const jours = [...new Set(plusieurs ? dates : [M.dateInconnue ? "" : M.date])].filter(Boolean), sds = jours.map(d => seanceDuJour(ctx.programme, doc, d)).filter(Boolean);
+      const faitesJ = sds.filter(x => x.faite), prevuesJ = sds.filter(x => !x.faite), jourDe = x => `${nomJour(dateDe(x.s, doc)).slice(0, 3).toLowerCase()}. ${court(dateDe(x.s, doc))}`;
+      const infoSeance = h`${si(faitesJ.length, () => h`<p class="petit aide-1">→ dans la séance du ${faitesJ.map(jourDe).join(", ")} (déjà comptés s'ils y sont notés à la même cote)</p>`)}
+        ${si(prevuesJ.length, () => h`<label class="champ">La séance du ${prevuesJ.map(jourDe).join(", ")} n'a pas été faite</label>${choix("mChamp", [["oui", "La marquer faite avec ce passage"], ["non", "À part (grimpe libre)"]], M.avecSeance || "oui", { data: { champ: "avecSeance" } })}`)}`;
+      return h`<h2>${v ? "Ajouter des passages" : "Passage de grimpe libre"}</h2>
       ${v ? h`<p><span class="pastille" style="background:${hexDe(doc, v.couleur, sl)}"></span> <b>${libelleVoie(v)}</b> <span class="petit">· ${sl.nom}</span></p>` : ""}
       ${si(!v && !M.couleur && !M.nom, () => h`<button class="ligne-nouvelle ${M.nouvelle ? "choisi" : ""}" data-act="mBool" data-k="nouvelle">${M.nouvelle ? "☑" : "☐"} Nouvelle voie <span class="petit">(sinon : une voie déjà faite)</span></button>`)}
       ${si(!v, () => h`${ligneChoix(M, "disc", "Discipline", M.disc, () => choix("mChamp", ["Voie", "Bloc"], M.disc, { data: { champ: "disc" } }))}
@@ -429,6 +434,7 @@ export function rendre(ctx) {
         ${si(!v, () => h`<label class="champ">Combien de fois chaque date ?</label>${echelle("mChamp", 8, M.n, { data: { champ: "n" } })}`)}`
       : h`${ligneChoix(M, "date", "Date", M.dateInconnue ? "inconnue" : court(M.date), () => h`<div class="ed-rangee"><input type="date" data-champ="date" value="${M.date}"><button data-act="mBool" data-k="dateInconnue" class="${M.dateInconnue ? "choisi" : ""}">Date inconnue</button></div>`)}
         ${si(M.res === "ok", () => champsReussite(ctx, M))}`}
+      ${infoSeance}
       ${actionsBas(plusieurs && nb > 1 ? `Ajouter ${nb * (v ? 1 : M.n || 1)} passages` : "Ajouter", "passageAncienOk", !M.res || (plusieurs ? !nb : !M.date && !M.dateInconnue))}`; }
 
     case "nouveauProgramme": return h`<h2>Nouveau programme</h2><p>Le programme a changé (${data.programmeId}). Les saisies de l'ancien programme ne lui correspondent plus.</p>
@@ -683,9 +689,17 @@ export const actions = {
   passageAncienOk: ctx => { const m = M(ctx), sl = m.salle ? salleDe(ctx.doc, m.salle) : null, v = m.voieId && sl ? sl.voies.find(x => x.id === m.voieId) : null;
     const base = v ? { disc: v.disc, cot: v.cot, cotSalle: v.cotSalle, profil: v.profil, couleur: v.couleur, nom: v.nom, salle: sl.id, voieId: v.id } : { disc: m.disc, cot: m.cot, ...(m.cotSalle ? { cotSalle: m.cotSalle } : {}), profil: m.profil, couleur: m.couleur, nom: m.nom, salle: m.salle, nouvelle: !m.couleur && !m.nom && m.nouvelle ? true : undefined };
     const plusieurs = m.res !== "ok", dates = plusieurs ? [...(m.dates || []), ...Array(m.inconnues || 0).fill("")] : [m.dateInconnue ? "" : m.date], fois = plusieurs && !v ? (m.n || 1) : 1;
-    let n = 0;
-    ctx.modifier("passage hors séance", d => { for (const date of dates) for (let i = 0; i < fois; i++) d.passagesAnciens.push(nettoyer({ id: nouvelId("pa"), t: Date.now() + n++, date, dateInconnue: date ? undefined : true, ...base, res: m.res, sec: m.res === "sec" ? 1 : undefined, ...(m.res === "ok" ? champsTentative(m, ctx) : {}) })); });
-    const p = m.precedent; ctx.fermerModal(); if (p) ctx.ouvrirModal({ ...p, section: "" }); ctx.toast(`${n} passage${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""}`, () => ctx.store.annuler()); },
+    let n = 0; const bilan = { libre: 0, seance: 0, deja: 0 };
+    // R83 (8.50) : un jour de séance de grimpe faite (ou prévue, si on choisit de la marquer faite) : dans la séance ; sinon, grimpe libre
+    ctx.modifier("passage ajouté", d => { for (const date of dates) for (let i = 0; i < fois; i++) {
+      const p = nettoyer({ id: nouvelId("pa"), t: Date.now() + n++, date, dateInconnue: date ? undefined : true, ...base, res: m.res, sec: m.res === "sec" ? 1 : undefined, ...(m.res === "ok" ? champsTentative(m, ctx) : {}) });
+      const sd = seanceDuJour(ctx.programme, d, date);
+      if (sd && (sd.faite || (m.avecSeance || "oui") === "oui")) { const x = d.seances[sd.s.id] = d.seances[sd.s.id] || {};
+        if (!sd.faite) { const debut = new Date(`${date}T18:00:00`).getTime(); x.mode = "noter"; x.debut = debut; x.fin = debut + 90 * 60000; x.duree = 90; delete x.statut; }
+        const r = rattacherPassage(x, p, new Date(`${date}T18:00:00`).getTime() + n); if (r === "deja") bilan.deja++; else bilan.seance++; }
+      else { d.passagesAnciens.push(p); bilan.libre++; } } });
+    const p = m.precedent; ctx.fermerModal(); if (p) ctx.ouvrirModal({ ...p, section: "" });
+    ctx.toast([bilan.seance && `${bilan.seance} dans la séance du jour`, bilan.deja && `${bilan.deja} déjà compté${bilan.deja > 1 ? "s" : ""} dans la séance`, bilan.libre && `${bilan.libre} en grimpe libre`].filter(Boolean).join(" · ") || "Rien ajouté", () => ctx.store.annuler()); },
   dateAjouter: ctx => { const m = M(ctx), d = m.dateAjout || ctx.aujourdhui(); m.dates = [...(m.dates || []), d].sort(); ctx.rendre(); },
   dateRetirer: (ctx, d) => { const m = M(ctx); m.dates = (m.dates || []).filter((x, i) => i !== +d.i); ctx.rendre(); },
   inconnueAjouter: ctx => { M(ctx).inconnues = (M(ctx).inconnues || 0) + 1; ctx.rendre(); },
@@ -742,8 +756,10 @@ function blocsPrecisions(ctx, M, s, sa) {
     return h`<div class="prec-ligne"><div class="pl-tete"><button class="pl-nom" ${comment ? h`data-act="mPlier" data-k="c-${g.cle}"` : ""} aria-expanded="${String(!!ouv)}">${pastille(g.t)}<span><b>${libelleVoie(g.t)}</b>${g.voie ? "" : h` <span class="petit">× ${g.l.length}</span>`}${comment ? h` <span class="petit">1re fois ${ouv ? "▾" : "▸"}</span>` : ""}</span></button><span class="pl-puces">${puces(g, "aisance", Object.entries(AISANCES))}</span></div>
       ${si(comment && ouv, () => h`<div class="pl-comment"><span class="petit">Comment ?</span> ${puces(g, "comment", COMMENT_COURT)}</div>`)}</div>`; };
   const aFaire = G.filter(g => !faite(g)), deja = G.filter(faite);
-  return h`${blocRelier}<label class="champ">Réussites <span class="petit">aisance${deja.length ? ` · ${deja.length} déjà notée${deja.length > 1 ? "s" : ""} pendant la séance` : ""}</span></label>
-    <div class="prec-liste">${aFaire.map(ligne)}${si(deja.length, () => h`<button class="fiche-ligne" data-act="mPlier" data-k="dejaOuv"><span>✓ ${deja.length} déjà précisée${deja.length > 1 ? "s" : ""}</span><span class="val">${M.dejaOuv ? "▾" : "›"}</span></button>${si(M.dejaOuv, () => deja.map(ligne))}`)}</div>`;
+  // R82 (8.50) : les réussites repliées, comme « Relier »
+  const resume = aFaire.length ? `${aFaire.length} à préciser` : "toutes précisées";
+  return h`${blocRelier}<button class="fiche-ligne" data-act="mPlier" data-k="reussOuv"><span>Réussites : aisance <span class="petit">(facultatif)</span></span><span class="val">${resume} ${M.reussOuv ? "▾" : "›"}</span></button>
+    ${si(M.reussOuv, () => h`<div class="fiche-contenu prec-liste">${aFaire.map(ligne)}${si(deja.length, () => h`<button class="fiche-ligne" data-act="mPlier" data-k="dejaOuv"><span>✓ ${deja.length} déjà précisée${deja.length > 1 ? "s" : ""} pendant la séance</span><span class="val">${M.dejaOuv ? "▾" : "›"}</span></button>${si(M.dejaOuv, () => deja.map(ligne))}`)}</div>`)}`;
 }
 function fenetrePreciser(ctx, M, s, sa) {
   const G = reussitesAPreciser(ctx, s, sa), val = (g, champ) => { const c = M.choix[g.cle] || {}; if (c[champ] !== undefined) return c[champ];

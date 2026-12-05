@@ -50,7 +50,7 @@ export function rendre(ctx) {
   const minPrevues = Math.round(semPrevues.reduce((t, x) => t + dureeSeance(x, etapesSeance(x, ctx.saisie(x.id)), data, doc.reglages), 0) / 60);
   const minFaites = Math.round(ctx.programme.filter(x => x.semaine === wNow && grimpe(x) && ctx.saisie(x.id).fin).reduce((t, x) => t + (dureeMinutes(ctx.saisie(x.id)) || 0), 0));
   const rapport = moy ? cur / moy : null, nbProj = B.voies.filter(v => v.essais > 0 && v.reussies === 0 && (v.voieId || v.couleur || v.nom)).length;
-  out = h`${out}<div class="tuiles-bord">
+  out = h`${out}${ligneObjectif(ctx)}<div class="tuiles-bord">
     <button class="tuile-bord" data-act="pgOuvrir" data-cle="pg-niveau" style="--t:var(--voie)"><span class="tb-titre"><span class="tb-ico">${ico("progres")}</span>Niveau</span><span class="tb-val">${niv.every(([, n]) => !n) ? h`<b class="tb-pas-encore">pas encore</b><span class="petit tb-vide">il faut 5 essais d'une cote ›</span>` : ""}${niv.filter(([, n]) => n).map(([d, n]) => h`<span class="tb-niv"><span class="petit">${d}</span> <b>${n}</b>${n ? parSalle(d, n) : ""}${n && fleche(d) ? h` <span class="tb-up">${fleche(d)}</span>` : ""}</span>`)}</span></button>
     <button class="tuile-bord" data-act="pgOuvrir" data-cle="pg-feux" style="--t:#2E9E6B"><span class="tb-titre"><span class="tb-ico">${ico("cible")}</span>Feux verts</span><span class="tb-val"><b class="tb-grand">${feuxOk}</b> <span class="petit">/ ${feuxP.length}</span></span><span class="jauge"><i style="width:${feuxP.length ? 100 * feuxOk / feuxP.length : 0}%"></i></span></button>
     <button class="tuile-bord" data-act="pgOuvrir" data-cle="pg-charge" style="--t:#7A5BB5"><span class="tb-titre"><span class="tb-ico">${ico("repos")}</span>Escalade cette semaine</span><span class="tb-val"><b class="tb-grand">${hm(minFaites * 60)}</b> <span class="petit">sur ≈ ${hm(minPrevues * 60)}</span></span><span class="jauge"><i style="width:${minPrevues ? Math.min(100, 100 * minFaites / minPrevues) : 0}%"></i></span><span class="petit">${faitesSem}/${semPrevues.length} séance${semPrevues.length > 1 ? "s" : ""}</span></button>
@@ -66,7 +66,7 @@ export function rendre(ctx) {
   const alerteForme = B.formeJour && B.formeJour.forme !== "vert" && soutenu ? `Forme ${B.formeJour.forme === "rouge" ? "basse" : "moyenne"} : passe l'autre sport soutenu de ${soutenu.jour.toLowerCase()} en facile, ou reporte-le.` : "";
   // R19 (8.41) : le conseil en une ligne, qui ouvre la section dont il parle ; la forme, la vigilance et la prochaine séance dure vont dans l'onglet Semaine
   const S = {};
-  out = h`${out}${ligneObjectif(ctx)}<button class="ligne-conseil" data-act="pgOuvrir" data-cle="${(conseil && SECTION[String(conseil.cle).replace(/-.*/, "")]) || "pg-travailler"}"><span class="lc-ico">${ico("ampoule")}</span><span class="lc-txt">${conseil ? conseil.texte : "Pas encore de conseil : grimpe, note deux ou trois voies, et reviens."}</span><span class="lc-go">›</span></button>`;
+  out = h`${out}<button class="ligne-conseil" data-act="pgOuvrir" data-cle="${(conseil && SECTION[String(conseil.cle).replace(/-.*/, "")]) || "pg-travailler"}"><span class="lc-ico">${ico("ampoule")}</span><span class="lc-txt">${conseil ? conseil.texte : "Pas encore de conseil : grimpe, note deux ou trois voies, et reviens."}</span><span class="lc-go">›</span></button>`;
   S.forme = h`<div class="carte compacte ligne-forme forme-${B.formeJour ? B.formeJour.forme : "aucune"}"><div class="ligne-res"><span>Forme</span><b>${B.formeJour ? h`<span class="point ${B.formeJour.forme}"></span>${FORME[B.formeJour.forme]} <span class="petit">(${court(B.formeJour.date)})</span>` : h`<span class="petit">pas encore notée</span>`}</b></div>
     ${B.vigilance.filter(v => v.niveau !== "vert").map(v => h`<div class="vig ${v.niveau}">${v.texte}</div>`)}
     ${si(alerteForme, () => h`<p class="cc-forme">${alerteForme}</p>`)}
@@ -141,3 +141,9 @@ export const actions = {
       if (d.quand === "avant") { delete x.avant; delete x.zoneAvant; } else if (d.quand === "après") { delete x.apres; delete x.zone; } else (x.pendant || []).splice(+d.i, 1); });
     ctx.toast("Signalement supprimé", () => ctx.store.annuler()); ctx.rendre(); },
 };
+
+// H50 (8.50) : Options, lieu central de ce qui se modifie dans Progrès
+export function menuEcran(ctx) {
+  const w = semaineDe(ctx.doc.reglages.dateDebut || ctx.data.dateDebut, ctx.aujourdhui()), o = ctx.doc.objectif || {};
+  return { titre: "Progrès", items: [{ label: o.texte || o.cot ? "✎ Objectif de saison…" : "+ Objectif de saison…", act: "objectifOuvrir" }, { label: "Mesures de la semaine…", act: "mesuresOuvrir", data: { w: String(w) } }] };
+}

@@ -321,3 +321,11 @@ export function phraseAisance(ts, disc, echelles) {
   if (arraches / l.length >= 0.5) return `Tes ${disc === "Bloc" ? "blocs" : "voies"} ${cot} passent encore à l'arraché (${arraches} sur ${l.length}) : prends le temps de les rendre faciles.`;
   return null;
 }
+
+// R83 (8.50) : la séance de grimpe (voie ou bloc) d'un jour donné : faite d'abord, sinon prévue (ni faite ni sautée) ; null s'il n'y en a pas
+export function seanceDuJour(programme, doc, date) {
+  if (!date) return null;
+  const l = programme.filter(s => ["Voie", "Bloc"].includes(s.activite) && dateDe(s, doc) === date).map(s => ({ s, sa: (doc.seances || {})[s.id] || {} }));
+  const faite = l.find(x => x.sa.debut || x.sa.fin); if (faite) return { s: faite.s, faite: true };
+  const prevue = l.find(x => x.sa.statut !== "sautee"); return prevue ? { s: prevue.s, faite: false } : null;
+}

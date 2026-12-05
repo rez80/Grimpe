@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.49"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.50"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1802,3 +1802,56 @@ html.sombre .auj-btns[data-activite] button[data-act="aujNoter"], html.sombre .b
 .menu button .ico-prise { --ic: #1AA3A3; } .menu button .ico-reglages, .menu button .ico-annuler, .menu button .ico-programme { --ic: #6B7780; }
 .menu button.danger .ico-svg, .menu button .ico-alerte { --ic: var(--rouge, #C9483B); color: #fff; }
 html.sombre .menu button .ico-plus, html.sombre .menu button .ico-cible, html.sombre .menu button .ico-aide { color: #1E1505; }
+
+/* ===== 8.50 · moutarde ajustée, Options, Grimpe libre, objectif ===== */
+/* H45/H47/H48 : thème clair seulement (le sombre ne change pas). Fond et cartes moutarde clair, ocre plus foncé (5,2:1), texte un peu plus épais */
+html:not(.sombre) { --fond: #F1E6CB; --carte: #FAF1DC; --trait: #E2CF9C; --texte-2: #4E5458; --gris: #5B666E; --accent: #7E5612; --moutarde-entete: #F0DDA9; --ocre-fonce: #7E5612; }
+html:not(.sombre) body { font-weight: 500; }
+html:not(.sombre) :is(b, strong, h1, h2, h3, .principal, th) { font-weight: 700; }
+html:not(.sombre) .pli-bloc.carte > .pli-tete:not([style]) { background: var(--moutarde-entete); }
+html:not(.sombre) .pli-bloc.carte:is(:has(> [data-cle^="reg-"]), :has(> [data-cle^="sv-"]), :has(> [data-cle^="aide-"])) > .pli-tete { background: color-mix(in srgb, var(--lis) 16%, var(--moutarde-entete)); }
+html:not(.sombre) :is(.frise, .carte.encours .frise, .bandeau-seance .frise) { background: var(--moutarde-entete); }
+html:not(.sombre) input:is([type=text], [type=number], [type=date], [type=search]), html:not(.sombre) :is(textarea, select) { background: #fff; }
+/* Rappels et consignes : blanc, bordure ocre foncé (ils doivent ressortir sur la moutarde) */
+html:not(.sombre) :is(.consignes .info, .avert, .vig, .consigne-ligne) { background: #fff; border: 2px solid var(--ocre-fonce); }
+html:not(.sombre) .a-regler-ligne { background: #fff; border: 2px solid var(--ocre-fonce) !important; border-left: 5px solid var(--a, var(--ocre-fonce)) !important; }
+/* Phases plus soutenues sur la moutarde */
+html:not(.sombre) :is(.chip-phase, .as-barre i).ph-base { background: #3F7FA6; color: #fff; }
+html:not(.sombre) :is(.chip-phase, .as-barre i).ph-respiration { background: #4E9A6C; color: #fff; }
+/* Tuiles jaunes, blanches ou très claires : un contour marqué */
+html:not(.sombre) .tuile-voie.tuile-claire { border: 1.5px solid #A8871F; }
+html:not(.sombre) .tuile-voie.sans-couleur { border: 1.5px solid #9AA3A6; }
+/* H49 : toutes les pastilles de couleur cernées ; la choisie avec un double anneau */
+.pastille { border: 1.5px solid #4E5458; }
+:is(.pastilles, #nuancier) .pastille.choisi { outline: none; box-shadow: 0 0 0 2px var(--carte), 0 0 0 4px var(--accent); }
+html.sombre .pastille { border-color: rgba(255,255,255,.45); }
+/* R81 : « Passages de la séance », replié */
+.carte.mes-blocs .mb-tete { display: flex; align-items: center; gap: 8px; }
+/* R82 : réussites repliées dans le bilan */
+.fiche-contenu.prec-liste { margin: 4px 0 8px; }
+/* R85a : la fiche du bloc, un vrai bouton sous la jauge */
+.fiche-bloc-rangee { display: flex; align-items: center; gap: 10px; margin: 8px 0 6px; flex-wrap: wrap; }
+.btn-fiche-bloc { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; border: 1.5px solid var(--accent); color: var(--accent); min-height: var(--h-moyen, 40px); }
+.btn-fiche-bloc .ico-svg { width: 18px; height: 18px; }
+/* R83 : grimpe libre à ranger */
+.ligne-ranger { display: flex; align-items: center; gap: 10px; justify-content: space-between; border: 2px solid var(--accent); }
+.ligne-ranger span { font-weight: 600; } .ligne-ranger button { min-height: 40px; }
+.btn-ranger { display: block; margin: 6px 0; border-color: var(--accent); color: var(--accent); }
+/* R79 : l'objectif de saison, une grande carte en tête de Progrès */
+.carte-objectif { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--accent); color: #fff; }
+html.sombre .carte-objectif { background: #8A5F18; }
+.carte-objectif .co-tete { display: flex; align-items: center; gap: 10px; }
+.carte-objectif .co-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.18); display: inline-flex; align-items: center; justify-content: center; }
+.carte-objectif .co-ico .ico-svg { width: 20px; height: 20px; color: #fff; }
+.carte-objectif .co-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.carte-objectif .co-etiq { color: rgba(255,255,255,.85); font-size: var(--t-s); }
+.carte-objectif .co-titre { font-size: var(--t-l); line-height: 1.2; }
+.carte-objectif .co-modif { flex: none; background: rgba(255,255,255,.16); color: #fff; border: 1.5px solid rgba(255,255,255,.6); min-height: 40px; min-width: 44px; padding: 0 10px; }
+.carte-objectif .co-jauge { display: block; height: 10px; border-radius: 5px; background: rgba(255,255,255,.3); overflow: hidden; }
+.carte-objectif .co-jauge i { display: block; height: 100%; background: #261F30; border-radius: 5px; }
+html.sombre .carte-objectif .co-jauge i { background: #F6E7C6; }
+.carte-objectif .co-detail { margin: 0; font-size: var(--t-m); }
+.carte-objectif.vide { flex-direction: row; align-items: center; background: var(--carte); color: var(--texte); border: 2px dashed var(--accent); }
+.carte-objectif.vide .co-ico { background: var(--accent); }
+.carte-objectif.vide .co-txt .petit { color: var(--texte-2); }
+.carte-objectif.vide button { flex: none; min-height: 40px; }

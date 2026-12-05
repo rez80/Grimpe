@@ -47,7 +47,8 @@ export function rendre(ctx) {
   state.arriveeProgramme = false;
   function contenuBloc(ph, construit) { let o = h``;
     // N14 (8.49) : la fiche du bloc (ce qui a été saisi dans l'assistant), en tête du bloc
-    if (construit) o = h`<button class="item ligne-fiche-bloc" data-act="ficheBlocOuvrir" data-id="${construit.id}"><span>${ico("cible")} <b>Fiche du bloc</b> <span class="petit">objectif, jours, phases, séances, feux verts</span></span><span class="petit">›</span></button>`;
+    // R85a (8.50) : un vrai bouton, juste sous la jauge
+    if (construit) o = h`<div class="fiche-bloc-rangee"><button class="contour btn-fiche-bloc" data-act="ficheBlocOuvrir" data-id="${construit.id}">${ico("cible")} Fiche du bloc</button><span class="petit">objectif, jours, phases, séances, feux verts</span></div>`;
     // 8.48 : dans le bloc en cours, les semaines passées (2 ou plus) se replient en une ligne « ✓ Semaines 1 à 5 » ; un appui les déplie.
     // Les séances sans nouvelles (« ? 2 ») restent comptées sur cette ligne.
     const passees = ph.semaines.filter(w => w < wNow), cleP = `sem-passees-${ph.id || ph.bloc || "p"}`, enCours = ph.semaines.includes(wNow);
@@ -195,23 +196,23 @@ function semaineDetail(ctx, w, sem, auj) {
   const bilanSem = faites.length ? `${faites.length} séance${faites.length > 1 ? "s" : ""} faite${faites.length > 1 ? "s" : ""}${ts.length ? ` · ${ts.length} passage${ts.length > 1 ? "s" : ""}, ${ts.filter(reussi).length} réussi${ts.filter(reussi).length > 1 ? "s" : ""}` : ""}${efforts.length ? ` · effort moyen ${(efforts.reduce((a, b) => a + b, 0) / efforts.length).toFixed(1).replace(".", ",")}` : ""}` : "";
   // Passages hors séance de la semaine : une ligne, qu'on touche pour les voir
   const dim = ajouterJours(lundi, 6), hors = (doc.passagesAnciens || []).filter(p => p.date && p.date >= lundi && p.date <= dim);
-  const ligneHors = hors.length ? h`<button class="item ligne-hors" data-act="ouvrirVue" data-vue="historique"><span>Hors séance · ${hors.length} passage${hors.length > 1 ? "s" : ""}${(n => n ? ` · ${n} réussi${n > 1 ? "s" : ""}` : "")(hors.filter(p => p.res === "ok").length)}</span><span class="petit">voir ›</span></button>` : "";
+  const ligneHors = hors.length ? h`<button class="item ligne-hors" data-act="ouvrirVue" data-vue="historique"><span>Grimpe libre · ${hors.length} passage${hors.length > 1 ? "s" : ""}${(n => n ? ` · ${n} réussi${n > 1 ? "s" : ""}` : "")(hors.filter(p => p.res === "ok").length)}</span><span class="petit">voir ›</span></button>` : "";
   return h`${si(bilanSem, h`<p class="bilan-sem">${bilanSem}</p>`)}${ligneHors}<div class="jours">${jours.map(x => h`<div class="jour ${x.d === auj ? "auj" : ""}">${x.seances.length === 1 ? h`<button class="jour-nom jour-btn" data-act="ouvrirSeance" data-id="${x.seances[0].id}">${x.j.slice(0, 3)}<br><span class="petit">${x.d.slice(8, 10)}</span></button>` : h`<div class="jour-nom">${x.j.slice(0, 3)}<br><span class="petit">${x.d.slice(8, 10)}</span></div>`}
       ${x.seances.map(s => { const sa = ctx.saisie(s.id), e = etatSeance(s, sa, auj), a = activiteAffichee(s, sa), t = sa.tentatives || [];
         // R4 (8.40) : la bande dit tout — durée (prévue, ou réelle si faite), résultat, bonus, déplacée ; appui long : le menu de la séance
         const dur = (e === "faite" || e === "abilan") && sa.debut && sa.fin ? Math.round(sa.duree != null ? sa.duree * 60 : (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 1000) : dureeSeance(s, etapesSeance(s, sa), data, doc.reglages);
         return h`<div class="jour-seance"><button class="pastille-seance etat-${e} ${s.bonus ? "bonus" : ""}" data-act="ouvrirSeance" data-appui="seanceMenu" data-id="${s.id}" data-activite="${a}" aria-label="${nomSeance(s, sa)}">${ICONE[e] || a[0]}</button>
           <span class="jour-duree">${hmCourt(dur)}</span>${si(e === "faite" && t.length, h`<span class="jour-res">${t.filter(reussi).length}/${t.length}</span>`)}${si(s.bonus, h`<span class="jour-mot">bonus</span>`)}${si(s.dateFixee, h`<span class="jour-mot">déplacée</span>`)}</div>`; })}</div>`)}</div>
-    <div class="sem-pied"><p class="petit jours-aide">Appui long : options</p><button class="petit-btn sem-modif" data-act="semaineModifOuvrir" data-w="${w}" aria-label="Modifier la semaine ${w} : mesures, pause, copier">✎ Semaine</button></div>
+    <p class="petit jours-aide">Appui long : options · Options › Modifier une semaine</p>
 `;
 }
 // « 1 h 22 » → « 1h22 », « 37 min » → « 37 min » : tient sous une pastille
 const hmCourt = sec => hm(sec).replace(" h ", "h");
 
 export function menuEcran(ctx) { const carte = !!document.querySelector("#ecran .carte-modele [data-act=assistantOuvrir], #ecran .carte-bilan-bloc [data-act=assistantOuvrir]");   // pas de doublon avec la page
-  // A26 (8.49) : « Cette semaine » (déjà ouverte en arrivant), « Hors séance » (tuile de Plus), « Modifier une semaine / un bloc… »
-  // (✎ Semaine dans la semaine ouverte, fiche du bloc en touchant son en-tête) ont quitté ce menu
-  return { titre: "Programme", items: [{ label: "+ Séance", act: "creationOuvrir" }, ...(carte ? [] : [{ label: "+ Nouveau bloc (assistant)", act: "assistantOuvrir" }])] }; }
+  // H50 (8.50) : Options rassemble ce qui se modifie (R84 : semaine, bloc) ; les ✎ et la Fiche du bloc restent des raccourcis
+  return { titre: "Programme", items: [{ label: "+ Séance", act: "creationOuvrir" }, ...(carte ? [] : [{ label: "+ Nouveau bloc (assistant)", act: "assistantOuvrir" }]),
+    { label: "Modifier une semaine…", act: "semaineModifOuvrir" }, ...((ctx.doc.blocs || []).length ? [{ label: "Modifier un bloc…", act: "blocModifOuvrir" }] : [])] }; }
 
 // Options › « Modifier une semaine… » / « Modifier un bloc… » : choisir dans des listes, puis l'action
 const groupeDe = (ctx, w) => { const s = ctx.programme.find(x => x.semaine === w && x.bloc); return s ? s.bloc : ""; };
@@ -232,7 +233,7 @@ function fenetreSemaine(ctx, M = ctx.state.modal) {
 function fenetreBloc(ctx, M = ctx.state.modal) {
   const B = ctx.doc.blocs || [];
   return h`<h2>Modifier un bloc</h2>${liste("id", B.map(b => [b.id, `${nomGroupe(ctx, b.id)} · semaines ${b.debut} → ${b.debut + (b.nb || 8) - 1}`]), M.id, { act: "blocModifChoix", vide: null, label: "Bloc" })}
-    <div class="actions-colonne"><button class="gros contour" data-act="assistantOuvrir" data-bloc="${M.id}">${ico("crayon")} Modifier (assistant)</button><button class="gros contour danger" data-act="blocRetirer" data-id="${M.id}">Retirer ce bloc</button></div>
+    <div class="actions-colonne"><button class="gros contour" data-act="ficheBlocOuvrir" data-id="${M.id}">${ico("cible")} Fiche du bloc</button><button class="gros contour" data-act="assistantOuvrir" data-bloc="${M.id}">${ico("crayon")} Modifier (assistant)</button><button class="gros contour danger" data-act="blocRetirer" data-id="${M.id}">Retirer ce bloc</button></div>
     <div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 }
 export const actions = {

@@ -2,6 +2,17 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.50 — Grimpe libre, Options au centre, moutarde, objectif en tête
+- **Grimpe libre** (ancien « Hors séance ») : un passage ajouté avec une date (fiche d'une voie › Historique, ou « + Passage ») va **dans la séance de voie ou de bloc faite ce jour-là**. S'il y est déjà noté à la même cote et au même résultat sans bloc précis, il y est **relié**, pas ajouté : rien n'est compté deux fois dans le bilan ni dans Progrès. Si la séance du jour était prévue mais pas faite, l'app demande : la marquer faite avec ce passage (par défaut), ou le garder à part. Sans séance ce jour-là, il reste en Grimpe libre (R83, Q17, Q18).
+- **Grimpe libre** : « Ranger dans la séance de ce jour » et « Tout ranger » pour les anciens passages d'un jour de séance ; jamais automatiquement.
+- **Passages de la séance** remplace « Mes blocs du jour » : une liste repliée pour corriger ou supprimer un passage ; les tuiles et les lignes de cote suffisent pour noter (R81).
+- **Bilan** : les réussites (aisance) se replient comme « Relier » : « Réussites : 3 à préciser › » (R82).
+- **Options, le lieu central des modifications** (H50) : Programme (Modifier une semaine…, Modifier un bloc…, R84), Mur (+ Secteur, Modifier un secteur…), Salles (+ Nouvelle salle), Bibliothèque (+ Exercice), Grimpe libre (+ Passage, Tout ranger), Progrès (Objectif de saison…, Mesures de la semaine…). Les ✎ restent sur chaque élément comme raccourcis.
+- **Fiche du bloc** : un vrai bouton sous la jauge du bloc (R85a) ; aussi dans Options › Modifier un bloc.
+- **Moutarde ajustée** (thème clair) : fond et cartes moutarde clair, en-têtes de section et rail de la frise un ton plus soutenu, ocre plus foncé et plus lisible, texte un peu plus épais ; rappels et consignes en blanc cerné d'ocre ; phases Base et Respiration plus soutenues ; tuiles jaunes et blanches avec un contour marqué (H45, H47, H48). Le thème sombre ne change pas.
+- **Pastilles de couleur cernées**, la choisie avec un double anneau (H49).
+- **Objectif de saison** : une grande carte en tête de Progrès, avec sa jauge, « X réussis sur Y essais » et les jours qui restent ; sans objectif, une invitation « + Fixer » (R79).
+
 ## 8.49 — retours du 5 décembre : tuiles, bilan unique, menus rangés
 - **Tuiles des blocs et voies, une seule forme partout** (mur, Noter seulement, séance, bilan) : 5 par ligne ; ligne 1, la cote à gauche et l'inclinaison à droite ; la marque ✓ / ✗ au milieu du bord du haut, à cheval, loin des noms longs ; dans « Je suis à : », la tuile ne répète plus le secteur (R73, R75).
 - **« Noter seulement »** a la couleur de l'activité, en clair, à côté de « Commencer » (carte du jour et séance) (R74).

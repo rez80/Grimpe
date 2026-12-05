@@ -4,8 +4,9 @@ export const INFOS = {
     "Touche une voie ou un bloc pour sa fiche (historique, ajouter un passage, corriger).",
     "Pour la déplacer, garde le doigt dessus ½ seconde : elle se soulève ; lâche-la sur une autre voie, dans un secteur ouvert, ou sur le nom d'un secteur replié.",
     "Plusieurs voies d'un coup, voies démontées, modifier la salle : Options en haut."]],
-  horsSeance: ["Passages hors séance", [
-    "Ce que tu as grimpé sans séance dans l'app et sans voie de salle connue (avant le programme, en extérieur…).",
+  horsSeance: ["Grimpe libre", [
+    "Ce que tu as grimpé un jour sans séance dans l'app (avant le programme, en extérieur, une sortie entre amis…).",
+    "Un jour de séance de voie ou de bloc faite, le passage va dans la séance ; s'il y est déjà noté à la même cote sans voie précise, il y est relié (rien n'est compté deux fois).",
     "Pour une voie d'une salle : sa fiche › Historique › + Ajouter.",
     "Sans date, un passage compte dans les niveaux, les feux verts et les projets, pas dans la charge ni dans le bilan de la semaine."]],
   fichierJson: ["Le fichier de sauvegarde", [
