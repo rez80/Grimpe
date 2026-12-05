@@ -1,4 +1,4 @@
-# Grimpe 8.48 — l'app d'escalade
+# Grimpe 8.49 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -29,7 +29,9 @@ En bas : **Programme · Salles · Progrès · Plus**.
 - **Dans un bloc, une ligne de temps** : ✓ semaine passée (atténuée, avec son résultat, et « ? 2 » s'il reste des séances sans nouvelles), ● semaine en cours (dépliée), ○ semaine à venir (sa date). L'étiquette de chaque semaine prend la couleur de sa phase (Base bleu, Construction ocre, Respiration vert, Réalisation rouge, Décharge gris). Dans le bloc en cours, dès deux semaines passées, elles se replient en une ligne « ✓ Semaines 1 à 5 · 10/12 » (avec « ? 2 » s'il le faut) ; un appui les déplie.
 - **Une semaine dépliée** : son bilan et la bande des jours. Sous chaque séance : sa durée (réelle si faite), le résultat (réussis/total), « bonus » ou « déplacée ». Un appui ouvre la séance, un appui long son menu. La semaine en cours est teintée, le jour du jour encadré.
 - **Le menu d'une séance** (appui long sur sa pastille) : bilan, modifier le plan, déplacer, copier vers une autre date, marquer sautée, effacer les saisies, supprimer une séance que tu as créée ou copiée.
-- **Options du Programme** : « + Séance », « Cette semaine » (déplie la semaine en cours), « Hors séance… » (passages faits sans séance), « Modifier une semaine… » (Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter), « Modifier un bloc… » (assistant, ou Retirer), « + Nouveau bloc (assistant) ».
+- **Options du Programme** : « + Séance » et « + Nouveau bloc (assistant) » (8.49 : le reste a trouvé sa place sur la page).
+- **✎ Semaine**, en bas d'une semaine ouverte : Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter (on peut y choisir une autre semaine).
+- **Fiche du bloc** (8.49), en tête d'un bloc construit : tout ce qui a été saisi dans l'assistant (objectif, disponibilités, phases, séances types de la semaine, feux verts et leur avancement) ; « ✎ » sur chaque section rouvre l'assistant à la bonne étape ; « Retirer ce bloc » en bas.
 - **Repères d'état**, les mêmes partout : ✓ faite, ✗ sautée, ● en cours ou aujourd'hui, ? passée sans nouvelles.
 
 ### Construire un bloc (assistant)
@@ -47,7 +49,7 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 ### La séance
 
 **Avant**
-- La carte de la séance, de la couleur de l'activité : sa phase (« B1 · S3-4 Construction », le type est dans l'en-tête de l'écran), la salle du jour (un mot souligné dans la ligne sous la frise, « Verviers ▾ » : un appui ouvre le choix de tes salles, « Salle inconnue », « + Nouvelle salle… » ; par défaut la dernière choisie), la frise (le déroulé prévu, une couleur par type d'étape, la durée de chaque phase) et le plan de séance sur un panneau blanc, chaque étape avec sa pastille de couleur (« ✎ Plan » à droite : l'éditeur s'ouvre dans un écran à part, ‹ pour revenir). Sous la frise : la durée, le nombre d'étapes et l'heure de fin estimée.
+- La carte de la séance, de la couleur de l'activité : sa phase (« B1 · S3-4 Construction », le type est dans l'en-tête de l'écran), la salle du jour (un mot souligné dans la ligne sous la frise, « Verviers ▾ » : un appui ouvre le choix de tes salles, « Salle inconnue », « + Nouvelle salle… » ; par défaut la dernière choisie), la frise (le déroulé prévu, une couleur par type d'étape, la durée de chaque phase) et le plan de séance sur un panneau blanc, chaque étape avec sa pastille de couleur (Options › « Modifier le plan » : l'éditeur s'ouvre dans un écran à part, ‹ pour revenir). Sous la frise : la durée, le nombre d'étapes et l'heure de fin estimée.
 - **En bas de l'écran, sous le pouce** : **▶ Commencer** lance la séance guidée, sans questionnaire ; pour une séance de grimpe, **Noter seulement** (à côté) lance une séance où tu notes juste tes passages.
 - « Sautée » et « Déjà faite » (→ bilan) en petits boutons sous le plan. Une séance faite un autre jour que prévu est datée du jour réel, jamais dans le futur.
 - **Consignes** : tout en haut, avant, pendant et après la séance, en une ligne ocre « Consigne : début du texte… » (avec leur nombre s'il y en a plusieurs) ; un appui déplie le texte complet. Elles ne sont pas répétées dans les étapes. Pas de carte quand la séance n'a aucune consigne.
@@ -68,11 +70,12 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 - **Mes blocs du jour** : tes 3 derniers blocs (ou voies) notés, avec ✓ · ✗ (· sec en voie) pour un essai de plus en un appui ; un appui sur le nom corrige le dernier passage.
 - **Je suis à :** le secteur où tu es (retenu par salle sur ce téléphone) : ses tuiles s'affichent directement, de la plus facile à la plus dure.
 - **Une tuile se note sur place** : un appui l'ouvre, ✓ · sec · ✗ dessous enregistre, sans fenêtre ; « ⋯ » ouvre la fenêtre de la voie (★ à essayer, modifier). Juste après, des puces restent 5 secondes : la cause d'un échec, l'aisance d'une réussite, le nombre de sec. Un appui si tu veux, sinon elles s'effacent.
-- **Sans bloc précis** : les cotes autour de ton niveau, ✓ · sec · ✗ en un appui, les voies de chaque cote dépliables ; « + Cote », « + Nouvelle », « Autres… » ; « Aujourd'hui » (replié) pour revoir et corriger.
+- **Sans bloc précis** : les cotes autour de ton niveau, ✓ · sec · ✗ en un appui, les voies de chaque cote dépliables ; « + Cote », « + Nouvelle », « Autres… ».
+- **Mes blocs du jour** est une section dépliable (8.49) : repliée, les 3 derniers ; dépliée, en plus, toute la séance, du plus récent au plus ancien, avec l'heure et ✎ pour corriger ou supprimer. Elle remplace « Aujourd'hui » dans Noter seulement.
 - **Aucun message après un passage** : la tuile, le compteur et « Mes blocs du jour » le montrent. « Nouvelle voie » se coche dans la correction du passage.
 - **À faire · 2/7 ›** : la liste du jour à la place des cotes, sans quitter « Noter seulement » ; « ‹ Noter » revient. Pas d'étape en cours, pas de chrono ni de compteur : un appui déplie (comment faire, fiche ⓘ), la case coche, dans l'ordre que tu veux ; une routine se déplie pour cocher ses exercices un par un ; ce qui est fait descend en bas ; **+ Autre exercice** ajoute une fiche de la Bibliothèque à la liste du jour. Ce que tu coches compte dans le suivi des exercices. Quand tu déplies un exercice de grimpe, sa cote passe en tête de l'écran Noter.
 - Options › « Séance guidée » passe au plan ; Options › « Noter seulement » y revient.
-- **À préciser** : à « Fin de séance », les passages notés sans bloc précis peuvent être **reliés à un bloc** de la salle (dans l'ordre de la séance, avec l'heure ; d'abord même cote, essayés ce jour-là, projets) ; pour chaque réussite, « Comment ? » et l'aisance (seulement l'aisance pour une voie déjà faite), puis l'effort et la douleur. « Plus tard » termine la séance et laisse une carte « À préciser » dans le Programme ; « Bilan complet » ouvre le bilan habituel. Ce que tu ne précises pas reste compté.
+- **Le bilan** (8.49 : une seule fenêtre pour toutes les séances, l'ancienne « À préciser » y est intégrée) : « Relier N passages à un bloc » (replié ; dans l'ordre de la séance, avec l'heure ; d'abord même cote, essayés ce jour-là, projets) ; les **réussites, une ligne chacune** avec Facile · Correct · Arraché (celles dont l'aisance a été notée pendant la séance sont repliées : « ✓ 5 déjà précisées ») ; une première réussite sur une voie a « 1re fois ▸ » qui ouvre « Comment ? » ; puis effort (obligatoire), douleur, forme, « Ce que j'ai appris », et repliés « En gros, ce que tu n'as pas noté » (la grille, ouverte d'office quand rien n'a été noté) et « Heures ». En Noter seulement, « Plus tard » termine la séance et laisse une carte « À préciser » dans le Programme. Ce que tu ne précises pas reste compté.
 
 **Après**
 - La même carte : la durée, puis le résumé (étapes, effort, douleur, réussites), ✎ Bilan, puis le plan avec ✓ et ⤼ ; « Reprendre la séance » est dans Options.
@@ -101,7 +104,7 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 
 ### Passages hors séance
 
-Pour une voie d'une salle : sa fiche, onglet Historique. Pour un passage sans voie connue (avant le programme, en extérieur…) : Programme › Options › « Hors séance… ». Un passage sans date compte dans les niveaux, les projets et les feux verts, mais pas dans la charge ni dans le bilan de la semaine.
+Pour une voie d'une salle : sa fiche, onglet Historique. Pour un passage sans voie connue (avant le programme, en extérieur…) : Plus › « Hors séance » (8.49 ; la liste montre aussi les passages hors séance notés sur une voie de salle). Un passage sans date compte dans les niveaux, les projets et les feux verts, mais pas dans la charge ni dans le bilan de la semaine.
 
 ### Progrès
 
