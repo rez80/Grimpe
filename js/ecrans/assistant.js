@@ -29,7 +29,7 @@ export function initial(ctx, d = {}) {
   const B = ctx.bilan, c = B.consolides || {}, depart = { Voie: (c["Voie-Vertical"] || {}).niveau || "5a", Bloc: (c["Bloc-Vertical"] || {}).niveau || "4" };
   const existant = d.bloc && (doc.blocs || []).find(b => b.id === d.bloc);
   let plan, etape = 0;
-  if (existant && existant.plan) { plan = normaliser(existant.plan); plan.id = existant.id; }
+  if (existant && existant.plan) { plan = normaliser(existant.plan); plan.id = existant.id; if (d.etape != null && d.etape !== "") etape = Math.max(0, Math.min(6, +d.etape || 0)); }   // N14 (8.49) : rouvert à l'étape choisie depuis la fiche du bloc
   else if (d.modele && modele(d.modele)) { plan = modele(d.modele).plan(); etape = d.recap ? 6 : 0; }
   else if (d.suite && (doc.blocs || []).some(b => b.id === d.suite)) plan = planSuite(ctx, doc.blocs.find(b => b.id === d.suite));
   else { const der = derniereSemaine(ctx); plan = planVide({ nom: nomPour(ctx, der + 1, false), debut: der + 1, depart }); }
@@ -272,6 +272,30 @@ function etapeRecap(ctx, A, P, E) {
       <p class="petit">${compare ? "Avant → après, sans" : "Sans"} les séances bonus (course, prévention). Le temps est estimé d'après les repos et les routines.</p></div>
     <div class="carte as-groupe"><h3 class="as-sous">Feux verts</h3><ul class="as-liste">${bloc.feux.map(f => h`<li>${f.titre} : ${f.criteres.map(c => c.type === "coche" ? c.label : `${c.label || libelleCritere(c)}${c.type === "douleur" ? ` ≤ ${c.max ?? 2}/10` : ` ≥ ${c.min}${c.type === "taux" ? " %" : c.type === "mesure" ? " s" : ""}`}`).join(" · ")}</li>`)}</ul></div>
     ${si(toutes.length, () => h`<details class="as-apercu"><summary>${toutes.length} conseil${toutes.length > 1 ? "s" : ""} non suivi${toutes.length > 1 ? "s" : ""}</summary>${alertes(toutes)}</details>`)}`;
+}
+
+// N14 (8.49) : la fiche du bloc — tout ce qui a été saisi dans l'assistant, en lecture ; « ✎ » rouvre l'assistant à l'étape de la section
+export function ficheBloc(ctx, M = ctx.state.modal) {
+  const b = (ctx.doc.blocs || []).find(x => x.id === M.id); if (!b) return h`<h2>Bloc introuvable</h2><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
+  const P = normaliser(b.plan || planVide()), E = ctx.data.echelles, debutProg = ctx.doc.reglages.dateDebut || ctx.data.dateDebut, fin = finBloc(b), wNow = semaineDe(debutProg, ctx.aujourdhui());
+  const sec = (titre, k, contenu, cle) => h`<section class="carte fb-sec fb-${cle}"><div class="fb-tete"><b>${titre}</b><button class="petit-btn" data-act="assistantOuvrir" data-bloc="${b.id}" data-etape="${k}" aria-label="Modifier : ${titre}">✎</button></div><div class="fb-corps">${contenu}</div></section>`;
+  const secs = (P.secondaires || []).map(x => SECONDAIRES[x.type] ? SECONDAIRES[x.type].titre(x.niveau) : "").filter(Boolean);
+  const o = P.objectif || {};
+  const objectif = h`<p>${o.cot ? h`<b>${o.disc} ${eq(ctx, o.disc, o.cot)}</b>` : "Pas d'objectif de cotation"}${secs.length ? ` · ${secs.join(" · ")}` : ""}</p>
+    ${P.fil && FILS[P.fil] ? h`<p>Fil rouge : ${FILS[P.fil].label.toLowerCase()}</p>` : ""}<p class="petit">Départ : voie ${P.depart.Voie}, bloc ${eq(ctx, "Bloc", P.depart.Bloc)} · ${(PROFILS[P.profil] || PROFILS.debutant).label}</p>`;
+  const jours = h`<p>${JOURS.filter(j => P.jours[j] && P.jours[j] !== "repos").map(j => `${j.slice(0, 3)}. ${(ROLES[P.jours[j]] || {}).label || P.jours[j]}`).join(" · ")}</p><p class="petit">Séance de salle ≈ ${hm(P.duree || 120)}</p>`;
+  const groupes = []; (P.semaines || []).forEach((x, i) => { const w = b.debut + i, l = groupes[groupes.length - 1]; if (l && l.type === x.type) l.fin = w; else groupes.push({ type: x.type, debut: w, fin: w }); });
+  const phases = h`<div class="fb-phases">${groupes.map(g => h`<span class="chip-phase ph-${g.type}">${g.debut === g.fin ? `S${g.debut}` : `S${g.debut}–${g.fin}`} ${(PHASES[g.type] || {}).label || g.type}</span>`)}</div>`;
+  const wEx = wNow >= b.debut && wNow <= fin ? wNow : b.debut, semEx = ctx.programme.filter(s => s.bloc === b.id && s.semaine === wEx && !s.bonus);
+  const seances = semEx.length ? h`${semEx.map(s => { const et = etapesSeance(s, {}).filter(e => e.type !== "info").map(e => e.type === "routine" ? e.nom : (e.texte || e.nom || "").replace(/«|»/g, "").split(/[.:(]/)[0].trim()).filter(Boolean);
+      return h`<p><b>${s.jour.slice(0, 3)}. ${s.activite}</b> : ${et.slice(0, 6).join(" · ")}${et.length > 6 ? " …" : ""}</p>`; })}<p class="petit">Semaine ${wEx}${wEx === wNow ? " (cette semaine)" : ""} ; les autres semaines suivent la phase.</p>`
+    : h`<p class="petit">Aucune séance de salle.</p>`;
+  const F = feuxBloc(b, { programme: ctx.programme, doc: ctx.doc, aujourdhui: ctx.aujourdhui(), dateDebut: debutProg }).filter(f => !f.info);
+  const feux = F.length ? h`<ul class="fb-feux">${F.map(f => h`<li class="${f.ok ? "ok" : ""}"><span aria-hidden="true">${f.ok ? "✓" : "○"}</span> ${f.titre} <span class="petit">${f.criteres.map(c => `${c.val}${c.pct ? " %" : ""}/${c.cible}${c.pct ? " %" : ""}`).join(" · ")}</span></li>`)}</ul>` : h`<p class="petit">Pas de feu vert.</p>`;
+  return h`<h2>${b.nom.replace(/^B(\d+)$/, "Bloc $1")}${b.titre ? ` · ${b.titre}` : ""}</h2><p class="petit">Semaines ${b.debut} → ${fin}${wNow >= b.debut && wNow <= fin ? " · en cours" : wNow > fin ? " · terminé" : " · à venir"}</p>
+    ${sec("Objectif", 1, objectif, "obj")}${sec("Disponibilités", 2, jours, "jours")}${sec("Phases", 3, phases, "phases")}${sec("Séances types", 4, seances, "seances")}${sec("Feux verts", 5, feux, "feux")}
+    <div class="actions-colonne"><button class="gros contour danger" data-act="blocRetirer" data-id="${b.id}">Retirer ce bloc</button></div>
+    <div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 }
 
 // --- Fenêtre « exercice » : ajouter, remplacer, choisir une consigne (recherche + filtres, comme la Bibliothèque) ---

@@ -59,7 +59,7 @@ const ICONES = {
   crayon: '<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   calendrier: '<rect x="3.5" y="4.5" width="17" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9.5h17M8 3v3M16 3v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 };
-export const ico = nom => brut(`<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nom] || ""}</svg>`);
+export const ico = nom => brut(`<svg class="ico-svg ico-${esc(nom)}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nom] || ""}</svg>`);
 // Inclinaison d'un profil (pour les tuiles et les choix)
 const PROFIL_TRAIT = { "Dalle": "M8 18 L13 2", "Vertical": "M11 18 L11 2", "Léger dévers": "M13 18 L9 2", "Dévers": "M15 18 L6 2", "Surplomb": "M15 18 Q15 6 4 3", "Fort dévers": "M16 18 L3 5", "Toit": "M16 18 L16 8 L2 8" };
 export const pictoProfil = (p, classe = "picto") => PROFIL_TRAIT[p] ? brut(`<svg viewBox="0 0 18 20" class="${classe}" aria-label="${esc(p)}"><path d="M1 19 H17" class="sol"/><path d="${PROFIL_TRAIT[p]}"/></svg>`) : "";

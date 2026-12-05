@@ -97,7 +97,7 @@ export function rendre(ctx) {
 
   // Plan de séance : dans la carte colorée, repliable comme le détail (ouvert avant la séance, replié pendant)
   const faites = actives(etapes).filter(e => etapeFinie(sa, e)).length;
-  const planInt = (cle, def) => h`<div class="plan-int plan-panneau">${pliPlan(cle, def)}<button class="plan-modifier" data-act="planModifier" aria-label="Modifier le plan de la séance">✎ Plan</button></div>`;
+  const planInt = (cle, def) => h`<div class="plan-int plan-panneau">${pliPlan(cle, def)}</div>`;   // A26 (8.49) : « ✎ Plan » retiré, l'éditeur s'ouvre par Options › Modifier le plan
   const pliPlan = (cle, def) => pli(cle, def, "Plan de séance", () => h`<div class="detail-cadre plan-cadre"><div class="etapes">
     ${actives(etapes).map((e, n) => ligneEtape(ctx, s, sa, e, n + 1, enCours && courante && courante.k === e.k, enCours))}
     ${si(s.libre && !etapes.length, h`<p class="petit">Séance libre : note simplement ce que tu fais.</p>`)}</div></div>`,
@@ -138,7 +138,6 @@ export function rendre(ctx) {
     ${vueAF ? listeAFaire(ctx, s, sa) : estGrimpe ? h`${mesBlocsDuJour(ctx, s, sa)}${blocSecteur(ctx, s, sa, salleS, dS)}<p class="petit noter-aide">Sans bloc précis · un appui = un passage</p>
     <div class="noter-seul-cotes">${enTete ? lignesCotes(ctx, s, sa, dS, [enTete]) : ""}${lignesCotes(ctx, s, sa, dS, cotesN.filter(c => c !== enTete))}</div>
     <div class="voies-outils noter-seul-outils"><button class="petit-btn btn-ajout" data-act="rapideAutre">+ Cote</button>${si(salleS, h`<button class="petit-btn btn-ajout" data-act="nouvelleVoieOuvrir">+ ${dS === "Bloc" ? "Nouveau" : "Nouvelle"}</button>`)}<button class="petit-btn" data-act="noterOuvrir">Autres…</button></div>` : ""}
-    ${si(!vueAF, () => carteJour(ctx, s, sa, dS, false))}
     <div class="barre-seance" data-activite="${nom}"><div class="bs-ligne"><button class="contour-orange" data-act="douleurOuvrir">${ico("alerte")} Douleur</button><button class="fin-seance" data-act="bilanOuvrir">${ico("stop")} Fin de séance</button></div></div>`;
   } else {
     // Pendant (8.38, S1) : le plan EST l'écran. En haut, la séance (salle, temps, forme, frise) ; puis les étapes faites, regroupées
@@ -207,7 +206,7 @@ export function rendre(ctx) {
     if (!cour) lignes = h`${lignes}${coeur}`;
     const planEnCours = h`<div class="plan-panneau plan-encours"><div class="plan-cadre etapes">${lignes}</div>
       ${si(s.libre && !act.length, h`<p class="petit">Séance libre : note simplement ce que tu fais.</p>`)}
-      <div class="ec-modifier"><button class="petit-btn plan-modifier" data-act="planModifier">✎ Plan</button></div></div>`;
+      </div>`;
     // R3 (8.40) : le temps de la séance en grand, l'étape (numéro et temps passé) à droite ; la frise se remplit sur l'étape en cours
     out = h`${out}${consignes()}<div class="carte encours ec-tete-seance" data-activite="${nom}">
       <div class="encours-tete"><span class="encours-nom">${sa.recup && emoji ? h`<span class="forme-choisie" aria-label="Forme du jour">${emoji}</span> ` : ""}<b>${s.phase || nomSeance(s, sa)}</b></span>${choixSalleListe()}</div>
@@ -328,9 +327,10 @@ function niveauDans(ctx, disc, salle) {
   return { l, i: Math.max(0, l.findIndex(x => ech.indexOf(x) >= ech.indexOf(niv))) };
 }
 // --- La carte des voies, courte : la salle · « + Noter un passage » · tes cibles · voie déjà faite (cotations, un appui) · aujourd'hui, par voie · le mur ---
-const tuileVoie = (ctx, salle, v, auj, voies, disc = "", court = false, act = "voieRapide") => { const hv = voies.find(x => x.voieId === v.id), t = auj.filter(x => x.voieId === v.id), hex = hexDe(ctx.doc, v.couleur, salle), sec = secteurDe(salle, v);
+// R75 (8.49) : sansSecteur — dans « Je suis à : », le secteur est déjà choisi : la ligne 2 dit le nom ou la couleur de la voie
+const tuileVoie = (ctx, salle, v, auj, voies, disc = "", court = false, act = "voieRapide", sansSecteur = false) => { const hv = voies.find(x => x.voieId === v.id), t = auj.filter(x => x.voieId === v.id), hex = hexDe(ctx.doc, v.couleur, salle), sec = secteurDe(salle, v);
   const choisie = act === "tuileChoisir" && ctx.state.tuileOuverte === v.id;
-  return h`<button class="tuile-voie ${hex === "transparent" ? "sans-couleur" : ""} ${t.length ? (t.some(reussi) ? "ok-auj" : "ko-auj") : ""} ${choisie ? "tuile-choisie" : ""}" data-act="${act}" data-appui="projetOuvrir" data-salle="${salle.id}" data-id="${v.id}" data-disc="${disc}" style="background:${hex};color:${texteSur(hex)}"><b>${v.etoile ? "★ " : ""}${v.cotSalle || v.cot || "?"}</b>${v.cotSalle && v.cot && String(v.cotSalle) !== String(v.cot) ? h`<small class="tuile-eq">≈ ${v.cot}</small>` : ""}${pictoProfil(v.profil, "picto-tuile")}<span class="tuile-lieu">${[v.nom, sec ? (/^\d+$/.test(sec.nom) ? `${court ? "S" : "secteur "}${sec.nom}` : sec.nom) : ""].filter(Boolean).join(" · ") || (v.profil || "").toLowerCase()}</span>
+  return h`<button class="tuile-voie ${hex === "transparent" ? "sans-couleur" : ""} ${t.length ? (t.some(reussi) ? "ok-auj" : "ko-auj") : ""} ${choisie ? "tuile-choisie" : ""}" data-act="${act}" data-appui="projetOuvrir" data-salle="${salle.id}" data-id="${v.id}" data-disc="${disc}" style="background:${hex};color:${texteSur(hex)}"><b>${v.etoile ? "★ " : ""}${v.cotSalle || v.cot || "?"}</b>${v.cotSalle && v.cot && String(v.cotSalle) !== String(v.cot) ? h`<small class="tuile-eq">≈ ${v.cot}</small>` : ""}${pictoProfil(v.profil, "picto-tuile")}<span class="tuile-lieu">${sansSecteur ? (v.nom || String(v.couleur || "").toLowerCase()) : [v.nom, sec ? (/^\d+$/.test(sec.nom) ? `${court ? "S" : "secteur "}${sec.nom}` : sec.nom) : ""].filter(Boolean).join(" · ") || (v.profil || "").toLowerCase()}</span>
     ${(m => m ? h`<span class="marque ${m.cls}" aria-label="${m.label}">${m.txt}</span>` : "")(marqueVoie(hv))}<span class="tuile-histo">${hv ? reperes(hv) : "jamais"}${t.length ? ` · auj. ${t.map(x => x.res === "ok" ? "✓" : x.res === "sec" ? "s" : "✗").join("")}` : ""}</span></button>`; };
 // Cibles : ★ à essayer puis projets, encore en place
 function ciblesDe(ctx, salle, disc) {
@@ -394,10 +394,14 @@ function montrerPuces(ctx, s, t, lieu) {
 function mesBlocsDuJour(ctx, s, sa) {
   const G = groupesDuJour(sa).sort((a, b) => b.l[b.l.length - 1][0].t - a.l[a.l.length - 1][0].t).slice(0, 3); if (!G.length) return "";
   const titre = G.every(g => g.t.disc === "Voie") ? "Mes voies du jour" : G.every(g => g.t.disc === "Bloc") ? "Mes blocs du jour" : "Mes blocs et voies du jour";
-  return h`<section class="carte mes-blocs" aria-label="${titre}"><b class="mb-titre">${titre}</b>${G.map(g => { const [t, i] = g.l[g.l.length - 1];
+  // R76 (8.49) : une section dépliable — repliée, les 3 derniers (un essai de plus en un appui) ; dépliée, en plus, toute la séance (✎ corrige ou supprime).
+  // Elle remplace « Aujourd'hui » dans Noter seulement.
+  const T = sa.tentatives || [], cle = `mbj-${s.id}`, ouv = ctx.state.ouverts.has(cle), nOk = T.filter(reussi).length;
+  const toute = ouv ? h`<div class="mb-tout">${T.map((t, i) => [t, i]).reverse().map(([t, i]) => h`<div class="mb-ligne-tout"><span class="petit mb-heure">${t.t ? hhmm(t.t) : ""}</span><span class="pastille" style="background:${hexDe(ctx.doc, t.couleur, salleDe(ctx.doc, t.salle))}"></span><span class="mb-txt">${t.voieId ? libelleVoie(t) : h`${libelleVoie(t)} <span class="petit">sans bloc précis</span>`}</span><b class="mb-res mb-res-${t.res}">${t.res === "ok" ? "✓" : t.res === "sec" ? "s" : "✗"}</b><button class="petit-btn" data-act="resultatEditer" data-i="${i}" aria-label="Corriger ou supprimer">✎</button></div>`)}</div>` : "";
+  return h`<section class="carte mes-blocs" aria-label="${titre}"><button class="mb-tete" data-act="plier" data-k="${cle}" aria-expanded="${String(ouv)}"><span class="pli-fleche" aria-hidden="true">${ouv ? "▾" : "▸"}</span><b class="mb-titre">${titre}</b><span class="petit">${T.length} passage${T.length > 1 ? "s" : ""} · ${nOk} ✓</span></button>${G.map(g => { const [t, i] = g.l[g.l.length - 1];
     return h`<div class="mb-ligne"><button class="mb-nom" data-act="resultatEditer" data-i="${i}" aria-label="Corriger le dernier passage"><span class="pastille" style="background:${hexDe(ctx.doc, t.couleur, salleDe(ctx.doc, t.salle))}"></span><span class="mb-txt"><b>${libelleVoie(t)}</b>${(sec => sec ? ` · ${/^\d+$/.test(sec.nom) ? "S" + sec.nom : sec.nom}` : "")(t.voieId && salleDe(ctx.doc, t.salle) ? secteurDe(salleDe(ctx.doc, t.salle), salleDe(ctx.doc, t.salle).voies.find(v => v.id === t.voieId) || {}) : null)} <span class="petit">${g.l.map(([x]) => x.res === "ok" ? "✓" : x.res === "sec" ? "s" : "✗").join(" ")}</span></span></button>
       <span class="mb-btns"><button class="ok" data-act="jourRes" data-i="${i}" data-res="ok" aria-label="Réussi">✓</button>${si(t.disc === "Voie", h`<button class="sec" data-act="jourRes" data-i="${i}" data-res="sec" aria-label="Avec sec">sec</button>`)}<button class="ko" data-act="jourRes" data-i="${i}" data-res="ko" aria-label="Échec">✗</button></span></div>`; })}
-    ${puces(ctx, s, "jour")}</section>`;
+    ${puces(ctx, s, "jour")}${toute}</section>`;
 }
 // R68 (8.48) : le secteur où tu es (retenu par salle sur ce téléphone) ; ses tuiles s'affichent directement
 const CLE_SECTEUR = id => `grimpe-secteur-${id}`;
@@ -409,7 +413,7 @@ function blocSecteur(ctx, s, sa, salle, disc) {
   const l = id ? C.enPlace.filter(v => v.secteurId === id).sort((a, b) => ech.indexOf(String(a.cot)) - ech.indexOf(String(b.cot)) || (a.ordre || 0) - (b.ordre || 0)) : [];
   const cle = `sect-tout-${s.id}`, tout = ctx.state.ouverts.has(cle), max = 12, vus = tout ? l : l.slice(0, max);
   return h`<section class="carte secteur-ici" aria-label="Secteur"><label class="si-ligne"><span>Je suis à :</span><select class="liste si-choix" data-act="secteurIci" data-salle="${salle.id}"><option value="">aucun secteur</option>${salle.secteurs.map(x => h`<option value="${x.id}" ${x.id === id ? "selected" : ""}>${nomSecteur(x)}${x.profil ? ` · ${x.profil.toLowerCase()}` : ""}</option>`)}</select></label>
-    ${si(id, () => l.length ? h`<div class="tuiles tuiles-cot">${vus.map(v => tuileVoie(ctx, salle, v, auj, C.voies, disc, false, "tuileChoisir"))}</div>${rangeeTuile(ctx, s, sa, salle, vus, disc)}${si(l.length > max, h`<button class="petit-btn lien-autres" data-act="plier" data-k="${cle}">${tout ? "Moins" : `+ ${l.length - max} autre${l.length - max > 1 ? "s" : ""}`}</button>`)}`
+    ${si(id, () => l.length ? h`<div class="tuiles tuiles-cot">${vus.map(v => tuileVoie(ctx, salle, v, auj, C.voies, disc, false, "tuileChoisir", true))}</div>${rangeeTuile(ctx, s, sa, salle, vus, disc)}${si(l.length > max, h`<button class="petit-btn lien-autres" data-act="plier" data-k="${cle}">${tout ? "Moins" : `+ ${l.length - max} autre${l.length - max > 1 ? "s" : ""}`}</button>`)}`
       : h`<p class="petit">Rien en ${disc === "Bloc" ? "bloc" : "voie"} dans ce secteur.</p>`)}</section>`;
 }
 // R59 · R60 (8.48) : « À faire aujourd'hui » — la liste du jour, sans étape en cours, sans chrono ni compteur. Un appui déplie (comment faire,
@@ -720,8 +724,7 @@ export const actions = {
   douleurOuvrir: ctx => ctx.ouvrirModal({ type: "douleur", seanceId: courant(ctx).id, zone: "", niveau: 3 }),
   sauterOuvrir: ctx => ctx.ouvrirModal({ type: "sauter", seanceId: courant(ctx).id, raison: "" }),
   bilanOuvrir: (ctx, d) => { const s = d && d.id ? ctx.seance(d.id) : courant(ctx), sa = ctx.saisie(s.id), disc = discipline(s, sa);
-    // N1 : une séance « Noter seulement » se termine par « À préciser » (sauf « Bilan complet »)
-    if (sa.mode === "noter" && !(d && d.complet)) return ctx.ouvrirModal({ type: "preciser", seanceId: s.id, effort: sa.effort ?? "", apres: (sa.douleur || {}).apres ?? 0, zone: (sa.douleur || {}).zone || "", choix: {} });
+    // R77 (8.49) : une seule fenêtre de bilan pour toutes les séances (l'ancienne « À préciser » y est intégrée : relier, réussites)
     // Heures proposées : celles de la séance si elle a été suivie, sinon la durée prévue finissant maintenant (aujourd'hui) ou à partir de 18 h (un autre jour)
     // B9 : une séance prévue plus tard mais faite aujourd'hui (« Déjà faite → bilan ») est datée d'aujourd'hui, jamais dans le futur
     const prevue = dureeSeance(s, etapesSeance(s, sa), ctx.data, ctx.doc.reglages) * 1000, auj = ctx.aujourdhui(), jour = (sa.dateReelle || s.date) > auj ? auj : sa.dateReelle || s.date;
@@ -729,6 +732,7 @@ export const actions = {
     if (!debut) { if (jour === auj) { fin = Date.now(); debut = fin - prevue; } else { debut = new Date(`${jour}T18:00:00`).getTime(); fin = debut + prevue; } }
     if (sa.duree != null && sa.debut) fin = sa.debut + sa.duree * 60000;
     ctx.ouvrirModal({ type: "bilan", seanceId: s.id, disc, effort: sa.effort ?? "", apres: (sa.douleur || {}).apres ?? 0, zone: (sa.douleur || {}).zone || "", notes: sa.notes || "", hDebut: hhmm(debut), hFin: hhmm(fin), jour, dateReelle: jour !== s.date ? jour : "",
+      choix: {}, noterEnCours: sa.mode === "noter" && !sa.fin, grilleOuv: !(sa.tentatives || []).some(t => !t.approx),
       grille: Object.fromEntries([...new Set((sa.tentatives || []).filter(t => t.approx).map(t => `${t.cot}|${t.res}|${t.disc || disc}`))].map(k => [k, (sa.tentatives || []).filter(t => t.approx && `${t.cot}|${t.res}|${t.disc || disc}` === k).length])), details: false,
       ...(f => ({ forme: f, formeAvant: f }))(sa.recup ? ({ vert: "bien", orange: "moyen", rouge: "pastop" })[forme(sa, ctx.data.params)] || "" : "") }); },
   hierBilan: (ctx, d) => actions.bilanOuvrir(ctx, { id: d.id }),                                   // on reste sur la séance du jour

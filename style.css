@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.48"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.49"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1741,3 +1741,64 @@ i[data-a="Course"] { background: var(--course) !important; } i[data-a="Escalade 
 #ecran .plan-panneau .tag-sautee { background: var(--carte); color: var(--accent); border: 1px solid var(--accent); }
 .plan-encours .etape.sautee { opacity: 1; } .plan-encours .etape.sautee .titre { color: var(--texte-2); }
 .plan-encours .etape.sautee .duree { display: none; }
+
+/* ===== 8.49 · retours du 5 décembre ===== */
+/* R73 : 5 tuiles par ligne partout (mur, Noter seulement, séance) ; de la place au-dessus pour la marque */
+#ecran .tuiles:has(> .tuile-voie), #ecran .zone-depot.tuiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 6px; }
+html.grand #ecran .tuiles:has(> .tuile-voie), html.grand #ecran .zone-depot.tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#ecran .tuiles:has(> .tuile-voie) { padding-top: 6px; }
+#ecran .tuiles .tuile-voie { min-height: 50px; padding: 5px 5px 4px; border-radius: var(--r-s); font-size: var(--t-xs); line-height: 1.15; min-width: 0; }
+#ecran .tuiles .tuile-voie b { font-size: var(--t-l); padding-right: 14px; } #ecran .tuiles .tuile-voie .tuile-eq { font-size: var(--t-xs); }
+#ecran .tuiles .tuile-voie .picto-tuile { top: 5px; right: 4px; width: 12px; height: 14px; }
+#ecran .tuiles .tuile-voie .tuile-lieu, #ecran .tuiles .tuile-voie > span:not(.marque):not(.tuile-histo) { font-size: var(--t-xs); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ecran .tuiles .tuile-voie .tuile-histo { display: none; }
+/* R75 : la marque ✓ / ✗ au milieu du bord du haut, à cheval : loin de la cote (à gauche), de l'inclinaison (à droite) et des noms longs (ligne 2) */
+#ecran .tuile-voie .marque, #modal .tuile-voie .marque, #ecran .tuiles:not(.tuiles-cot) .tuile-voie .marque, #ecran .tuiles-cot .tuile-voie .marque {
+  top: -10px; bottom: auto; left: calc(50% - 9px); right: auto; width: 18px; height: 18px; font-size: 11px; background: var(--carte); border: 1.5px solid currentColor; box-shadow: 0 0 0 2px var(--carte); }
+/* R74 : « Noter seulement » de la couleur de l'activité, en clair ; « Commencer » reste plein */
+.auj-btns[data-activite="Bloc"] { --b: var(--bandeau-bloc); } .auj-btns[data-activite="Voie"] { --b: var(--bandeau-voie); }
+.auj-btns[data-activite] button[data-act="aujNoter"], .barre-depart[data-activite] [data-act="demarrerNoter"] {
+  background: color-mix(in srgb, var(--b, var(--accent)) 16%, var(--carte)); color: color-mix(in srgb, var(--b, var(--accent)) 78%, #000); border: 1.5px solid var(--b, var(--accent)); font-weight: 700; }
+html.sombre .auj-btns[data-activite] button[data-act="aujNoter"], html.sombre .barre-depart[data-activite] [data-act="demarrerNoter"] {
+  background: color-mix(in srgb, var(--b, var(--accent)) 22%, var(--carte)); color: color-mix(in srgb, var(--b, var(--accent)) 45%, #fff); }
+/* R76 : Mes blocs du jour, dépliable */
+.mes-blocs .mb-tete { display: flex; align-items: center; gap: 8px; background: none; border: none; padding: 0; min-height: 36px; text-align: left; color: var(--texte); width: 100%; }
+.mes-blocs .mb-tete .mb-titre { flex: 1; } .mes-blocs .mb-tete .petit { color: var(--texte-2); }
+.mb-tout { border-top: 1px solid var(--trait); padding-top: 4px; display: flex; flex-direction: column; }
+.mb-ligne-tout { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--trait); font-size: var(--t-m); }
+.mb-ligne-tout .mb-heure { width: 40px; flex: none; } .mb-ligne-tout .mb-txt { flex: 1; min-width: 0; } .mb-res { width: 18px; text-align: center; } .mb-res-ok { color: var(--ok-txt, var(--ok)); } .mb-res-ko { color: var(--ko); } .mb-res-sec { color: #b7791f; }
+.menu-plus .tuile[data-vue="historique"] { --t: #1AA3A3; }
+.mb-ligne-tout .petit-btn { min-width: 36px; min-height: 32px; }
+/* R78 : une ligne par réussite dans le bilan */
+.prec-liste { display: flex; flex-direction: column; }
+.prec-ligne { border-top: 1px solid var(--trait); padding: 5px 0; }
+.pl-tete { display: flex; align-items: center; gap: 6px; }
+.pl-nom { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: none; border: none; padding: 0; text-align: left; color: var(--texte); font-size: var(--t-m); min-height: 36px; }
+.pl-nom > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-puces { display: flex; gap: 4px; flex: none; }
+.pl-puces button, .pl-comment button { min-height: 30px; padding: 0 8px; border-radius: 15px; border: 1.5px solid var(--trait); background: var(--carte); color: var(--texte); font-size: var(--t-s); }
+.pl-puces button.choisi, .pl-comment button.choisi { background: var(--accent); border-color: var(--accent); color: var(--accent-txt); }
+.pl-comment { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 0 2px 26px; }
+/* E11 : une ligne d'aide sous chaque mesure */
+.aide-mesure { margin: -2px 0 4px; }
+/* A26 : ✎ Semaine dans la semaine ouverte */
+.sem-pied { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .sem-pied .jours-aide { margin: 0; }
+.sem-modif { min-height: 32px; padding: 0 10px; }
+/* N14 : la fiche du bloc */
+.ligne-fiche-bloc { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; margin: 4px 0 6px; }
+.ligne-fiche-bloc .ico-svg { width: 16px; height: 16px; vertical-align: -3px; color: var(--accent); }
+.fb-sec { border: 1.5px solid var(--lis, var(--trait)); padding: 0; overflow: hidden; margin: 8px 0; }
+.fb-tete { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: color-mix(in srgb, var(--lis, var(--trait)) 14%, var(--carte)); } .fb-tete b { flex: 1; }
+.fb-tete .petit-btn { min-width: 36px; min-height: 30px; }
+.fb-corps { padding: 8px 12px; font-size: var(--t-m); } .fb-corps p { margin: 2px 0; }
+.fb-obj { --lis: var(--accent); } .fb-jours { --lis: #7B5EA7; } .fb-phases { --lis: #2F80C0; } .fb-seances { --lis: var(--bandeau-bloc); } .fb-feux { --lis: var(--ok); }
+.fb-phases .chip-phase { margin: 2px 4px 2px 0; display: inline-block; }
+.fb-feux { list-style: none; margin: 0; padding: 0; } .fb-feux li { padding: 2px 0; } .fb-feux li.ok { color: var(--ok-txt, var(--ok)); }
+/* H46 : les icônes des menus en couleur, selon ce qu'elles touchent (couleurs de l'app) */
+.menu button .ico-svg { --ic: var(--texte-2); width: 28px; height: 28px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: var(--ic); color: #fff; margin-right: 10px; vertical-align: middle; }
+.menu button .ico-plus, .menu button .ico-cible, .menu button .ico-aide { --ic: var(--accent); }
+.menu button .ico-crayon, .menu button .ico-envoyer, .menu button .ico-recevoir, .menu button .ico-seance, .menu button .ico-play { --ic: #2F80C0; }
+.menu button .ico-calendrier, .menu button .ico-copier, .menu button .ico-pause { --ic: #7B5EA7; }
+.menu button .ico-prise { --ic: #1AA3A3; } .menu button .ico-reglages, .menu button .ico-annuler, .menu button .ico-programme { --ic: #6B7780; }
+.menu button.danger .ico-svg, .menu button .ico-alerte { --ic: var(--rouge, #C9483B); color: #fff; }
+html.sombre .menu button .ico-plus, html.sombre .menu button .ico-cible, html.sombre .menu button .ico-aide { color: #1E1505; }

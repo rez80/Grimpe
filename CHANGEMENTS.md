@@ -2,6 +2,17 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.49 — retours du 5 décembre : tuiles, bilan unique, menus rangés
+- **Tuiles des blocs et voies, une seule forme partout** (mur, Noter seulement, séance, bilan) : 5 par ligne ; ligne 1, la cote à gauche et l'inclinaison à droite ; la marque ✓ / ✗ au milieu du bord du haut, à cheval, loin des noms longs ; dans « Je suis à : », la tuile ne répète plus le secteur (R73, R75).
+- **« Noter seulement »** a la couleur de l'activité, en clair, à côté de « Commencer » (carte du jour et séance) (R74).
+- **Mes blocs du jour** se déplie : toute la séance avec l'heure et ✎ pour corriger ; la carte « Aujourd'hui » disparaît de Noter seulement (R76).
+- **Un seul bilan** pour toutes les séances (« À préciser » et « Bilan complet » réunis) : relier (replié), une ligne par réussite avec Facile · Correct · Arraché (ce qui a été noté pendant la séance est replié), « 1re fois ▸ » pour Comment ?, effort, douleur, forme, « Ce que j'ai appris », « En gros » et « Heures » repliés (R77, R78).
+- **Menus rangés** : Options du Programme réduit à « + Séance » et « + Nouveau bloc » ; « ✎ Semaine » en bas d'une semaine ouverte ; « Hors séance » devient une tuile de Plus ; l'éditeur du plan s'ouvre par Options › Modifier le plan (A26).
+- **Fiche du bloc** : en tête d'un bloc construit, tout ce que tu as saisi dans l'assistant, avec « ✎ » pour revenir à la bonne étape (N14).
+- **Icônes des menus en couleur**, selon ce qu'elles touchent (H46).
+- **Mesures** : une ligne d'aide sous chaque test ; « Genou contre le mur » expliqué pas à pas (E11).
+- **Corrigé** : « Hors séance · 1 passage › voir » ouvrait une liste vide quand le passage avait été noté sur une voie de salle (B22).
+
 ## 8.48 — séance légère : noter vite, compléter après
 - **Noter seulement** (séance accompagnée) :
   - **Mes blocs du jour** : tes 3 derniers blocs ou voies, ✓ · ✗ pour un essai de plus en un appui (R65) ;

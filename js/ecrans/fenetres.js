@@ -24,6 +24,9 @@ const icoMenu = x => { const l = String(x.label).toLowerCase();
     : /réglage|paramètre/.test(l) ? "reglages" : /bloc \(assistant\)|construire|nouveau bloc/.test(l) ? "cible" : /passage|voie|bloc|salle|secteur|démont/.test(l) ? "prise" : /aide|pourquoi/.test(l) ? "aide" : /^\+/.test(l) ? "plus" : "programme"; };
 const bornes = (a, b) => h`<div class="echelle-bornes petit"><span>${a}</span><span>${b}</span></div>`;
 const CAUSES = ["Lecture", "Pieds", "Placement ou gainage", "Force", "Endurance", "Peur"];
+// E11 (8.49) : une ligne d'aide sous chaque mesure ; le détail est dans ⓘ (infos « mesures »)
+const AIDE_MESURE = { planche: "sur les avant-bras, corps droit : secondes tenues", course: "minutes sans t'arrêter, allure facile", tractions: "complètes, bras tendus → menton au-dessus, sans élan",
+  genou: "souplesse de cheville : genou au mur, talon au sol, distance gros orteil → mur (le côté le plus raide)", squat: "en bas, talons au sol : secondes tenues" };
 const MESURES = [["planche", "Planche (s)"], ["course", "Course continue (min)"], ["tractions", "Tractions"], ["genou", "Genou contre le mur (cm)"], ["squat", "Squat profond (s)"], ["notes", "Notes"]];
 export const choixProfil = (act, actuel) => h`<div class="choix profils">${PROFILS.map(p => h`<button data-act="${act}" data-valeur="${p}" class="${actuel === p ? "choisi" : ""}">${dessinProfil(p)}${p}</button>`)}</div>`;
 // Palette : 12 couleurs de base (+ couleurs propres de la salle) ; appui long sur une base → ses nuances (voir app.js, « nuancier »)
@@ -206,20 +209,24 @@ export function rendre(ctx) {
       const cots = salleB && cl.mode === "liste" && cl.liste.length ? [...new Set(cl.liste.filter(x => x.app).map(x => String(x.app)))].sort((a, b) => ech.indexOf(a) - ech.indexOf(b)) : ech;      // salle à liste : ses cotations
       const cle = (c, r) => `${c}|${r}|${gd}`, deGd = k => (k.split("|")[2] || disc) === gd;
       const presentes = [...new Set([...etapesSeance(s, sa).filter(e => e.grimpe && e.grimpe.cot && e.grimpe.disc === gd).flatMap(e => cotesSalleProches(salleB, gd, e.grimpe.cot, data.echelles[gd] || [])), ...Object.keys(M.grille).filter(deGd).map(k => k.split("|")[0])])].filter(Boolean).sort((a, b) => cots.indexOf(a) - cots.indexOf(b));
+      // R77 · R78 (8.49) : une seule fenêtre — relier, réussites (une ligne chacune), effort, douleur, forme, journal ; « En gros » et « Heures » repliés
+      const grilleHtml = h`${si(mixteB, h`<div class="segment disc-saisie">${["Voie", "Bloc"].map(x => h`<button data-act="mChamp" data-champ="gDisc" data-valeur="${x}" class="${gd === x ? "choisi" : ""}">${x}</button>`)}</div>`)}
+        <div class="grille">${presentes.map(c => h`<div class="grille-ligne"><b>${deuxCot(salleB, gd, "", c)}</b>${["ok", "ko"].map(r => h`<span class="compteur"><button data-act="mGrille" data-k="${cle(c, r)}" data-pas="-1">−</button><span>${M.grille[cle(c, r)] || 0} ${r === "ok" ? "✓" : "✗"}</span><button data-act="mGrille" data-k="${cle(c, r)}" data-pas="1">+</button></span>`)}</div>`)}
+        <button class="fiche-ligne" data-act="mPlier" data-k="autresCots"><span>+ Cote</span><span class="val">${M.autresCots ? "▾" : "›"}</span></button>
+        ${si(M.autresCots, () => h`<div class="fiche-contenu"><div class="choix compact">${cots.filter(c => !presentes.includes(c)).map(c => h`<button data-act="mGrille" data-k="${cle(c, "ok")}" data-pas="1">${deuxCot(salleB, gd, "", c)}</button>`)}</div></div>`)}</div>`;
+      const nGrille = Object.values(M.grille).reduce((a, b) => a + b, 0), dureeTxt = sa.debut || sa.fin ? `${dureeHeures(M) ?? "?"} min` : "", T = (sa.tentatives || []).filter(t => !t.approx);
       return h`<h2>Bilan · ${court(M.jour || s.date)} · ${nomSeance(s, sa)}</h2>
-      <label class="champ">Forme <span class="petit">(${M.formeAvant ? "notée au début" : "facultatif"})</span></label>${choix("mChamp", [["bien", "Bien"], ["moyen", "Moyen"], ["pastop", "Pas top"]], M.forme || "", { data: { champ: "forme" } })}
+      ${si(T.length, () => h`<p class="petit">${dureeTxt ? `${dureeTxt} · ` : ""}${T.length} passage${T.length > 1 ? "s" : ""}, ${T.filter(t => t.res === "ok").length} réussi${T.filter(t => t.res === "ok").length > 1 ? "s" : ""}. Tout est facultatif sauf l'effort.</p>`)}
+      ${blocsPrecisions(ctx, M, s, sa)}
       <label class="champ">Effort${M.effort === "" ? h` <span class="a-choisir-tag">à choisir</span>` : ""}</label>${echelle("mChamp", 10, M.effort, { data: { champ: "effort" } })}${bornes("très facile", "maximal")}
       <label class="champ">Douleur après</label>${echelle("mChamp", 10, M.apres, { de: 0, data: { champ: "apres" } })}${bornes("aucune", "maximale")}
       ${si(M.apres > 0, () => liste("zone", data.zones.filter(z => z !== "Aucune"), M.zone, { label: "Zone", vide: "Choisir…" }))}
-      ${si(estGrimpe, h`<label class="champ">En gros, ce que tu as grimpé <span class="petit">${precises ? `en plus des ${precises} passages déjà notés` : "(approximatif)"}</span></label>
-        ${si(mixteB, h`<div class="segment disc-saisie">${["Voie", "Bloc"].map(x => h`<button data-act="mChamp" data-champ="gDisc" data-valeur="${x}" class="${gd === x ? "choisi" : ""}">${x}</button>`)}</div>`)}
-        <div class="grille">${presentes.map(c => h`<div class="grille-ligne"><b>${deuxCot(salleB, gd, "", c)}</b>${["ok", "ko"].map(r => h`<span class="compteur"><button data-act="mGrille" data-k="${cle(c, r)}" data-pas="-1">−</button><span>${M.grille[cle(c, r)] || 0} ${r === "ok" ? "✓" : "✗"}</span><button data-act="mGrille" data-k="${cle(c, r)}" data-pas="1">+</button></span>`)}</div>`)}
-        <button class="fiche-ligne" data-act="mPlier" data-k="autresCots"><span>+ Cote</span><span class="val">${M.autresCots ? "▾" : "›"}</span></button>
-        ${si(M.autresCots, () => h`<div class="fiche-contenu"><div class="choix compact">${cots.filter(c => !presentes.includes(c)).map(c => h`<button data-act="mGrille" data-k="${cle(c, "ok")}" data-pas="1">${deuxCot(salleB, gd, "", c)}</button>`)}</div></div>`)}</div>`)}
+      <label class="champ">Forme <span class="petit">(${M.formeAvant ? "notée au début" : "facultatif"})</span></label>${choix("mChamp", [["bien", "Bien"], ["moyen", "Moyen"], ["pastop", "Pas top"]], M.forme || "", { data: { champ: "forme" } })}
       <label class="champ">Ce que j'ai appris <span class="petit">(facultatif · relu dans Progrès › Historique)</span></label><textarea data-champ="notes" rows="2" placeholder="Une phrase : un geste, une sensation, une idée">${M.notes}</textarea>
+      ${si(estGrimpe, () => h`<button class="fiche-ligne" data-act="mPlier" data-k="grilleOuv"><span>En gros, ce que tu n'as pas noté</span><span class="val">${nGrille ? `${nGrille} ` : ""}${M.grilleOuv ? "▾" : "›"}</span></button>${si(M.grilleOuv, () => h`<div class="fiche-contenu">${grilleHtml}</div>`)}`)}
       <button class="fiche-ligne" data-act="mPlier" data-k="details"><span>Heures</span><span class="val">${M.hDebut} → ${M.hFin}${dureeHeures(M) != null ? ` · ${dureeHeures(M)} min` : ""} ${M.details ? "▾" : "›"}</span></button>
       ${si(M.details, () => h`<div class="fiche-contenu"><div class="ed-rangee"><label class="champ">Début</label><input type="time" data-champ="hDebut" value="${M.hDebut}"><label class="champ">Fin</label><input type="time" data-champ="hFin" value="${M.hFin}"></div></div>`)}
-      ${actionsBas(sa.fin ? "Enregistrer" : "Terminer la séance", "bilanOk", M.effort === "")}`; }
+      ${M.noterEnCours ? h`<div class="actions"><button data-act="precPlusTard">Plus tard</button><button class="principal" data-act="bilanOk" ${M.effort === "" ? "disabled" : ""}>Terminer la séance</button></div>` : actionsBas(sa.fin ? "Enregistrer" : "Terminer la séance", "bilanOk", M.effort === "")}`; }
 
     case "preciser": return fenetrePreciser(ctx, M, s, sa);
     // 9 (8.48) : « + Autre exercice » dans la liste « À faire » : une fiche de la Bibliothèque, ajoutée à la liste du jour
@@ -295,7 +302,7 @@ export function rendre(ctx) {
 
     case "mesures": { const prec = k => { const w = Object.keys(doc.mesures).map(Number).filter(x => x < M.semaine && doc.mesures[x][k] != null && doc.mesures[x][k] !== "").sort((a, b) => b - a)[0]; return w ? { w, v: doc.mesures[w][k] } : null; };
       return h`<h2>Mesures · semaine ${M.semaine}</h2><p class="petit">Quelques tests simples, une fois par semaine, reposé : pour voir si tu progresses. Tout est facultatif. ${info("mesures", "Quels tests, comment ?")}</p>
-      ${MESURES.map(([k, l]) => { const p = k !== "notes" && prec(k); return h`<label class="champ">${l}${p ? h` <span class="petit">· la dernière fois (S${p.w}) : ${p.v}</span>` : ""}</label>${k === "notes" ? h`<textarea data-champ="${k}" rows="2">${M[k] || ""}</textarea>` : h`<input type="number" inputmode="decimal" step="any" data-champ="${k}" value="${M[k] ?? ""}">`}`; })}${actionsBas("Enregistrer", "mesuresOk")}`; }
+      ${MESURES.map(([k, l]) => { const p = k !== "notes" && prec(k); return h`<label class="champ">${l}${p ? h` <span class="petit">· la dernière fois (S${p.w}) : ${p.v}</span>` : ""}</label>${AIDE_MESURE[k] ? h`<p class="petit aide-mesure">${AIDE_MESURE[k]}</p>` : ""}${k === "notes" ? h`<textarea data-champ="${k}" rows="2">${M[k] || ""}</textarea>` : h`<input type="number" inputmode="decimal" step="any" data-champ="${k}" value="${M[k] ?? ""}">`}`; })}${actionsBas("Enregistrer", "mesuresOk")}`; }
 
     case "editeur": return editeur.rendre(ctx);
 
@@ -549,11 +556,11 @@ export const actions = {
   resultatSupprimer: ctx => { const m = M(ctx); ctx.modifierSeance(m.seanceId, "passage supprimé", sa => { sa.tentatives.splice(m.edit, 1); }); ctx.fermerModal(); },
   douleurOk: ctx => { const m = M(ctx); if (!m.zone) return; ctx.modifierSeance(m.seanceId, "douleur notée", sa => { sa.douleur = sa.douleur || {}; sa.douleur.pendant = sa.douleur.pendant || []; sa.douleur.pendant.push({ t: Date.now(), zone: m.zone, niveau: m.niveau }); }); ctx.fermerModal(); ctx.toast("Douleur notée"); },
   sauterOk: ctx => { const m = M(ctx); ctx.modifierSeance(m.seanceId, "séance sautée", sa => { sa.statut = "sautee"; sa.raison = m.raison; delete sa.debut; delete sa.fin; }); ctx.fermerModal(); },
-  bilanOk: ctx => { const m = M(ctx); if (m.effort === "") return; const minutes = dureeHeures(m), premiereFin = !ctx.saisie(m.seanceId).fin;
+  bilanOk: ctx => { const m = M(ctx); if (m.effort === "") return; if (m.choix) enregistrerPrecisions(ctx, m); const minutes = dureeHeures(m), premiereFin = !ctx.saisie(m.seanceId).fin;
     if (!minutes) { ctx.toast("Vérifie les heures de début et de fin."); m.details = true; ctx.rendre(); return; }
     ctx.modifierSeance(m.seanceId, "bilan", sa => { const now = Date.now(), debut = new Date(`${m.jour}T${m.hDebut.padStart(5, "0")}:00`).getTime();
       if (!sa.debut) sa.approx = true;
-      if (sa.mode === "noter") sa.precise = true;                         // N1 : le bilan complet vaut aussi pour « À préciser »
+      if (sa.mode === "noter") sa.precise = true;                         // N1 : le bilan vaut aussi pour « À préciser »
       if (m.dateReelle) sa.dateReelle = m.dateReelle;                      // B9 : faite un autre jour que prévu (en avance) : datée du jour réel
       sa.debut = debut; sa.fin = debut + minutes * 60000; sa.duree = minutes; delete sa.pauseTotale; delete sa.statut; delete sa.pause;
       sa.effort = +m.effort; sa.douleur = { ...(sa.douleur || {}), apres: +m.apres || 0, zone: +m.apres ? m.zone : "" }; sa.notes = m.notes;
@@ -716,6 +723,27 @@ export function reussitesAPreciser(ctx, s, sa) {
     const cle = t.voieId ? `v|${i}` : `a|${t.disc}|${t.cot}`, g = G.get(cle) || { cle, t, l: [], voie: !!t.voieId, repetition: false };
     g.l.push(i); if (t.voieId) g.repetition = dejaReussie(tous, t.voieId, refPassage(ctx, s.id, t)) !== null; G.set(cle, g); });
   return [...G.values()];
+}
+// R78 (8.49) : relier (replié) et réussites en une ligne chacune ; celles déjà précisées pendant la séance sont repliées ;
+// « Comment ? » seulement pour une première réussite sur une voie, en touchant son nom
+function blocsPrecisions(ctx, M, s, sa) {
+  M.choix = M.choix || {};
+  const pastille = t => h`<span class="pastille" style="background:${hexDe(ctx.doc, t.couleur, salleDe(ctx.doc, t.salle))}"></span>`;
+  const G = reussitesAPreciser(ctx, s, sa), val = (g, champ) => { const c = M.choix[g.cle] || {}; if (c[champ] !== undefined) return c[champ];
+    const t = sa.tentatives[g.l[0]]; return champ === "aisance" ? t.aisance || "" : commentDe({ style: t.style, essaisAvant: t.essaisAvant }); };
+  const puces = (g, champ, l) => l.map(([v, lib]) => h`<button data-act="precChoix" data-k="${g.cle}" data-champ="${champ}" data-valeur="${v}" class="${val(g, champ) === v ? "choisi" : ""}">${lib}</button>`);
+  const relier = aRelier(ctx, s, sa);
+  const blocRelier = !relier.length ? "" : h`<button class="fiche-ligne" data-act="mPlier" data-k="relierOuv"><span>Relier ${relier.length} passage${relier.length > 1 ? "s" : ""} à ${relier.every(x => x.t.disc === "Voie") ? "une voie" : "un bloc"} <span class="petit">(facultatif)</span></span><span class="val">${M.relierOuv ? "▾" : "›"}</span></button>
+    ${si(M.relierOuv, () => h`<div class="fiche-contenu"><p class="petit aide-1">Dans l'ordre de la séance. D'abord : même cote, essayés ce jour-là, projets.</p>${relier.map(x => h`<div class="prec-relier"><div class="pr-tete"><span class="petit pr-heure">${x.t.t ? hhmm(x.t.t) : ""}</span><b>${libelleVoie(x.t)} · ${x.t.res === "ok" ? "✓" : x.t.res === "sec" ? `${x.t.sec || 1} sec` : "✗"}</b></div>
+      <div class="tuiles pr-tuiles">${x.sugg.map(v => h`<button class="tuile-voie" data-act="precRelier" data-i="${x.i}" data-id="${v.id}" data-salle="${x.salle.id}" style="background:${hexDe(ctx.doc, v.couleur, x.salle)};color:${texteSur(hexDe(ctx.doc, v.couleur, x.salle))}"><b>${v.cotSalle || v.cot}</b><span class="tuile-lieu">${(sec => sec ? (/^\d+$/.test(sec.nom) ? "S" + sec.nom : sec.nom) : (v.couleur || "").toLowerCase())(secteurDe(x.salle, v))}${x.auj.has(v.id) ? " · auj." : x.projets.has(v.id) ? " · projet" : ""}</span></button>`)}</div></div>`)}</div>`)}`;
+  if (!G.length) return blocRelier;
+  const faite = g => { const t = sa.tentatives[g.l[0]]; return !!(t && t.aisance) && !(M.choix[g.cle] || {}).ouvert; };
+  const ligne = g => { const ouv = M[`c-${g.cle}`], comment = g.voie && !g.repetition;
+    return h`<div class="prec-ligne"><div class="pl-tete"><button class="pl-nom" ${comment ? h`data-act="mPlier" data-k="c-${g.cle}"` : ""} aria-expanded="${String(!!ouv)}">${pastille(g.t)}<span><b>${libelleVoie(g.t)}</b>${g.voie ? "" : h` <span class="petit">× ${g.l.length}</span>`}${comment ? h` <span class="petit">1re fois ${ouv ? "▾" : "▸"}</span>` : ""}</span></button><span class="pl-puces">${puces(g, "aisance", Object.entries(AISANCES))}</span></div>
+      ${si(comment && ouv, () => h`<div class="pl-comment"><span class="petit">Comment ?</span> ${puces(g, "comment", COMMENT_COURT)}</div>`)}</div>`; };
+  const aFaire = G.filter(g => !faite(g)), deja = G.filter(faite);
+  return h`${blocRelier}<label class="champ">Réussites <span class="petit">aisance${deja.length ? ` · ${deja.length} déjà notée${deja.length > 1 ? "s" : ""} pendant la séance` : ""}</span></label>
+    <div class="prec-liste">${aFaire.map(ligne)}${si(deja.length, () => h`<button class="fiche-ligne" data-act="mPlier" data-k="dejaOuv"><span>✓ ${deja.length} déjà précisée${deja.length > 1 ? "s" : ""}</span><span class="val">${M.dejaOuv ? "▾" : "›"}</span></button>${si(M.dejaOuv, () => deja.map(ligne))}`)}</div>`;
 }
 function fenetrePreciser(ctx, M, s, sa) {
   const G = reussitesAPreciser(ctx, s, sa), val = (g, champ) => { const c = M.choix[g.cle] || {}; if (c[champ] !== undefined) return c[champ];

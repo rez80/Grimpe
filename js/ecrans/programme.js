@@ -46,6 +46,8 @@ export function rendre(ctx) {
   out = h`${out}</div>`;
   state.arriveeProgramme = false;
   function contenuBloc(ph, construit) { let o = h``;
+    // N14 (8.49) : la fiche du bloc (ce qui a été saisi dans l'assistant), en tête du bloc
+    if (construit) o = h`<button class="item ligne-fiche-bloc" data-act="ficheBlocOuvrir" data-id="${construit.id}"><span>${ico("cible")} <b>Fiche du bloc</b> <span class="petit">objectif, jours, phases, séances, feux verts</span></span><span class="petit">›</span></button>`;
     // 8.48 : dans le bloc en cours, les semaines passées (2 ou plus) se replient en une ligne « ✓ Semaines 1 à 5 » ; un appui les déplie.
     // Les séances sans nouvelles (« ? 2 ») restent comptées sur cette ligne.
     const passees = ph.semaines.filter(w => w < wNow), cleP = `sem-passees-${ph.id || ph.bloc || "p"}`, enCours = ph.semaines.includes(wNow);
@@ -200,15 +202,16 @@ function semaineDetail(ctx, w, sem, auj) {
         const dur = (e === "faite" || e === "abilan") && sa.debut && sa.fin ? Math.round(sa.duree != null ? sa.duree * 60 : (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 1000) : dureeSeance(s, etapesSeance(s, sa), data, doc.reglages);
         return h`<div class="jour-seance"><button class="pastille-seance etat-${e} ${s.bonus ? "bonus" : ""}" data-act="ouvrirSeance" data-appui="seanceMenu" data-id="${s.id}" data-activite="${a}" aria-label="${nomSeance(s, sa)}">${ICONE[e] || a[0]}</button>
           <span class="jour-duree">${hmCourt(dur)}</span>${si(e === "faite" && t.length, h`<span class="jour-res">${t.filter(reussi).length}/${t.length}</span>`)}${si(s.bonus, h`<span class="jour-mot">bonus</span>`)}${si(s.dateFixee, h`<span class="jour-mot">déplacée</span>`)}</div>`; })}</div>`)}</div>
-    <p class="petit jours-aide">Appui long : options</p>
+    <div class="sem-pied"><p class="petit jours-aide">Appui long : options</p><button class="petit-btn sem-modif" data-act="semaineModifOuvrir" data-w="${w}" aria-label="Modifier la semaine ${w} : mesures, pause, copier">✎ Semaine</button></div>
 `;
 }
 // « 1 h 22 » → « 1h22 », « 37 min » → « 37 min » : tient sous une pastille
 const hmCourt = sec => hm(sec).replace(" h ", "h");
 
 export function menuEcran(ctx) { const carte = !!document.querySelector("#ecran .carte-modele [data-act=assistantOuvrir], #ecran .carte-bilan-bloc [data-act=assistantOuvrir]");   // pas de doublon avec la page
-  return { titre: "Programme", items: [{ label: "+ Séance", act: "creationOuvrir" }, { label: "Cette semaine", act: "semaineAujourdhui" }, { label: "Hors séance…", act: "ouvrirVue", data: { vue: "historique" } },
-    { label: "Modifier une semaine…", act: "semaineModifOuvrir" }, ...((ctx.doc.blocs || []).length ? [{ label: "Modifier un bloc…", act: "blocModifOuvrir" }] : []), ...(carte ? [] : [{ label: "+ Nouveau bloc (assistant)", act: "assistantOuvrir" }])] }; }
+  // A26 (8.49) : « Cette semaine » (déjà ouverte en arrivant), « Hors séance » (tuile de Plus), « Modifier une semaine / un bloc… »
+  // (✎ Semaine dans la semaine ouverte, fiche du bloc en touchant son en-tête) ont quitté ce menu
+  return { titre: "Programme", items: [{ label: "+ Séance", act: "creationOuvrir" }, ...(carte ? [] : [{ label: "+ Nouveau bloc (assistant)", act: "assistantOuvrir" }])] }; }
 
 // Options › « Modifier une semaine… » / « Modifier un bloc… » : choisir dans des listes, puis l'action
 const groupeDe = (ctx, w) => { const s = ctx.programme.find(x => x.semaine === w && x.bloc); return s ? s.bloc : ""; };
@@ -233,13 +236,15 @@ function fenetreBloc(ctx, M = ctx.state.modal) {
     <div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 }
 export const actions = {
+  // N14 (8.49) : la fiche du bloc vit avec l'assistant (chargé à la demande)
+  ficheBlocOuvrir: async (ctx, d) => { try { const m = await import("./assistant.js"); ctx.ouvrirModal({ type: "externe", rendu: m.ficheBloc, id: d.id }); } catch (e) { console.error(e); ctx.toast("La fiche du bloc n'a pas pu s'ouvrir"); } },
   sauvegardePlusTard: ctx => { ctx.state.sauvegardePlusTard = true; ctx.rendre(); },
   aReglerOuvrir: ctx => ctx.ouvrirModal({ type: "externe", rendu: fenetreARegler }),
   // R49 (8.43) : Commencer / Noter seulement depuis la carte du jour : ouvre la séance, puis lance comme son propre bouton
   aujDemarrer: (ctx, d) => { ctx.agir("ouvrirSeance", { id: d.id }); ctx.agir("demarrer"); },
   aujNoter: (ctx, d) => { ctx.agir("ouvrirSeance", { id: d.id }); ctx.agir("demarrerNoter"); },
   aReglerSautee: (ctx, d) => { ctx.modifierSeance(d.id, "séance sautée", sa => { sa.statut = "sautee"; delete sa.debut; delete sa.fin; }); ctx.rendre(); },
-  semaineModifOuvrir: ctx => { const debut = ctx.doc.reglages.dateDebut || ctx.data.dateDebut, w = ctx.state.semaineVue || semaineDe(debut, ctx.aujourdhui()), ws = [...new Set(ctx.programme.map(s => s.semaine))];
+  semaineModifOuvrir: (ctx, d) => { const debut = ctx.doc.reglages.dateDebut || ctx.data.dateDebut, w = (d && +d.w) || ctx.state.semaineVue || semaineDe(debut, ctx.aujourdhui()), ws = [...new Set(ctx.programme.map(s => s.semaine))];
     const w2 = ws.includes(w) ? w : Math.min(...ws); ctx.ouvrirModal({ type: "externe", rendu: fenetreSemaine, w: w2, g: groupeDe(ctx, w2) }); },
   semModifAller: (ctx, d) => { const m = ctx.state.modal; m.w = +d.w; m.g = groupeDe(ctx, m.w); ctx.rendre(); },
   semModifChoix: (ctx, d, el) => { const m = ctx.state.modal; if (d.champ === "g") { m.g = el.value; m.w = semainesDe(ctx, m.g)[0]; } else m.w = +el.value; ctx.rendre(); },

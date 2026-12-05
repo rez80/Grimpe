@@ -36,7 +36,7 @@ export const INFOS = {
     "Planche : gainage sur les avant-bras, corps droit ; temps tenu en secondes.",
     "Course continue : minutes courues sans t'arrêter, à allure facile.",
     "Tractions : nombre de tractions complètes (bras tendus → menton au-dessus de la barre), sans élan.",
-    "Genou contre le mur : pied à plat, genou qui touche le mur ; la plus grande distance pied-mur en cm (mobilité de cheville).",
+    "Genou contre le mur (souplesse de la cheville, utile pour monter les pieds haut et pour le talon-pointe) : face au mur, pieds nus, un pied devant, orteils vers le mur. Plie le genou vers le mur sans décoller le talon. Recule le pied par petits pas tant que le genou touche encore le mur. Note la distance gros orteil → mur au dernier essai réussi, en cm, pour chaque côté (le plus petit des deux). Repère : sous 8 cm, la cheville est raide ; 10 cm ou plus, c'est bien. Ce qui compte : ta progression et l'écart entre les deux côtés.",
     "Squat profond : temps tenu en bas, talons au sol, en secondes (mobilité de hanches et chevilles).",
     "Rien n'est obligatoire : remplis ce que tu as fait. Les valeurs vont dans Progrès › Mesures."]],
   pause: ["Faire une pause", [
