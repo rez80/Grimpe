@@ -1,4 +1,4 @@
-# Grimpe 8.49 — l'app d'escalade
+# Grimpe 8.50 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -30,8 +30,9 @@ En bas : **Programme · Salles · Progrès · Plus**.
 - **Une semaine dépliée** : son bilan et la bande des jours. Sous chaque séance : sa durée (réelle si faite), le résultat (réussis/total), « bonus » ou « déplacée ». Un appui ouvre la séance, un appui long son menu. La semaine en cours est teintée, le jour du jour encadré.
 - **Le menu d'une séance** (appui long sur sa pastille) : bilan, modifier le plan, déplacer, copier vers une autre date, marquer sautée, effacer les saisies, supprimer une séance que tu as créée ou copiée.
 - **Options du Programme** : « + Séance » et « + Nouveau bloc (assistant) » (8.49 : le reste a trouvé sa place sur la page).
-- **✎ Semaine**, en bas d'une semaine ouverte : Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter (on peut y choisir une autre semaine).
-- **Fiche du bloc** (8.49), en tête d'un bloc construit : tout ce qui a été saisi dans l'assistant (objectif, disponibilités, phases, séances types de la semaine, feux verts et leur avancement) ; « ✎ » sur chaque section rouvre l'assistant à la bonne étape ; « Retirer ce bloc » en bas.
+- **Options › Modifier une semaine…** (8.50) : Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter (on peut y choisir une autre semaine). **Options › Modifier un bloc…** : la fiche du bloc, l'assistant, retirer le bloc.
+- **Options, le lieu central des modifications** (8.50) : chaque écran y rassemble ce qui s'ajoute ou se modifie (Programme, Mur, Salles, Bibliothèque, Grimpe libre, Progrès) ; les ✎ restent sur chaque élément comme raccourcis.
+- **Fiche du bloc** (8.49 ; un bouton sous la jauge depuis la 8.50), en tête d'un bloc construit : tout ce qui a été saisi dans l'assistant (objectif, disponibilités, phases, séances types de la semaine, feux verts et leur avancement) ; « ✎ » sur chaque section rouvre l'assistant à la bonne étape ; « Retirer ce bloc » en bas.
 - **Repères d'état**, les mêmes partout : ✓ faite, ✗ sautée, ● en cours ou aujourd'hui, ? passée sans nouvelles.
 
 ### Construire un bloc (assistant)
@@ -67,15 +68,14 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 
 **Noter seulement**
 - Pour une séance accompagnée : **noter vite pendant, compléter après**. Pas de frise ni de minuteur ; le temps de la séance et le nombre de passages en grand.
-- **Mes blocs du jour** : tes 3 derniers blocs (ou voies) notés, avec ✓ · ✗ (· sec en voie) pour un essai de plus en un appui ; un appui sur le nom corrige le dernier passage.
 - **Je suis à :** le secteur où tu es (retenu par salle sur ce téléphone) : ses tuiles s'affichent directement, de la plus facile à la plus dure.
 - **Une tuile se note sur place** : un appui l'ouvre, ✓ · sec · ✗ dessous enregistre, sans fenêtre ; « ⋯ » ouvre la fenêtre de la voie (★ à essayer, modifier). Juste après, des puces restent 5 secondes : la cause d'un échec, l'aisance d'une réussite, le nombre de sec. Un appui si tu veux, sinon elles s'effacent.
 - **Sans bloc précis** : les cotes autour de ton niveau, ✓ · sec · ✗ en un appui, les voies de chaque cote dépliables ; « + Cote », « + Nouvelle », « Autres… ».
-- **Mes blocs du jour** est une section dépliable (8.49) : repliée, les 3 derniers ; dépliée, en plus, toute la séance, du plus récent au plus ancien, avec l'heure et ✎ pour corriger ou supprimer. Elle remplace « Aujourd'hui » dans Noter seulement.
-- **Aucun message après un passage** : la tuile, le compteur et « Mes blocs du jour » le montrent. « Nouvelle voie » se coche dans la correction du passage.
+- **Passages de la séance** (8.50, ancien « Mes blocs du jour ») : une section repliée ; dépliée, toute la séance, du plus récent au plus ancien, avec l'heure et ✎ pour corriger ou supprimer. Elle remplace « Aujourd'hui » dans Noter seulement.
+- **Aucun message après un passage** : la tuile, le compteur et « Passages de la séance » le montrent. « Nouvelle voie » se coche dans la correction du passage.
 - **À faire · 2/7 ›** : la liste du jour à la place des cotes, sans quitter « Noter seulement » ; « ‹ Noter » revient. Pas d'étape en cours, pas de chrono ni de compteur : un appui déplie (comment faire, fiche ⓘ), la case coche, dans l'ordre que tu veux ; une routine se déplie pour cocher ses exercices un par un ; ce qui est fait descend en bas ; **+ Autre exercice** ajoute une fiche de la Bibliothèque à la liste du jour. Ce que tu coches compte dans le suivi des exercices. Quand tu déplies un exercice de grimpe, sa cote passe en tête de l'écran Noter.
 - Options › « Séance guidée » passe au plan ; Options › « Noter seulement » y revient.
-- **Le bilan** (8.49 : une seule fenêtre pour toutes les séances, l'ancienne « À préciser » y est intégrée) : « Relier N passages à un bloc » (replié ; dans l'ordre de la séance, avec l'heure ; d'abord même cote, essayés ce jour-là, projets) ; les **réussites, une ligne chacune** avec Facile · Correct · Arraché (celles dont l'aisance a été notée pendant la séance sont repliées : « ✓ 5 déjà précisées ») ; une première réussite sur une voie a « 1re fois ▸ » qui ouvre « Comment ? » ; puis effort (obligatoire), douleur, forme, « Ce que j'ai appris », et repliés « En gros, ce que tu n'as pas noté » (la grille, ouverte d'office quand rien n'a été noté) et « Heures ». En Noter seulement, « Plus tard » termine la séance et laisse une carte « À préciser » dans le Programme. Ce que tu ne précises pas reste compté.
+- **Le bilan** (8.49 : une seule fenêtre pour toutes les séances, l'ancienne « À préciser » y est intégrée) : « Relier N passages à un bloc » (replié ; dans l'ordre de la séance, avec l'heure ; d'abord même cote, essayés ce jour-là, projets) ; les **réussites** (repliées depuis la 8.50 : « Réussites : 3 à préciser › »), une ligne chacune avec Facile · Correct · Arraché (celles dont l'aisance a été notée pendant la séance sont repliées : « ✓ 5 déjà précisées ») ; une première réussite sur une voie a « 1re fois ▸ » qui ouvre « Comment ? » ; puis effort (obligatoire), douleur, forme, « Ce que j'ai appris », et repliés « En gros, ce que tu n'as pas noté » (la grille, ouverte d'office quand rien n'a été noté) et « Heures ». En Noter seulement, « Plus tard » termine la séance et laisse une carte « À préciser » dans le Programme. Ce que tu ne précises pas reste compté.
 
 **Après**
 - La même carte : la durée, puis le résumé (étapes, effort, douleur, réussites), ✎ Bilan, puis le plan avec ✓ et ⤼ ; « Reprendre la séance » est dans Options.
@@ -102,13 +102,15 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 - **Déplacer une voie** : appui long ½ s, puis glisser.
 - Supprimer une voie, un secteur ou une salle se fait tout de suite, avec « Annuler ».
 
-### Passages hors séance
+### Grimpe libre (passages ajoutés après coup)
 
-Pour une voie d'une salle : sa fiche, onglet Historique. Pour un passage sans voie connue (avant le programme, en extérieur…) : Plus › « Hors séance » (8.49 ; la liste montre aussi les passages hors séance notés sur une voie de salle). Un passage sans date compte dans les niveaux, les projets et les feux verts, mais pas dans la charge ni dans le bilan de la semaine.
+Pour une voie d'une salle : sa fiche, onglet Historique. Pour un passage sans voie connue (avant le programme, en extérieur…) : Plus › « Grimpe libre » (ancien « Hors séance »).
+
+Règle (8.50) : un passage daté d'un jour où une séance de voie ou de bloc a été faite va **dans cette séance** ; s'il y est déjà noté à la même cote et au même résultat sans bloc précis, il y est relié (rien n'est compté deux fois). Une séance prévue mais pas faite ce jour-là : l'app demande s'il faut la marquer faite avec ce passage ou le garder en grimpe libre. Sans séance ce jour-là : Grimpe libre. Les anciens passages d'un jour de séance se rangent d'un appui (« Ranger dans la séance de ce jour », « Tout ranger »). Un passage sans date compte dans les niveaux, les projets et les feux verts, mais pas dans la charge ni dans le bilan de la semaine.
 
 ### Progrès
 
-- En haut, toujours visibles : un tableau de bord en tuiles de couleur avec icône (Niveau, Feux verts, Cette semaine, Projets), puis « Mon objectif » (l'objectif de saison : un texte, une cotation visée et une date ; sa jauge montre ta réussite sur cette cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé) et le conseil en une ligne (un appui ouvre la section dont il parle). Une douleur récente s'affiche en bandeau rouge.
+- En haut, toujours visibles : un tableau de bord en tuiles de couleur avec icône (Niveau, Feux verts, Cette semaine, Projets), puis (8.50 : en tête, avant les tuiles, une grande carte) « Mon objectif » (l'objectif de saison : un texte, une cotation visée et une date ; sa jauge montre ta réussite sur cette cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé) et le conseil en une ligne (un appui ouvre la section dont il parle). Une douleur récente s'affiche en bandeau rouge.
 - Dessous, quatre onglets reliés à leur panneau, chacun avec sa couleur et son icône (Niveau bleu, Semaine violet, Corps rouge, avec un compteur s'il y a une douleur récente, Historique ocre) ; le dernier utilisé est retenu, et on glisse sur le panneau pour changer d'onglet :
   - **Niveau** : niveau consolidé et sa courbe, feux verts (ceux du bloc en cours), projets, meilleure cotation par semaine ;
   - **Semaine** : la forme (et la vigilance), la charge, à travailler, la prochaine séance dure ;
