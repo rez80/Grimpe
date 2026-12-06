@@ -1,4 +1,4 @@
-# Grimpe 8.50 — l'app d'escalade
+# Grimpe 8.51 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -68,6 +68,7 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 
 **Noter seulement**
 - Pour une séance accompagnée : **noter vite pendant, compléter après**. Pas de frise ni de minuteur ; le temps de la séance et le nombre de passages en grand.
+- **▶ Noter seulement** lance le temps de la séance, comme Commencer (8.51 : même symbole, couleur plus proche). **Repos** (8.51), entre le temps et les passages : un appui lance le repos réglé dans Réglages › Repos (Bloc 3 min, Voie 5 min par défaut), un second l'arrête, un appui long choisit 1 à 5 min.
 - **Je suis à :** le secteur où tu es (retenu par salle sur ce téléphone) : ses tuiles s'affichent directement, de la plus facile à la plus dure.
 - **Une tuile se note sur place** : un appui l'ouvre, ✓ · sec · ✗ dessous enregistre, sans fenêtre ; « ⋯ » ouvre la fenêtre de la voie (★ à essayer, modifier). Juste après, des puces restent 5 secondes : la cause d'un échec, l'aisance d'une réussite, le nombre de sec. Un appui si tu veux, sinon elles s'effacent.
 - **Sans bloc précis** : les cotes autour de ton niveau, ✓ · sec · ✗ en un appui, les voies de chaque cote dépliables ; « + Cote », « + Nouvelle », « Autres… ».
