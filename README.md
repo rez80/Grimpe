@@ -1,4 +1,4 @@
-# Grimpe 8.51 — l'app d'escalade
+# Grimpe 8.52 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -68,11 +68,11 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 
 **Noter seulement**
 - Pour une séance accompagnée : **noter vite pendant, compléter après**. Pas de frise ni de minuteur ; le temps de la séance et le nombre de passages en grand.
-- **▶ Noter seulement** lance le temps de la séance, comme Commencer (8.51 : même symbole, couleur plus proche). **Repos** (8.51), entre le temps et les passages : un appui lance le repos réglé dans Réglages › Repos (Bloc 3 min, Voie 5 min par défaut), un second l'arrête, un appui long choisit 1 à 5 min.
-- **Je suis à :** le secteur où tu es (retenu par salle sur ce téléphone) : ses tuiles s'affichent directement, de la plus facile à la plus dure.
+- **▶ Noter seulement** lance le temps de la séance, comme Commencer (8.51 : même symbole, couleur plus proche). **Repos** (8.51), entre le temps et les passages : un appui lance le repos réglé dans Réglages › Repos (Bloc 3 min, Voie 5 min par défaut), un second l'arrête, un appui long choisit la durée dans une liste (1 à 20 min, puis 25, 30, 45, 60).
+- **Je suis à :** (une ligne basse depuis la 8.52) le secteur où tu es (retenu par salle sur ce téléphone) : ses tuiles s'affichent directement, de la plus facile à la plus dure.
 - **Une tuile se note sur place** : un appui l'ouvre, ✓ · sec · ✗ dessous enregistre, sans fenêtre ; « ⋯ » ouvre la fenêtre de la voie (★ à essayer, modifier). Juste après, des puces restent 5 secondes : la cause d'un échec, l'aisance d'une réussite, le nombre de sec. Un appui si tu veux, sinon elles s'effacent.
 - **Sans bloc précis** : les cotes autour de ton niveau, ✓ · sec · ✗ en un appui, les voies de chaque cote dépliables ; « + Cote », « + Nouvelle », « Autres… ».
-- **Passages de la séance** (8.50, ancien « Mes blocs du jour ») : une section repliée ; dépliée, toute la séance, du plus récent au plus ancien, avec l'heure et ✎ pour corriger ou supprimer. Elle remplace « Aujourd'hui » dans Noter seulement.
+- **Passages de la séance** (8.50, ancien « Mes blocs du jour » ; tout en bas depuis la 8.52, pour que rien ne bouge en notant) : une section repliée ; dépliée, toute la séance, du plus récent au plus ancien, avec l'heure et ✎ pour corriger ou supprimer. Elle remplace « Aujourd'hui » dans Noter seulement.
 - **Aucun message après un passage** : la tuile, le compteur et « Passages de la séance » le montrent. « Nouvelle voie » se coche dans la correction du passage.
 - **À faire · 2/7 ›** : la liste du jour à la place des cotes, sans quitter « Noter seulement » ; « ‹ Noter » revient. Pas d'étape en cours, pas de chrono ni de compteur : un appui déplie (comment faire, fiche ⓘ), la case coche, dans l'ordre que tu veux ; une routine se déplie pour cocher ses exercices un par un ; ce qui est fait descend en bas ; **+ Autre exercice** ajoute une fiche de la Bibliothèque à la liste du jour. Ce que tu coches compte dans le suivi des exercices. Quand tu déplies un exercice de grimpe, sa cote passe en tête de l'écran Noter.
 - Options › « Séance guidée » passe au plan ; Options › « Noter seulement » y revient.
@@ -111,8 +111,9 @@ Règle (8.50) : un passage daté d'un jour où une séance de voie ou de bloc a 
 
 ### Progrès
 
-- En haut, toujours visibles : un tableau de bord en tuiles de couleur avec icône (Niveau, Feux verts, Cette semaine, Projets), puis (8.50 : en tête, avant les tuiles, une grande carte) « Mon objectif » (l'objectif de saison : un texte, une cotation visée et une date ; sa jauge montre ta réussite sur cette cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé) et le conseil en une ligne (un appui ouvre la section dont il parle). Une douleur récente s'affiche en bandeau rouge.
-- Dessous, quatre onglets reliés à leur panneau, chacun avec sa couleur et son icône (Niveau bleu, Semaine violet, Corps rouge, avec un compteur s'il y a une douleur récente, Historique ocre) ; le dernier utilisé est retenu, et on glisse sur le panneau pour changer d'onglet :
+- En haut : **l'objectif de saison** sur trois lignes courtes (titre et ✎, jauge, « 4/6 en 5+ · cible 70 % · 117 j » ; un texte, une cotation visée et une date ; la jauge montre ta réussite sur cette cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé). Sans objectif : « Fixer un objectif de saison + Fixer ».
+- **Le conseil** en une ligne, sous les tuiles : un appui le déplie sur place, avec « Voir dans … › » vers la section dont il parle (8.52).
+- **Quatre tuiles qui sont les onglets** (8.52) : Niveau bleu, Semaine violet, Corps rouge, Historique ocre ; chacune montre son chiffre clé (niveau consolidé, heures de la semaine, douleur, séances du mois), la choisie est pleine et son détail suit. La dernière choisie est retenue, et on glisse sur le panneau pour changer :
   - **Niveau** : niveau consolidé et sa courbe, feux verts (ceux du bloc en cours), projets, meilleure cotation par semaine ;
   - **Semaine** : la forme (et la vigilance), la charge, à travailler, la prochaine séance dure ;
   - **Corps** : douleurs (et signalements), mesures ;
