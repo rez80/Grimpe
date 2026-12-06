@@ -48,7 +48,8 @@ export function rendre(ctx) {
   function contenuBloc(ph, construit) { let o = h``;
     // N14 (8.49) : la fiche du bloc (ce qui a été saisi dans l'assistant), en tête du bloc
     // R85a (8.50) : un vrai bouton, juste sous la jauge
-    if (construit) o = h`<div class="fiche-bloc-rangee"><button class="contour btn-fiche-bloc" data-act="ficheBlocOuvrir" data-id="${construit.id}">${ico("cible")} Fiche du bloc</button><span class="petit">objectif, jours, phases, séances, feux verts</span></div>`;
+    // R102 (8.55) : pleine largeur, le détail dans le bouton
+    if (construit) o = h`<button class="contour btn-fiche-bloc" data-act="ficheBlocOuvrir" data-id="${construit.id}"><span class="fb-l1">${ico("cible")} Fiche du bloc</span><span class="fb-l2">objectif, jours, phases, séances, feux verts</span></button>`;
     // 8.48 : dans le bloc en cours, les semaines passées (2 ou plus) se replient en une ligne « ✓ Semaines 1 à 5 » ; un appui les déplie.
     // Les séances sans nouvelles (« ? 2 ») restent comptées sur cette ligne.
     const passees = ph.semaines.filter(w => w < wNow), cleP = `sem-passees-${ph.id || ph.bloc || "p"}`, enCours = ph.semaines.includes(wNow);

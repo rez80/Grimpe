@@ -84,7 +84,7 @@ const ICONES_PLI = { "pg-projets": "prise", "pg-feux": "cible", "pg-niveau": "pr
   "hi-an-bilan": "calendrier", "hi-an-courbe": "progres", "hi-an-cal": "programme", "hi-an-incl": "prise", "hi-an-douleurs": "alerte", "hi-an-mesures": "regle" };      // 8.47 : Historique
 export function pli(cle, defaut, titre, contenu, { resume = "", classe = "", toujours = false } = {}) {
   const o = toujours || ouvert(cle, defaut), ic = ICONES_PLI[cle];
-  return h`<section class="pli-bloc ${classe} ${o ? "ouvert" : ""}"><button class="pli-tete" data-act="replier" data-cle="${cle}" data-defaut="${defaut ? "1" : ""}" aria-expanded="${o ? "true" : "false"}"><span class="pli-fleche">${o ? "▾" : "▸"}</span>${ic ? h`<span class="pli-ico">${ico(ic)}</span>` : ""}<span class="pli-titre">${titre}</span>${resume ? h`<span class="pli-resume">${resume}</span>` : ""}</button>${o ? h`<div class="pli-corps">${contenu()}</div>` : ""}</section>`;
+  return h`<section class="pli-bloc ${classe} ${o ? "ouvert" : ""}"><button class="pli-tete ${String(resume).length > 18 ? "resume-dessous" : ""}" data-act="replier" data-cle="${cle}" data-defaut="${defaut ? "1" : ""}" aria-expanded="${o ? "true" : "false"}"><span class="pli-fleche">${o ? "▾" : "▸"}</span>${ic ? h`<span class="pli-ico">${ico(ic)}</span>` : ""}<span class="pli-titre">${titre}</span>${resume ? h`<span class="pli-resume">${resume}</span>` : ""}</button>${o ? h`<div class="pli-corps">${contenu()}</div>` : ""}</section>`;
 }
 
 // =====================================================================

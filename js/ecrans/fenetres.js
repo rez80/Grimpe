@@ -4,7 +4,7 @@ import { COULEUR_ROUTINES, GENRES_ROUTINE, etiquetteNiveau, couleurCategorie, FA
 import { ficheDe, motsDe, voirAussi, LEXIQUE } from "../bibliotheque.js";
 import { INFOS } from "../infos.js";
 import { discipline, etapesSeance, nouvelId, idsAPauser, opsCopieSeance, opsCopieSemaine, activiteAffichee, nomSeance } from "../programme.js";
-import { RES_LABEL, resLabel, choixResultat, refPassage, ajouterTentative, cleRattachement, fenetreNoter, actions as ACTIONS_SEANCE } from "./seance.js";
+import { RES_LABEL, resLabel, choixResultat, refPassage, ajouterTentative, cleRattachement, fenetreNoter, tuileVoie, actions as ACTIONS_SEANCE } from "./seance.js";
 import { court, semaineDe, nomJour, ajouterJours, mmss, hhmm, duree as dureeTexte } from "../dates.js";
 import { voiesEnPlace, rattacherPassage } from "../salles.js";
 import { verifierImport, lireTexte } from "../export.js";
@@ -753,20 +753,23 @@ function blocsPrecisions(ctx, M, s, sa) {
   const G = reussitesAPreciser(ctx, s, sa), val = (g, champ) => { const c = M.choix[g.cle] || {}; if (c[champ] !== undefined) return c[champ];
     const t = sa.tentatives[g.l[0]]; return champ === "aisance" ? t.aisance || "" : commentDe({ style: t.style, essaisAvant: t.essaisAvant }); };
   const puces = (g, champ, l) => l.map(([v, lib]) => h`<button data-act="precChoix" data-k="${g.cle}" data-champ="${champ}" data-valeur="${v}" class="${val(g, champ) === v ? "choisi" : ""}">${lib}</button>`);
-  const relier = aRelier(ctx, s, sa);
-  const blocRelier = !relier.length ? "" : h`<button class="fiche-ligne" data-act="mPlier" data-k="relierOuv"><span>Relier ${relier.length} passage${relier.length > 1 ? "s" : ""} à ${relier.every(x => x.t.disc === "Voie") ? "une voie" : "un bloc"} <span class="petit">(facultatif)</span></span><span class="val">${M.relierOuv ? "▾" : "›"}</span></button>
-    ${si(M.relierOuv, () => h`<div class="fiche-contenu"><p class="petit aide-1">Dans l'ordre de la séance. D'abord : même cote, essayés ce jour-là, projets.</p>${relier.map(x => h`<div class="prec-relier"><div class="pr-tete"><span class="petit pr-heure">${x.t.t ? hhmm(x.t.t) : ""}</span><b>${libelleVoie(x.t)} · ${x.t.res === "ok" ? "✓" : x.t.res === "sec" ? `${x.t.sec || 1} sec` : "✗"}</b></div>
-      <div class="tuiles pr-tuiles">${x.sugg.map(v => h`<button class="tuile-voie" data-act="precRelier" data-i="${x.i}" data-id="${v.id}" data-salle="${x.salle.id}" style="background:${hexDe(ctx.doc, v.couleur, x.salle)};color:${texteSur(hexDe(ctx.doc, v.couleur, x.salle))}"><b>${v.cotSalle || v.cot}</b><span class="tuile-lieu">${(sec => sec ? (/^\d+$/.test(sec.nom) ? "S" + sec.nom : sec.nom) : (v.couleur || "").toLowerCase())(secteurDe(x.salle, v))}${x.auj.has(v.id) ? " · auj." : x.projets.has(v.id) ? " · projet" : ""}</span></button>`)}</div></div>`)}</div>`)}`;
-  if (!G.length) return blocRelier;
+  const relier = aRelier(ctx, s, sa), voiesPV = relier.length ? parVoie(toutesTentatives(ctx.programme, ctx.doc)) : [];
   const faite = g => { const t = sa.tentatives[g.l[0]]; return !!(t && t.aisance) && !(M.choix[g.cle] || {}).ouvert; };
   const ligne = g => { const ouv = M[`c-${g.cle}`], comment = g.voie && !g.repetition;
     return h`<div class="prec-ligne"><div class="pl-tete"><button class="pl-nom" ${comment ? h`data-act="mPlier" data-k="c-${g.cle}"` : ""} aria-expanded="${String(!!ouv)}">${pastille(g.t)}<span><b>${libelleVoie(g.t)}</b>${g.voie ? "" : h` <span class="petit">× ${g.l.length}</span>`}${comment ? h` <span class="petit">1re fois ${ouv ? "▾" : "▸"}</span>` : ""}</span></button><span class="pl-puces">${puces(g, "aisance", Object.entries(AISANCES))}</span></div>
       ${si(comment && ouv, () => h`<div class="pl-comment"><span class="petit">Comment ?</span> ${puces(g, "comment", COMMENT_COURT)}</div>`)}</div>`; };
   const aFaire = G.filter(g => !faite(g)), deja = G.filter(faite);
-  // R82 (8.50) : les réussites repliées, comme « Relier »
-  const resume = aFaire.length ? `${aFaire.length} à préciser` : "toutes précisées";
-  return h`${blocRelier}<button class="fiche-ligne" data-act="mPlier" data-k="reussOuv"><span>Réussites : aisance <span class="petit">(facultatif)</span></span><span class="val">${resume} ${M.reussOuv ? "▾" : "›"}</span></button>
-    ${si(M.reussOuv, () => h`<div class="fiche-contenu prec-liste">${aFaire.map(ligne)}${si(deja.length, () => h`<button class="fiche-ligne" data-act="mPlier" data-k="dejaOuv"><span>✓ ${deja.length} déjà précisée${deja.length > 1 ? "s" : ""} pendant la séance</span><span class="val">${M.dejaOuv ? "▾" : "›"}</span></button>${si(M.dejaOuv, () => deja.map(ligne))}`)}</div>`)}`;
+  if (!relier.length && !G.length) return "";
+  // R106 (8.55) : « Relier » et « Réussites : aisance » réunis en une seule section « À compléter » ; les blocs proposés en tuiles communes, 5 par ligne (R104)
+  const resume = [relier.length && `${relier.length} à relier`, aFaire.length && `${aFaire.length} aisance${aFaire.length > 1 ? "s" : ""}`].filter(Boolean).join(" · ") || "tout est précisé";
+  const motBloc = relier.every(x => x.t.disc === "Voie") ? "une voie" : "un bloc";
+  return h`<button class="fiche-ligne" data-act="mPlier" data-k="compOuv"><span>À compléter <span class="petit">(facultatif)</span></span><span class="val">${resume} ${M.compOuv ? "▾" : "›"}</span></button>
+    ${si(M.compOuv, () => h`<div class="fiche-contenu prec-liste">
+      ${si(relier.length, () => h`<p class="prec-sous">Relier à ${motBloc} <span class="petit">· dans l'ordre de la séance ; d'abord même cote, essayés ce jour-là, projets</span></p>
+        ${relier.map(x => h`<div class="prec-relier"><div class="pr-tete"><span class="petit pr-heure">${x.t.t ? hhmm(x.t.t) : ""}</span><b>${libelleVoie(x.t)} · ${x.t.res === "ok" ? "✓" : x.t.res === "sec" ? `${x.t.sec || 1} sec` : "✗"}</b></div>
+          <div class="tuiles pr-tuiles">${x.sugg.map(v => tuileVoie(ctx, x.salle, v, sa.tentatives || [], voiesPV, x.t.disc, true, "precRelier", false, String(x.i)))}</div></div>`)}`)}
+      ${si(G.length, () => h`<p class="prec-sous">Aisance des réussites</p>${aFaire.map(ligne)}${si(deja.length, () => h`<button class="fiche-ligne" data-act="mPlier" data-k="dejaOuv"><span>✓ ${deja.length} déjà précisée${deja.length > 1 ? "s" : ""} pendant la séance</span><span class="val">${M.dejaOuv ? "▾" : "›"}</span></button>${si(M.dejaOuv, () => deja.map(ligne))}`)}`)}
+    </div>`)}`;
 }
 function fenetrePreciser(ctx, M, s, sa) {
   const G = reussitesAPreciser(ctx, s, sa), val = (g, champ) => { const c = M.choix[g.cle] || {}; if (c[champ] !== undefined) return c[champ];

@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.54"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.55"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1960,3 +1960,25 @@ html.sombre .pg-to.actif { background: color-mix(in srgb, var(--t) 62%, #000); b
 .cat-bloc .pli-bloc.sous-pli > .pli-tete .pli-titre { font-weight: 650; color: color-mix(in srgb, var(--cat) 70%, var(--texte)); }
 .cat-bloc .pli-bloc.sous-pli .liste { padding: 0 6px 6px; }
 .niv-sep { margin: 8px 4px 2px; font-size: var(--t-xs); font-weight: 700; color: var(--texte-2); text-transform: none; letter-spacing: .02em; }
+
+/* ===== 8.55 · retours du 7 décembre ===== */
+/* R102 : « Fiche du bloc » sur toute la largeur, le détail dans le bouton */
+.btn-fiche-bloc { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin: 8px 0 6px; padding: 8px 12px; }
+.btn-fiche-bloc .fb-l1 { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.btn-fiche-bloc .fb-l2 { font-size: var(--t-xs); font-weight: 500; color: var(--texte-2); }
+/* R103 : bouton Repos plus petit */
+.ec-chrono .ec-repos { min-height: 30px; padding: 0 10px; font-size: var(--t-s); font-weight: 600; gap: 4px; border-width: 1px; }
+.ec-chrono .ec-repos .ico-svg { width: 14px; height: 14px; }
+/* R104 : tuiles de « Relier » et de la fenêtre « Autres… » : la grille commune, 5 par ligne */
+#modal .tuiles:has(> .tuile-voie), .pr-tuiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 6px; padding: 6px 0 0; }
+html.grand #modal .tuiles:has(> .tuile-voie), html.grand .pr-tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pr-tuiles .tuile-voie { min-width: 0; }
+.prec-sous { margin: 10px 0 2px; font-weight: 700; }
+/* R105 : un résumé long passe sous le titre de la section, à droite */
+.pli-tete.resume-dessous { flex-wrap: wrap; row-gap: 2px; }
+.pli-tete.resume-dessous .pli-resume { flex: 1 0 100%; text-align: right; white-space: normal; }
+/* B24 : les boutons d'un segment remplissent toute la hauteur du cadre (couleur du choix et séparations jusqu'en bas) */
+.segment.segment-filtre { display: flex; align-items: stretch; }
+#ecran .segment.segment-filtre > button, .segment.segment-filtre > button { height: auto !important; min-height: 36px; align-self: stretch; }
+/* R107 : en séance guidée, le titre d'une étape à venir n'est plus coupé (deux lignes) */
+button.carte.ec-avenir .titre { white-space: normal; overflow: visible; text-overflow: clip; }

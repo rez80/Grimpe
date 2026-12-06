@@ -2,6 +2,14 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.55 — retours du 7 décembre
+- **Bilan** : « Relier à un bloc » et « Réussites : aisance » réunis en une seule section repliée, « À compléter » (« 2 à relier · 3 aisances ») (R106) ; les blocs proposés pour relier sont les tuiles habituelles, 5 par ligne (R104).
+- **Programme** : le bouton « Fiche du bloc » prend toute la largeur, avec son détail dedans (R102).
+- **Noter seulement** : le bouton Repos est plus petit (R103) ; la fenêtre « Autres… » montre les blocs 5 par ligne.
+- **Progrès et partout** : un résumé long passe sous le titre de sa section, à droite (« À travailler », « Repos par défaut »…) (R105).
+- **Bibliothèque** : catégories repliables dès qu'une famille en a deux (Endurance comprise), routines repliées par genre (E20).
+- **Corrections** : filtres Tout / Semaine / ★ et ✓ / ✗ / ○ du mur remplis jusqu'en bas (B24) ; en séance guidée, le titre d'une étape à venir n'est plus coupé (R107).
+
 ## 8.54 — Progrès plus lisible, Bibliothèque rangée
 - **Progrès** : les tuiles-onglets reviennent à 2 par ligne, plus grandes, avec leur valeur et une ligne de détail complètes (R100) ; le conseil est tout en haut, au-dessus de l'objectif (R101).
 - **Bibliothèque** : dans une grande famille (Technique, Méthode, Renfort, Soin), chaque catégorie se replie (« Pieds 11 › ») (E17) ; dans une catégorie, les fiches sont rangées par niveau, Débutant puis Intermédiaire puis Avancé (E18) ; les routines sont rangées par genre (E19). La recherche et les filtres montrent toujours tout, déplié.
