@@ -138,7 +138,7 @@ function carteAujourdhui(ctx, auj, proch) {
     const fait = e === "faite" || e === "abilan", reel = sa.debut && sa.fin ? Math.round(((sa.duree != null ? sa.duree * 60 : (sa.fin - sa.debut - (sa.pauseTotale || 0)) / 1000))) : null;
     const avant = !sa.debut && !sa.fin, grimpe = ["Voie", "Bloc"].includes(discipline(s, sa));
     return h`<button class="auj-seance" data-act="ouvrirSeance" data-id="${s.id}" data-activite="${activiteAffichee(s, sa)}"><span><b>${nomSeance(s, sa)}</b>${s.bonus ? h` <span class="tag-bonus">bonus</span>` : ""} <span class="petit">· ${s.date === auj ? "" : `prévue ${court(s.date)} · `}${fait && reel != null ? `✓ faite en ${hm(reel)}` : `≈ ${hm(dureeSeance(s, et, ctx.data, ctx.doc.reglages))}${fait ? " · ✓ faite" : e === "encours" ? " · en cours" : ""}`}</span></span><span class="auj-go" aria-hidden="true">›</span></button>
-      ${si(avant, h`<div class="auj-btns" data-activite="${activiteAffichee(s, sa)}"><button class="principal" data-act="aujDemarrer" data-id="${s.id}">${ico("play")} Commencer</button>${si(grimpe, h`<button data-act="aujNoter" data-id="${s.id}">Noter seulement</button>`)}</div>`)}`; })
+      ${si(avant, h`<div class="auj-btns" data-activite="${activiteAffichee(s, sa)}"><button class="principal" data-act="aujDemarrer" data-id="${s.id}">${ico("play")} Commencer</button>${si(grimpe, h`<button data-act="aujNoter" data-id="${s.id}">${ico("play")} Noter seulement</button>`)}</div>`)}`; })
     : h`<p class="auj-repos">Pas de séance prévue aujourd'hui.</p>`}
     ${si(proch, () => h`<button class="auj-ensuite" data-act="ouvrirSeance" data-id="${proch.id}"><span>Ensuite : <b>${court(proch.date)} · ${nomSeance(proch, ctx.saisie(proch.id))}</b></span><span aria-hidden="true">›</span></button>`)}</div>`;
 }

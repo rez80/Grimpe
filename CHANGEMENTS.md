@@ -2,6 +2,10 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.51 — Noter seulement : couleur, symbole, repos
+- **« ▶ Noter seulement »** : le symbole de Commencer (ça lance aussi le temps de la séance) et une couleur plus proche de Commencer (fond plus soutenu de la couleur de l'activité, texte foncé), sur la carte du jour et en bas de la séance (R86).
+- **Repos en Noter seulement** : un bouton « Repos 3 min » entre le temps et les passages ; un appui lance le repos de Réglages › Repos (le temps restant s'affiche comme en séance guidée), un second l'arrête, un appui long choisit 1 à 5 min (R88).
+
 ## 8.50 — Grimpe libre, Options au centre, moutarde, objectif en tête
 - **Grimpe libre** (ancien « Hors séance ») : un passage ajouté avec une date (fiche d'une voie › Historique, ou « + Passage ») va **dans la séance de voie ou de bloc faite ce jour-là**. S'il y est déjà noté à la même cote et au même résultat sans bloc précis, il y est **relié**, pas ajouté : rien n'est compté deux fois dans le bilan ni dans Progrès. Si la séance du jour était prévue mais pas faite, l'app demande : la marquer faite avec ce passage (par défaut), ou le garder à part. Sans séance ce jour-là, il reste en Grimpe libre (R83, Q17, Q18).
 - **Grimpe libre** : « Ranger dans la séance de ce jour » et « Tout ranger » pour les anciens passages d'un jour de séance ; jamais automatiquement.

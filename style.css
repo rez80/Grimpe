@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.50"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.51"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1855,3 +1855,15 @@ html.sombre .carte-objectif .co-jauge i { background: #F6E7C6; }
 .carte-objectif.vide .co-ico { background: var(--accent); }
 .carte-objectif.vide .co-txt .petit { color: var(--texte-2); }
 .carte-objectif.vide button { flex: none; min-height: 40px; }
+
+/* ===== 8.51 · Noter seulement plus proche de Commencer, repos ===== */
+/* R86 : fond à 40 % de la couleur de l'activité, texte foncé de la même couleur, symbole ▶ (ça lance le temps de la séance) */
+.auj-btns[data-activite] button[data-act="aujNoter"], .barre-depart[data-activite] [data-act="demarrerNoter"] {
+  background: color-mix(in srgb, var(--b, var(--accent)) 40%, var(--carte)); color: color-mix(in srgb, var(--b, var(--accent)) 62%, #000); border: 1.5px solid var(--b, var(--accent)); }
+html.sombre .auj-btns[data-activite] button[data-act="aujNoter"], html.sombre .barre-depart[data-activite] [data-act="demarrerNoter"] {
+  background: color-mix(in srgb, var(--b, var(--accent)) 45%, var(--carte)); color: #fff; }
+:is(.auj-btns, .barre-depart) [data-act$="Noter"] .ico-svg { width: 16px; height: 16px; vertical-align: -2px; }
+/* R88 : bouton Repos au milieu de la ligne du temps */
+.ec-chrono .ec-repos { align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 20px; background: rgba(255,255,255,.18); color: #fff; border: 1.5px solid rgba(255,255,255,.7); font-weight: 700; font-size: var(--t-m); white-space: nowrap; }
+.ec-chrono .ec-repos.actif { background: #fff; color: var(--b, var(--texte)); }
+.ec-chrono .ec-repos .ico-svg { width: 18px; height: 18px; }

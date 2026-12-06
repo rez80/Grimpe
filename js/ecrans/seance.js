@@ -118,7 +118,7 @@ export function rendre(ctx) {
       ${si(actives(etapes).length || s.libre, () => planInt("plan-seance", avant || !!sa.fin))}
       ${si(avant, h`<div class="liens-bandeau"><button class="petit-blanc" data-act="sauterOuvrir">Sautée</button><button class="petit-blanc" data-act="bilanOuvrir">Déjà faite</button></div>`)}
     </div>${blocAverts()}
-    ${si(avant, h`<div class="barre-seance barre-depart" data-activite="${nom}"><div class="bs-ligne bs-etape${estGrimpe ? "" : " seul"}"><button class="btn-fait btn-commencer" data-act="demarrer">${ico("play")} Commencer</button>${si(estGrimpe, h`<button class="btn-suivante" data-act="demarrerNoter"><span>Noter seulement</span><span class="suiv-titre">passages, bilan plus tard</span></button>`)}</div></div>`)}`;
+    ${si(avant, h`<div class="barre-seance barre-depart" data-activite="${nom}"><div class="bs-ligne bs-etape${estGrimpe ? "" : " seul"}"><button class="btn-fait btn-commencer" data-act="demarrer">${ico("play")} Commencer</button>${si(estGrimpe, h`<button class="btn-suivante" data-act="demarrerNoter"><span>${ico("play")} Noter seulement</span><span class="suiv-titre">passages, bilan plus tard</span></button>`)}</div></div>`)}`;
   } else if (sa.mode === "noter") {
     // N1 (8.38) : « Noter seulement » — séance accompagnée : pas de plan, de frise ni de minuteur. Les cotes de la salle autour
     // de ton niveau, ✓ · sec · ✗ en un appui (sans fenêtre de précisions), et « Aujourd'hui » pour ne rien oublier.
@@ -132,6 +132,7 @@ export function rendre(ctx) {
       <div class="encours-tete"><span class="encours-nom"><b>${vueAF ? "À faire aujourd'hui" : "Noter seulement"}</b> <span class="petit">· ${dS}</span></span>${btnAF}</div>
       <div class="encours-temps">${choixSalleListe()}</div>
       <div class="ec-chrono"><span class="ec-ch-g"><span class="petit">Séance</span><b data-temps-depuis="${sa.debut}" data-temps-pause="${sa.pauseTotale || 0}">${hm((Date.now() - sa.debut - (sa.pauseTotale || 0)) / 1000)}</b></span>
+        ${boutonRepos(ctx, s, dS)}
         <span class="ec-ch-d"><span class="petit">Passages</span><b>${T.length}${T.length ? h` <small>· ${nOk} ✓</small>` : ""}</b></span></div>
       ${si(!vueAF, () => choixDisc(ctx, s, sa, salle0))}
     </div>
@@ -556,6 +557,11 @@ export function carteHier(ctx) {
 
 // --- Actions ---
 const demarrerSiBesoin = sa => { if (!sa.debut && !sa.fin) { sa.debut = Date.now(); delete sa.statut; } };
+// R88 (8.51) : en Noter seulement, un chrono de repos à la demande (durée de Réglages › Repos ; appui long : 1 à 5 min)
+function boutonRepos(ctx, s, disc) {
+  const T = ctx.minuteur.minuteurActif(), actif = T && T.type === "repos" && T.seanceId === s.id, d = reposDefaut(ctx.doc.reglages, disc);
+  return h`<button class="ec-repos ${actif ? "actif" : ""}" data-act="noterRepos" data-appui="noterReposChoix" data-d="${d}" aria-label="${actif ? "Arrêter le repos" : "Lancer un repos (appui long : choisir la durée)"}">${ico("repos")} ${actif ? "Arrêter" : d ? `Repos ${dureeTexte(d)}` : "Repos"}</button>`;
+}
 function lancerRepos(ctx, s, sa, e) { const d = e.repos ?? reposDefaut(ctx.doc.reglages, s.activite); if (d > 0) ctx.minuteur.lancer({ type: "repos", phases: [{ label: "Repos", duree: d }], seanceId: s.id, k: e.k }); }
 const etapeDe = (ctx, s, sa, k) => etapesSeance(s, sa).find(e => e.k === k);
 // Clé de l'étape à laquelle rattacher un passage : l'étape courante si c'est une étape de grimpe de la discipline,
@@ -628,6 +634,11 @@ export const actions = {
     clearTimeout(ctx.state.pucesMinuteur); ctx.state.puces = null; ctx.rendre(); },
   secteurIci: (ctx, d, el) => { try { localStorage.setItem(CLE_SECTEUR(d.salle), el.value || ""); } catch { /* rien */ } ctx.state.tuileOuverte = null; ctx.rendre(); },
   demarrerNoter: ctx => { actions.demarrer(ctx); const s = courant(ctx); ctx.modifierSeance(s.id, "noter seulement", x => { x.mode = "noter"; }, { annulable: false }); ctx.rendre(true); },
+  noterRepos: (ctx, d) => { const s = courant(ctx), T = ctx.minuteur.minuteurActif();
+    if (T && T.type === "repos" && T.seanceId === s.id && !d.choix) { ctx.minuteur.arreter(); ctx.rendre(); return; }
+    const duree = +d.d; if (!(duree > 0)) return actions.noterReposChoix(ctx);
+    if (ctx.state.modal) ctx.fermerModal(); ctx.minuteur.lancer({ type: "repos", phases: [{ label: "Repos", duree }], seanceId: s.id }); ctx.rendre(); },
+  noterReposChoix: ctx => ctx.ouvrirModal({ type: "menuEcran", titre: "Durée du repos", items: [60, 120, 180, 240, 300].map(x => ({ label: `${x / 60} min`, act: "noterRepos", ico: "repos", data: { d: String(x), choix: "1" } })) }),
   modeNoter: ctx => { const s = courant(ctx); if (ctx.state.modal) ctx.fermerModal(); ctx.modifierSeance(s.id, "noter seulement", x => { demarrerSiBesoin(x); x.mode = "noter"; }); ctx.rendre(true); },
   modeGuide: ctx => { const s = courant(ctx); if (ctx.state.modal) ctx.fermerModal(); ctx.modifierSeance(s.id, "séance guidée", x => { delete x.mode; }); ctx.rendre(true); },
   // S4 : un appui sur une étape à venir l'ouvre en aperçu ; « Y aller › » (allerA) ou « Fermer »
