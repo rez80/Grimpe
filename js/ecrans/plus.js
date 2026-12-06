@@ -8,7 +8,7 @@ import { lireJeton, ecrireJeton, configValide, creerSync } from "../sync.js";
 import { fondSalle, hexDe, rattacherPassage } from "../salles.js";
 import { court, mmss, duree as dureeTexte, semaineDe } from "../dates.js";
 import { RES_LABEL, resLabel } from "./seance.js";
-import { FILTRES_DISCIPLINE, dansDiscipline, texteRecherche } from "../bibliotheque.js";
+import { FILTRES_DISCIPLINE, dansDiscipline, texteRecherche, LEXIQUE } from "../bibliotheque.js";
 import { ETATS, suiviTous, compterEtats } from "../suivi.js";
 
 export function rendre(ctx) {
@@ -240,6 +240,7 @@ Planche (s) {mesure planche}</pre>
       <p><b>Onglets.</b> Programme · Salles · Progrès · Plus. Une séance s'ouvre depuis la carte « Aujourd'hui » du Programme, ou toute seule à la première ouverture du jour où elle est prévue. Salles : avec une seule salle (ou pendant une séance dans une salle connue), l'onglet ouvre directement son mur ; ‹ ou un nouvel appui sur l'onglet montre la liste. En haut à droite : « Options » (les actions de l'écran et Annuler), ou seulement « ↶ Annuler » sur un écran sans action à lui. Pendant une séance, une bande « En cours » (couleur de l'activité) reste au-dessus des onglets sur tous les écrans, avec le repos ou le chrono qui tourne : un appui y ramène.</p>
       <p><b>Pendant une séance.</b> Le plan est l'écran : l'étape en cours dépliée, la suite en dessous, ✓ Fait | Plus tard puis Douleur | Fin de séance en bas de l'écran. Sur la dernière étape, « ✓ Fait » ouvre le bilan ; si tout est coché autrement, l'app te propose de terminer. Ou « Noter seulement » : tes passages vite notés, la liste « À faire » à un appui, le bilan plus tard.</p>
       <p><b>Gestes.</b> Appui long (½ s), comme sur l'iPhone : sur une séance du Programme, son menu ; sur une salle, ses actions ; sur une voie pendant une séance, sa fiche ; sur un passage d'aujourd'hui, le corriger ; sur une voie du mur, la déplacer ; sur un secteur, le modifier. Glisser depuis le bord gauche : revenir en arrière (sauf sur une séance, où glisser passe à la séance voisine). Une section qu'on ouvre s'affiche en entier.</p>
+      <p><b>Fiches.</b> Sous le but : <b>Dose</b> (combien, quel repos) et <b>Réussi quand</b> (à quoi tu vois que c'est réussi). En bas : « Voir aussi » et les « Mots » techniques de la fiche, avec leur définition (tout le lexique : Aide › Mots de la grimpe).</p>
       <p><b>Bibliothèque modifiable.</b> « + Nouvel exercice » en haut de la Bibliothèque, et « Modifier » sur chaque fiche. Une fiche modifiée est marquée « modifiée » (« Rétablir la fiche d'origine » la remet), une fiche créée « à toi » (elle peut être supprimée). Les séances qui citent une fiche renommée suivent. Tes fiches sont dans tes données (sauvegarde, GitHub) et « grimpe.py rapport » les reporte dans Programme.xlsx.</p>
       <p><b>Bibliothèque.</b> Six familles repliables : Routines, Technique, Méthode, Endurance, Renfort, Soin ; dedans, les catégories en sous-titres. Deux listes, Niveau et Discipline (Bloc, Voie, Hors mur ; « Voie et bloc » compte dans les deux), avec le nombre d'exercices, et Afficher (Tout, Cette semaine, ★ Favoris). La recherche fouille aussi la sécurité, les erreurs, « Plus facile » et « Plus difficile ». Les routines sont des fiches comme les exercices.</p>
       <p><b>Une fiche.</b> Catégorie, niveau, discipline, durée ; « À partir de : … » (le moment où l'exercice devient raisonnable, compté depuis le début du programme), avec « pas encore » si ce moment n'est pas arrivé : c'est un conseil, rien n'est bloqué. Puis le but, comment faire, les erreurs, « Plus facile », « Plus difficile », la sécurité, et « Ensuite : » qui ouvre la fiche suivante (Fermer revient à la précédente).</p>
@@ -249,7 +250,7 @@ Planche (s) {mesure planche}</pre>
   };
   return S;
 }
-const SECTIONS_AIDE = [["seance", "Séance"], ["programme", "Programme"], ["bloc", "Construire un bloc"], ["progres", "Progrès"], ["salles", "Salles"], ["principe", "Principe"], ["syntaxe", "Syntaxe"], ["donnees", "Données"]];
+const SECTIONS_AIDE = [["seance", "Séance"], ["programme", "Programme"], ["bloc", "Construire un bloc"], ["progres", "Progrès"], ["salles", "Salles"], ["principe", "Principe"], ["mots", "Mots de la grimpe"], ["syntaxe", "Syntaxe"], ["donnees", "Données"]];
 // Aide : comme la Bibliothèque — une recherche, puis des sections repliables ; le « ? » d'un écran met sa section en tête, ouverte
 function aide(ctx) {
   const r = ctx.state.filtre.aideRecherche || "";
@@ -257,6 +258,8 @@ function aide(ctx) {
 }
 function listeAide(ctx, recherche) {
   const S = textesAide(ctx), q = sansAccent(recherche).trim(), k = ctx.state.filtre.aide;
+  // E16 (8.53) : le lexique, une ligne par mot (la recherche les trouve aussi)
+  S.mots = h`<p class="petit">Les mots employés dans les fiches de la Bibliothèque ; une fiche montre les siens en bas (« Mots : … ⓘ »).</p>${LEXIQUE.map(([m, d]) => h`<p><b>${m}.</b> ${d}</p>`)}`;
   if (q) { const res = SECTIONS_AIDE.map(([c, l]) => [l, (String(S[c]).match(/<(p|li)>[\s\S]*?<\/\1>/g) || []).filter(x => sansAccent(x.replace(/<[^>]+>/g, "")).includes(q))]).filter(([, l]) => l.length);
     return res.length ? res.map(([l, ps]) => h`<div class="carte aide"><h2>${l}</h2>${brut(ps.join(""))}</div>`) : ecranVide("aide", `Rien pour « ${recherche} ».`); }
   const ordre = k ? [...SECTIONS_AIDE.filter(x => x[0] === k), ...SECTIONS_AIDE.filter(x => x[0] !== k)] : SECTIONS_AIDE;

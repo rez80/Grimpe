@@ -2,6 +2,11 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.53 — fiches de la Bibliothèque éclaircies
+- **Dose** et **Réussi quand** dans les 123 fiches, en tête, sous le but : combien en faire (blocs, passages, répétitions, repos) et à quoi tu vois que c'est réussi (E12, E13). Deux nouvelles colonnes dans Programme.xlsx (feuille Exercices) ; grimpe.py les lit et les reporte ; l'éditeur d'une fiche les propose.
+- **Sur quoi** (mur, niveau) en tête du « Comment faire » quand il manquait (E14) ; **erreurs fréquentes** complétées à deux ou trois (E15).
+- **Mots de la grimpe** : un lexique de 21 mots dans l'Aide ; en bas d'une fiche, « Mots : Carre ⓘ, Profil ⓘ… » donne la définition, et « Voir aussi » ouvre les fiches citées (E16).
+
 ## 8.52 — lisibilité sur la moutarde, Progrès en tuiles-onglets
 - **Programme** : « Aujourd'hui » dans une carte claire cernée, « Ton programme » sur un panneau plus soutenu (R90, choix 1a).
 - **« ▶ Noter seulement »** en blanc sur la couleur de l'activité, un ton plus clair que Commencer (R92).

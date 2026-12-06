@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.52"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.53"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1934,3 +1934,11 @@ html.sombre .pg-to:not(.actif) .pg-to-titre { color: color-mix(in srgb, var(--t)
 html.sombre .pg-to.actif { background: color-mix(in srgb, var(--t) 62%, #000); border-color: color-mix(in srgb, var(--t) 62%, #000); }
 .auj-btns[data-activite] button[data-act="aujNoter"], .barre-depart[data-activite] [data-act="demarrerNoter"] { background: color-mix(in srgb, var(--b, var(--accent)) 76%, #fff); }  /* Q27 : un ton plus clair que la maquette */
 .barre-depart[data-activite] [data-act="demarrerNoter"] .suiv-titre { color: #fff; font-weight: 600; }
+
+/* ===== 8.53 · fiches éclaircies ===== */
+/* E12 · E13 : Dose et Réussi quand, en tête de fiche, dans un cadre de la couleur de la famille */
+.fiche-cles { margin: 8px 0 10px; padding: 6px 10px; border-radius: var(--r-m); border: 1.5px solid var(--trait); background: color-mix(in srgb, var(--ok, #2E7D32) 8%, var(--carte)); }
+.fiche-cles p { margin: 4px 0; }
+/* E16 : « Voir aussi » et « Mots » en bas de fiche */
+.fiche-liens { margin: 8px 0 0; line-height: 1.9; } .fiche-liens .lien { margin-right: 6px; font-weight: 600; }
+.pli-bloc.carte:has(> [data-cle="aide-mots"]) { --lis: #5E8F2E; }

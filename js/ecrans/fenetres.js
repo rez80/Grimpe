@@ -1,7 +1,7 @@
 // ecrans/fenetres.js — les fenêtres du bas. L'état de la fenêtre est ctx.state.modal (M) ; les champs « data-champ » l'écrivent à la frappe.
 import { h, si, choix, echelle, brut, ico, pictoProfil as dessinProfil, ligneChoix, forcerOuvert, info, liste, listeMulti, lier, plisInterieurs } from "../html.js";
 import { COULEUR_ROUTINES, GENRES_ROUTINE, etiquetteNiveau, couleurCategorie, FAMILLES, NOMS_FAMILLES } from "./plus.js";
-import { ficheDe } from "../bibliotheque.js";
+import { ficheDe, motsDe, voirAussi, LEXIQUE } from "../bibliotheque.js";
 import { INFOS } from "../infos.js";
 import { discipline, etapesSeance, nouvelId, idsAPauser, opsCopieSeance, opsCopieSemaine, activiteAffichee, nomSeance } from "../programme.js";
 import { RES_LABEL, resLabel, choixResultat, refPassage, ajouterTentative, cleRattachement, fenetreNoter, actions as ACTIONS_SEANCE } from "./seance.js";
@@ -279,9 +279,12 @@ export function rendre(ctx) {
       return h`<h2>${x.nom}</h2><p class="petit"><span class="cat-chip" style="--cat:${couleurCategorie(x.categorie)}">${x.categorie}</span> ${etiquetteNiveau(x.niveau)}${x.discipline ? " · " + x.discipline : ""}${+x.duree > 0 ? ` · ≈ ${x.duree} min` : ""}</p>
       ${si(x.depuis, () => h`<p class="petit fiche-depuis">À partir de : <b>${x.depuis}</b>${pasEncore ? h` <span class="badge-pas-encore">pas encore</span>` : ""}</p>`)}
       ${suiviFiche(ctx, x)}
-      ${si(x.but, h`<p><b>But.</b> ${x.but}</p>`)}<ol>${x.comment.split("\n").filter(Boolean).map(l => h`<li>${l}</li>`)}</ol>
+      ${si(x.but, h`<p><b>But.</b> ${x.but}</p>`)}
+      ${si(x.dose || x.reussite, () => h`<div class="fiche-cles">${si(x.dose, h`<p><b>Dose.</b> ${x.dose}</p>`)}${si(x.reussite, h`<p><b>Réussi quand.</b> ${x.reussite}</p>`)}</div>`)}<ol>${x.comment.split("\n").filter(Boolean).map(l => h`<li>${l}</li>`)}</ol>
       ${si(x.erreurs, h`<p><b>Erreurs fréquentes.</b> ${x.erreurs}</p>`)}${si(x.facile, h`<p><b>Plus facile.</b> ${x.facile}</p>`)}${si(x.difficile, h`<p><b>Plus difficile.</b> ${x.difficile}</p>`)}${si(x.securite, h`<p class="securite">${ico("bouclier")} ${x.securite}</p>`)}
       ${si(suite >= 0, () => h`<button class="fiche-ensuite" data-act="ficheExo" data-k="${suite}"><span>Ensuite : <b>${x.ensuite}</b></span><span aria-hidden="true">›</span></button>`)}
+      ${(() => { const mots = motsDe(x, data.exercices), aussi = voirAussi(x, data.exercices);   // E16 (8.53) : les mots de la fiche et les fiches qu'elle cite
+        return h`${si(aussi.length, () => h`<p class="fiche-liens petit">Voir aussi : ${aussi.map(a => h`<button class="lien" data-act="ficheExo" data-k="${a.k}">${a.nom}</button> `)}</p>`)}${si(mots.length, () => h`<p class="fiche-liens petit">Mots : ${mots.map(([m]) => h`<button class="lien" data-act="motOuvrir" data-m="${m}">${m} ⓘ</button> `)}</p>`)}`; })()}
       ${si(x.perso, () => h`<p class="petit">${x.perso === "mien" ? "Exercice à toi." : `Fiche modifiée (d'origine : « ${x.base} »).`} Reporté dans Programme.xlsx au prochain « grimpe.py rapport ».</p>`)}
       <div class="actions"><button data-act="favori" data-nom="${x.nom}">${doc.favoris.includes(x.nom) ? "★ Favori" : "☆ Favori"}</button><button data-act="exoEditer" data-k="${M.k}">${ico("crayon")} Modifier</button><button class="fermer" data-act="mFermer">Fermer</button></div>`; }
     case "exoEdit": { const cats = [...new Set(data.exercices.map(e => e.categorie).filter(Boolean))], groupes = FAMILLES.map(([, l], i) => ({ groupe: NOMS_FAMILLES[i], options: l.filter(c => cats.includes(c)) })).filter(g => g.options.length);
@@ -294,6 +297,7 @@ export function rendre(ctx) {
       ${liste("discipline", [...new Set(["Voie et bloc", "Voie", "Bloc", ...data.exercices.map(e => e.discipline), M.discipline].filter(Boolean))], M.discipline || "Voie et bloc", { act: "mListe", vide: null, label: "Discipline" })}
       <label class="champ">Durée habituelle <span class="petit">(minutes, facultatif : sert à estimer la durée des séances)</span></label><input type="number" inputmode="numeric" min="0" max="180" data-champ="duree" value="${M.duree ?? ""}" placeholder="ex. 5">
       ${champ("but", "But", "à quoi il sert")}${champ("comment", "Comment faire (une étape par ligne)", "Regarde la prise…", true)}${champ("securite", "Sécurité", "facultatif", true)}
+      ${champ("dose", "Dose", "facultatif : combien, quel repos")}${champ("reussite", "Réussi quand", "facultatif : à quoi tu vois que c'est réussi")}
       ${champ("erreurs", "Erreurs fréquentes", "facultatif")}${champ("facile", "Plus facile", "facultatif")}${champ("difficile", "Plus difficile", "facultatif")}
       ${liste("ensuite", data.exercices.map(e => e.nom).filter(n => n !== M.nom && n !== M.base).sort((a, b) => a.localeCompare(b, "fr")), M.ensuite || "", { act: "mListe", vide: "Aucune", label: "Ensuite (fiche suivante)" })}
       <div class="actions"><button data-act="mFermer">Annuler</button><button class="principal" data-act="exoEnregistrer">Enregistrer</button></div>
@@ -481,6 +485,9 @@ export const actions = {
   menuReprendre: ctx => { const m = M(ctx); ctx.fermerModal(); ctx.modifierSeance(m.seanceId, "reprise", sa => { delete sa.fin; }); ctx.rendre(); },
   mFermer: ctx => { const p = ctx.state.modal && ctx.state.modal.precedent; p ? ctx.ouvrirModal(p) : ctx.fermerModal(); },
   ficheExo: (ctx, d) => ctx.ouvrirModal({ type: "ficheExo", k: d.k, precedent: ctx.state.modal }),
+  // E16 (8.53) : la définition d'un mot de la grimpe ; Fermer revient à la fiche, « Tous les mots » ouvre l'Aide
+  motTous: ctx => { ctx.fermerModal(); ctx.agir("ouvrirAide", { k: "mots" }); },
+  motOuvrir: (ctx, d) => ctx.ouvrirModal({ type: "externe", rendu: fenetreMot, m: d.m, precedent: ctx.state.modal }),
   // N13 (8.47) : l'état d'un exercice (un second appui sur l'état choisi revient au calcul automatique) et « + Fait aujourd'hui »
   exoEtat: (ctx, d) => { const nom = ctx.data.exercices[+M(ctx).k].nom, actuel = ((ctx.doc.exosSuivi || {})[nom] || {}).etat || "";
     ctx.modifier("état de l'exercice", doc => choisirEtat(doc, nom, actuel === d.valeur ? "" : d.valeur)); ctx.rendre(); },
@@ -811,4 +818,10 @@ function enregistrerApresReussite(ctx, m) {
   ctx.modifierSeance(m.seanceId, "précisions", sa => { const t = sa.tentatives[m.i]; if (!t) return; const c = champsTentative(m, ctx);
     for (const k of ["aisance", "style", "essaisAvant", "premierEssai"]) { if (c[k]) t[k] = c[k]; else delete t[k]; } }, { annulable: false });
   m.refTentative = refPassage(ctx, m.seanceId, ctx.saisie(m.seanceId).tentatives[m.i]);
+}
+
+// E16 (8.53) : un mot du lexique « Mots de la grimpe »
+function fenetreMot(ctx) {
+  const M = ctx.state.modal || {}, l = LEXIQUE.find(([m]) => m === M.m) || [M.m, ""];
+  return h`<h2>${l[0]}</h2><p>${l[1]}</p><div class="actions"><button data-act="motTous">Tous les mots</button><button class="fermer" data-act="mFermer">Fermer</button></div>`;
 }
