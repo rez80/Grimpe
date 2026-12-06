@@ -1,4 +1,4 @@
-# Grimpe 8.53 — l'app d'escalade
+# Grimpe 8.54 — l'app d'escalade
 
 Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
 - **Programme.xlsx** sur le PC décrit le programme ;
@@ -112,8 +112,8 @@ Règle (8.50) : un passage daté d'un jour où une séance de voie ou de bloc a 
 ### Progrès
 
 - En haut : **l'objectif de saison** sur trois lignes courtes (titre et ✎, jauge, « 4/6 en 5+ · cible 70 % · 117 j » ; un texte, une cotation visée et une date ; la jauge montre ta réussite sur cette cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé). Sans objectif : « Fixer un objectif de saison + Fixer ».
-- **Le conseil** en une ligne, sous les tuiles : un appui le déplie sur place, avec « Voir dans … › » vers la section dont il parle (8.52).
-- **Quatre tuiles qui sont les onglets** (8.52) : Niveau bleu, Semaine violet, Corps rouge, Historique ocre ; chacune montre son chiffre clé (niveau consolidé, heures de la semaine, douleur, séances du mois), la choisie est pleine et son détail suit. La dernière choisie est retenue, et on glisse sur le panneau pour changer :
+- **Le conseil** en une ligne, tout en haut (8.54) : un appui le déplie sur place, avec « Voir dans … › » vers la section dont il parle (8.52).
+- **Quatre tuiles qui sont les onglets** (8.52 ; 2 par ligne depuis la 8.54) : Niveau bleu, Semaine violet, Corps rouge, Historique ocre ; chacune montre son chiffre clé (niveau consolidé, heures de la semaine, douleur, séances du mois), la choisie est pleine et son détail suit. La dernière choisie est retenue, et on glisse sur le panneau pour changer :
   - **Niveau** : niveau consolidé et sa courbe, feux verts (ceux du bloc en cours), projets, meilleure cotation par semaine ;
   - **Semaine** : la forme (et la vigilance), la charge, à travailler, la prochaine séance dure ;
   - **Corps** : douleurs (et signalements), mesures ;
@@ -126,7 +126,7 @@ Règle (8.50) : un passage daté d'un jour où une séance de voie ou de bloc a 
 
 ### Bibliothèque
 
-- **123 exercices et les routines**, en familles repliables (Technique, Méthode, Endurance, Renfort, Soin). Filtres : Niveau, Discipline (Bloc · Voie · Hors mur), Afficher (Tout, Cette semaine, ★ Favoris), Mon suivi (un état, avec le nombre de fiches ; un second appui l'éteint ; l'état s'écrit en petit sur chaque ligne avec le nombre de fois) ; « Retirer les filtres » les remet à zéro. La recherche fouille nom, catégorie, but, comment faire, sécurité, erreurs, plus facile et plus difficile.
+- **123 exercices et les routines**, en familles repliables (Technique, Méthode, Endurance, Renfort, Soin). Dans une grande famille, chaque catégorie se replie aussi (8.54) ; dans une catégorie, les fiches vont de Débutant à Avancé ; les routines sont rangées par genre. Filtres : Niveau, Discipline (Bloc · Voie · Hors mur), Afficher (Tout, Cette semaine, ★ Favoris), Mon suivi (un état, avec le nombre de fiches ; un second appui l'éteint ; l'état s'écrit en petit sur chaque ligne avec le nombre de fois) ; « Retirer les filtres » les remet à zéro. La recherche fouille nom, catégorie, but, comment faire, sécurité, erreurs, plus facile et plus difficile.
 - **Une fiche** : en tête, **Mon suivi** (8.47) : quatre états À découvrir · Essayé · Réussi · Maîtrisé (c'est toi qui choisis ; un second appui revient au calcul automatique), « + Fait aujourd'hui », combien de fois et quand. Une étape cochée « ✓ Fait » en séance guidée qui cite la fiche (ou une sous-étape de routine faite) compte aussi, comme une étape cochée à la main dans « Noter seulement » (liste « À faire ») ou un exercice ajouté puis coché ; les voies notées ne comptent pas. Sans choix, une fiche faite au moins une fois est « Essayé » ; après 5 fois, l'app propose « Maîtrisé ? » sans rien changer. Puis durée habituelle, « À partir de : Mois 3 » (badge gris « pas encore » si ce moment n'est pas arrivé, sans rien bloquer), but, comment faire, erreurs, « Plus facile », « Plus difficile », sécurité, et « Ensuite : » vers la fiche qui suit naturellement.
 - **Dose et Réussi quand** (8.53), sous le but de chaque fiche : combien en faire (blocs, passages, répétitions, repos) et à quoi tu vois que c'est réussi — ce qui aide à choisir « Réussi » ou « Maîtrisé » dans Mon suivi. Le « Comment faire » commence par « sur quoi » (mur, niveau) quand c'est utile, et les erreurs fréquentes en citent deux ou trois.
 - **En bas d'une fiche** (8.53) : « Voir aussi » (les fiches qu'elle cite) et « Mots » (les mots techniques qu'elle emploie : un appui donne la définition ; tout le lexique est dans Aide › Mots de la grimpe).
