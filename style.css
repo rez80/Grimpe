@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.53"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.54"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1942,3 +1942,21 @@ html.sombre .pg-to.actif { background: color-mix(in srgb, var(--t) 62%, #000); b
 /* E16 : « Voir aussi » et « Mots » en bas de fiche */
 .fiche-liens { margin: 8px 0 0; line-height: 1.9; } .fiche-liens .lien { margin-right: 6px; font-weight: 600; }
 .pli-bloc.carte:has(> [data-cle="aide-mots"]) { --lis: #5E8F2E; }
+
+/* ===== 8.54 · Progrès : tuiles-onglets à 2 par ligne, conseil en haut ===== */
+/* R100 : à 4 par ligne, les tuiles étaient trop petites ; 2 par ligne, à la taille des tuiles d'avant la 8.52 */
+.pg-tuiles-onglets { grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0 0 10px; }
+.pg-to { padding: 10px 12px 9px; gap: 3px; border-radius: 14px; min-height: 92px; }
+.pg-to-titre { font-size: var(--t-m); gap: 6px; } .pg-to-titre .ico-svg { width: 18px; height: 18px; }
+.pg-to-val { font-size: var(--t-xl); line-height: 1.1; }
+.pg-to-sous { font-size: var(--t-s); }
+.pg-to.actif::after { display: none; }
+.pg-to.actif { box-shadow: 0 3px 0 color-mix(in srgb, var(--t) 60%, #000); }
+/* R101 : le conseil en tête de l'écran */
+.ligne-conseil-bloc:first-child { margin-top: 4px; }
+/* E17 · E18 (8.54) : catégories repliables dans une grande famille de la Bibliothèque ; séparateur de niveau */
+.cat-bloc .pli-bloc.sous-pli { margin: 6px 0; border: 1.5px solid color-mix(in srgb, var(--cat) 40%, var(--trait)); border-radius: var(--r-m); background: var(--carte); box-shadow: none; }
+.cat-bloc .pli-bloc.sous-pli > .pli-tete { background: color-mix(in srgb, var(--cat) 10%, var(--carte)) !important; min-height: 44px; padding: 6px 10px; font-size: var(--t-n); }
+.cat-bloc .pli-bloc.sous-pli > .pli-tete .pli-titre { font-weight: 650; color: color-mix(in srgb, var(--cat) 70%, var(--texte)); }
+.cat-bloc .pli-bloc.sous-pli .liste { padding: 0 6px 6px; }
+.niv-sep { margin: 8px 4px 2px; font-size: var(--t-xs); font-weight: 700; color: var(--texte-2); text-transform: none; letter-spacing: .02em; }

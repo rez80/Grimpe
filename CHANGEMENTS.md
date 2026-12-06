@@ -2,6 +2,10 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.54 — Progrès plus lisible, Bibliothèque rangée
+- **Progrès** : les tuiles-onglets reviennent à 2 par ligne, plus grandes, avec leur valeur et une ligne de détail complètes (R100) ; le conseil est tout en haut, au-dessus de l'objectif (R101).
+- **Bibliothèque** : dans une grande famille (Technique, Méthode, Renfort, Soin), chaque catégorie se replie (« Pieds 11 › ») (E17) ; dans une catégorie, les fiches sont rangées par niveau, Débutant puis Intermédiaire puis Avancé (E18) ; les routines sont rangées par genre (E19). La recherche et les filtres montrent toujours tout, déplié.
+
 ## 8.53 — fiches de la Bibliothèque éclaircies
 - **Dose** et **Réussi quand** dans les 123 fiches, en tête, sous le but : combien en faire (blocs, passages, répétitions, repos) et à quoi tu vois que c'est réussi (E12, E13). Deux nouvelles colonnes dans Programme.xlsx (feuille Exercices) ; grimpe.py les lit et les reporte ; l'éditeur d'une fiche les propose.
 - **Sur quoi** (mur, niveau) en tête du « Comment faire » quand il manquait (E14) ; **erreurs fréquentes** complétées à deux ou trois (E15).

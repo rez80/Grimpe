@@ -119,12 +119,13 @@ export function rendre(ctx) {
   const moisH = new Date(ctx.aujourdhui() + "T12:00:00").toLocaleDateString("fr-BE", { month: "long" });
   const faitesMois = ctx.programme.filter(x => (ctx.saisie(x.id).fin) && String(dateDe(x, doc)).slice(0, 7) === ctx.aujourdhui().slice(0, 7)).length;
   const nivTxt = niv.filter(([, n]) => n).map(([d, n]) => `${d === "Bloc" ? "B" : "V"} ${n}`).join(" · ");
-  const T = { niveau: [nivTxt || "—", nivTxt ? `feux ${feuxOk}/${feuxP.length}` : "pas encore"],
-    semaine: [hm(minFaites * 60), `sur ${hm(minPrevues * 60)}`],
-    corps: [recente ? `${recente.max}/10` : "ok", recente ? recente.zone : "pas de douleur"],
-    historique: [String(faitesMois), `séance${faitesMois > 1 ? "s" : ""} en ${moisH}`] };
-  out = h`${ligneObjectif(ctx)}${out}<div class="pg-tuiles-onglets" role="tablist">${ONGLETS.map(([k, t, ic]) => h`<button role="tab" class="pg-to pg-o-${k} ${o === k ? "actif" : ""}" aria-selected="${o === k ? "true" : "false"}" data-act="pgOnglet" data-o="${k}"><span class="pg-to-titre">${ico(ic)} ${t}</span><b class="pg-to-val">${T[k][0]}</b><span class="pg-to-sous">${T[k][1]}</span></button>`)}</div>
-    ${ligneConseil}
+  // R100 (8.54) : avec 2 tuiles par ligne, des valeurs et des lignes de détail complètes
+  const T = { niveau: [nivTxt || "pas encore", nivTxt ? `feux verts ${feuxOk}/${feuxP.length} · projets ${nbProj}` : "il faut 5 essais d'une cote"],
+    semaine: [hm(minFaites * 60), `sur ≈ ${hm(minPrevues * 60)} · ${faitesSem}/${semPrevues.length} séance${semPrevues.length > 1 ? "s" : ""}`],
+    corps: [recente ? `${recente.zone} ${recente.max}/10` : "rien à signaler", recente ? "douleur récente" : "pas de douleur récente"],
+    historique: [`${faitesMois} séance${faitesMois > 1 ? "s" : ""}`, `en ${moisH}`] };
+  // R101 (8.54) : le conseil tout en haut, puis l'objectif
+  out = h`${ligneConseil}${ligneObjectif(ctx)}${out}<div class="pg-tuiles-onglets" role="tablist">${ONGLETS.map(([k, t, ic]) => h`<button role="tab" class="pg-to pg-o-${k} ${o === k ? "actif" : ""}" aria-selected="${o === k ? "true" : "false"}" data-act="pgOnglet" data-o="${k}"><span class="pg-to-titre">${ico(ic)} ${t}</span><b class="pg-to-val">${T[k][0]}</b><span class="pg-to-sous">${T[k][1]}</span></button>`)}</div>
     <div class="pg-panneau pg-o-${o}" role="tabpanel" data-glisser-onglets="1">${corps}</div>`;
   return { html: out, titre: h`<b>Progrès</b>` };
 }
