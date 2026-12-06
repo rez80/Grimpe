@@ -136,9 +136,10 @@ export function rendre(ctx) {
         <span class="ec-ch-d"><span class="petit">Passages</span><b>${T.length}${T.length ? h` <small>· ${nOk} ✓</small>` : ""}</b></span></div>
       ${si(!vueAF, () => choixDisc(ctx, s, sa, salle0))}
     </div>
-    ${vueAF ? listeAFaire(ctx, s, sa) : estGrimpe ? h`${mesBlocsDuJour(ctx, s, sa)}${blocSecteur(ctx, s, sa, salleS, dS)}<p class="petit noter-aide">Sans bloc précis · un appui = un passage</p>
+    ${vueAF ? listeAFaire(ctx, s, sa) : estGrimpe ? h`${blocSecteur(ctx, s, sa, salleS, dS)}<p class="petit noter-aide">Sans bloc précis · un appui = un passage</p>
     <div class="noter-seul-cotes">${enTete ? lignesCotes(ctx, s, sa, dS, [enTete]) : ""}${lignesCotes(ctx, s, sa, dS, cotesN.filter(c => c !== enTete))}</div>
-    <div class="voies-outils noter-seul-outils"><button class="petit-btn btn-ajout" data-act="rapideAutre">+ Cote</button>${si(salleS, h`<button class="petit-btn btn-ajout" data-act="nouvelleVoieOuvrir">+ ${dS === "Bloc" ? "Nouveau" : "Nouvelle"}</button>`)}<button class="petit-btn" data-act="noterOuvrir">Autres…</button></div>` : ""}
+    <div class="voies-outils noter-seul-outils"><button class="petit-btn btn-ajout" data-act="rapideAutre">+ Cote</button>${si(salleS, h`<button class="petit-btn btn-ajout" data-act="nouvelleVoieOuvrir">+ ${dS === "Bloc" ? "Bloc" : "Voie"}</button>`)}<button class="petit-btn" data-act="noterOuvrir">Autres…</button></div>
+    ${mesBlocsDuJour(ctx, s, sa)}` : ""}
     <div class="barre-seance" data-activite="${nom}"><div class="bs-ligne"><button class="contour-orange" data-act="douleurOuvrir">${ico("alerte")} Douleur</button><button class="fin-seance" data-act="bilanOuvrir">${ico("stop")} Fin de séance</button></div></div>`;
   } else {
     // Pendant (8.38, S1) : le plan EST l'écran. En haut, la séance (salle, temps, forme, frise) ; puis les étapes faites, regroupées
@@ -489,7 +490,7 @@ function aNoterEtape(ctx, s, sa, e) {
 function zoneNoter(ctx, s, sa, courante) {
   const aN = aNoterEtape(ctx, s, sa, courante), dS = discSaisie(ctx, s, sa), salle0 = salleCourante(ctx, s, sa, discipline(s, sa)), salle = salleCourante(ctx, s, sa, dS);
   const lignes = cotesAffichees(ctx, s, sa, aN);
-  const outils = h`<div class="voies-outils"><button class="btn-voile" data-act="rapideAutre">+ Cote</button>${si(salle, h`<button class="btn-voile" data-act="nouvelleVoieOuvrir">+ ${dS === "Bloc" ? "Nouveau" : "Nouvelle"}</button>`)}<button class="btn-voile" data-act="noterOuvrir">Autres…</button>${choixDisc(ctx, s, sa, salle0)}</div>`;   // R2 : noms courts
+  const outils = h`<div class="voies-outils"><button class="btn-voile" data-act="rapideAutre">+ Cote</button>${si(salle, h`<button class="btn-voile" data-act="nouvelleVoieOuvrir">+ ${dS === "Bloc" ? "Bloc" : "Voie"}</button>`)}<button class="btn-voile" data-act="noterOuvrir">Autres…</button>${choixDisc(ctx, s, sa, salle0)}</div>`;   // R2 : noms courts
   // Étape sans cote (routine de sécurité, retour au calme…) : une seule ligne discrète, qui déplie les outils
   if (!lignes.length && ctx.state.noterDeplie !== `${s.id}|${courante.k}`) return h`<div class="noter-etape noter-vide"><button class="btn-voile" data-act="noterDeplier" data-k="${s.id}|${courante.k}">+ Noter un passage</button></div>`;
   return h`<div class="noter-etape">${si(aN && aN.cible && !aN.cots.includes(aN.cible), () => h`<p class="petit cote-absente">Pas de ${aN.cible} dans ta salle : les deux niveaux les plus proches.</p>`)}
@@ -525,7 +526,7 @@ function fenetreRapideAutre(ctx, M = ctx.state.modal) {
 // La fenêtre « Noter un passage » : en haut nouvelle voie / sans voie précise ; puis filtres couleur et cotation → 1 à 3 voies ; cibles et voies d'aujourd'hui d'abord
 export function fenetreNoter(ctx, M) {
   const s = ctx.seance(M.seanceId), sa = ctx.saisie(s.id), disc = M.disc, salle = salleCourante(ctx, s, sa, disc), auj = sa.tentatives || [];
-  const haut = h`<div class="noter-haut">${si(salle, h`<button class="btn-ajout" data-act="nouvelleVoieOuvrir">+ ${disc === "Bloc" ? "Nouveau bloc" : "Nouvelle voie"}</button>`)}<button data-act="resultat">Sans ${disc === "Bloc" ? "bloc" : "voie"} précis${disc === "Bloc" ? "" : "e"} <span class="petit">(cotation seule)</span></button></div>`;
+  const haut = h`<div class="noter-haut">${si(salle, h`<button class="btn-ajout" data-act="nouvelleVoieOuvrir">+ ${disc === "Bloc" ? "Bloc" : "Voie"}</button>`)}<button data-act="resultat">Sans ${disc === "Bloc" ? "bloc" : "voie"} précis${disc === "Bloc" ? "" : "e"} <span class="petit">(cotation seule)</span></button></div>`;
   if (!salle) return h`<h2>Noter un passage</h2>${haut}<p class="petit">Salle inconnue : note par cotation, ou choisis la salle du jour pour retrouver ses voies.</p><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
   const { enPlace, voies, cibles } = ciblesDe(ctx, salle, disc), rangCot = c => (ctx.data.echelles[disc] || []).indexOf(c);
   const couleurs = [...new Set(enPlace.map(v => v.couleur).filter(Boolean))], cotes = trierNiveaux(ctx.data.echelles, salle, disc, [...new Set(enPlace.map(v => String(v.cotSalle || v.cot || "")).filter(Boolean))]);           // dans l'ordre de la salle, comme « En bref »
@@ -539,8 +540,8 @@ export function fenetreNoter(ctx, M) {
         ${listeDeroulante("noter-niveau", cotes.map(c => [c, `${deuxCot(salle, disc, c, "")} (${enPlace.filter(v => String(v.cotSalle || v.cot) === c).length})`]), M.fCot || "", { act: "noterFiltreListe", vide: "Tous les niveaux", data: { k: "fCot" } })}</div>
       ${si(filtre, h`<button class="lien" data-act="noterFiltre" data-k="tout">✕ enlever les filtres</button>`)}
       <div class="tuiles">${l.slice(0, max).map(v => tuileVoie(ctx, salle, v, auj, voies))}</div>
-      ${si(l.length > max, h`<p class="petit">${l.length - max} autres : filtre par couleur ou cotation.</p>`)}${si(!l.length, h`<p class="petit">Aucune voie ne correspond : « + ${disc === "Bloc" ? "Nouveau bloc" : "Nouvelle voie"} ».</p>`)}`
-      : h`<p class="petit">Aucune voie connue dans ${salle.nom} : ajoute-la avec « + ${disc === "Bloc" ? "Nouveau bloc" : "Nouvelle voie"} », elle restera.</p>`}
+      ${si(l.length > max, h`<p class="petit">${l.length - max} autres : filtre par couleur ou cotation.</p>`)}${si(!l.length, h`<p class="petit">Aucune voie ne correspond : « + ${disc === "Bloc" ? "Bloc" : "Voie"} ».</p>`)}`
+      : h`<p class="petit">Aucune voie connue dans ${salle.nom} : ajoute-la avec « + ${disc === "Bloc" ? "Bloc" : "Voie"} », elle restera.</p>`}
     <div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 }
 // Repère de réussite d'une voie : ✓ (✓ facile), ✗ n
@@ -557,6 +558,10 @@ export function carteHier(ctx) {
 
 // --- Actions ---
 const demarrerSiBesoin = sa => { if (!sa.debut && !sa.fin) { sa.debut = Date.now(); delete sa.statut; } };
+const DUREES_REPOS_NOTER = [...Array.from({ length: 20 }, (_, i) => (i + 1) * 60), 1500, 1800, 2700, 3600];
+function fenetreRepos(ctx) { const M = ctx.state.modal || {}, d = M.d || reposDefaut(ctx.doc.reglages, discSaisie(ctx, courant(ctx), ctx.saisie(courant(ctx).id))) || 180;
+  return h`<h2>Durée du repos</h2><div class="ligne-reg"><span>Repos</span>${listeDeroulante("d", DUREES_REPOS_NOTER.map(x => [x, dureeTexte(x)]), String(d), { vide: null })}</div>
+    <div class="actions"><button data-act="mFermer">Annuler</button><button class="principal" data-act="noterRepos" data-d="${d}" data-choix="1">${ico("play")} Lancer</button></div>`; }
 // R88 (8.51) : en Noter seulement, un chrono de repos à la demande (durée de Réglages › Repos ; appui long : 1 à 5 min)
 function boutonRepos(ctx, s, disc) {
   const T = ctx.minuteur.minuteurActif(), actif = T && T.type === "repos" && T.seanceId === s.id, d = reposDefaut(ctx.doc.reglages, disc);
@@ -638,7 +643,8 @@ export const actions = {
     if (T && T.type === "repos" && T.seanceId === s.id && !d.choix) { ctx.minuteur.arreter(); ctx.rendre(); return; }
     const duree = +d.d; if (!(duree > 0)) return actions.noterReposChoix(ctx);
     if (ctx.state.modal) ctx.fermerModal(); ctx.minuteur.lancer({ type: "repos", phases: [{ label: "Repos", duree }], seanceId: s.id }); ctx.rendre(); },
-  noterReposChoix: ctx => ctx.ouvrirModal({ type: "menuEcran", titre: "Durée du repos", items: [60, 120, 180, 240, 300].map(x => ({ label: `${x / 60} min`, act: "noterRepos", ico: "repos", data: { d: String(x), choix: "1" } })) }),
+  // R96 (8.52) : une liste (la roue de l'iPhone) de 1 à 20 min, puis 25, 30, 45, 60
+  noterReposChoix: ctx => ctx.ouvrirModal({ type: "externe", rendu: fenetreRepos }),
   modeNoter: ctx => { const s = courant(ctx); if (ctx.state.modal) ctx.fermerModal(); ctx.modifierSeance(s.id, "noter seulement", x => { demarrerSiBesoin(x); x.mode = "noter"; }); ctx.rendre(true); },
   modeGuide: ctx => { const s = courant(ctx); if (ctx.state.modal) ctx.fermerModal(); ctx.modifierSeance(s.id, "séance guidée", x => { delete x.mode; }); ctx.rendre(true); },
   // S4 : un appui sur une étape à venir l'ouvre en aperçu ; « Y aller › » (allerA) ou « Fermer »

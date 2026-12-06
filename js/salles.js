@@ -72,8 +72,12 @@ export function salleParDefautPour(doc, disc) { const r = doc.reglages || {}, ok
 // Retenir le choix de salle du jour (« Salle inconnue » vaut pour la séance seulement)
 export function retenirSalle(doc, disc, id) { if (!id) return; doc.reglages.salleDuJour = id; doc.reglages.salleParDefaut = { ...(doc.reglages.salleParDefaut || {}), [disc]: id }; }
 // Couleur de fond de la carte d'une salle : choisie, sinon une teinte douce selon sa place dans la liste
-export const FONDS_SALLE = ["#DCEFE7", "#E1E7FA", "#FBE3CF", "#F2DDF1", "#FFF1C2", "#D8EFF6", "#EDE4D6", "#E3F1D3"];
-export const fondSalle = (doc, s) => s.fond || FONDS_SALLE[Math.max(0, doc.salles.indexOf(s)) % FONDS_SALLE.length];
+// H53 (8.52) : un ton plus soutenu, pour se détacher du fond moutarde
+export const FONDS_SALLE = ["#B9E0CF", "#C6D2F4", "#F6CBA6", "#E6C2E4", "#F3DA86", "#B7DFEC", "#DDCBAE", "#CBE4AE"];
+// Une couleur choisie avant la 8.52 (ancienne teinte pâle) est montrée dans sa nouvelle teinte, sans toucher à la sauvegarde
+const ANCIENS_FONDS = ["#DCEFE7", "#E1E7FA", "#FBE3CF", "#F2DDF1", "#FFF1C2", "#D8EFF6", "#EDE4D6", "#E3F1D3"];
+export const fondSalle = (doc, s) => { const i = s.fond ? ANCIENS_FONDS.indexOf(String(s.fond).toUpperCase()) : -1;
+  return i >= 0 ? FONDS_SALLE[i] : s.fond || FONDS_SALLE[Math.max(0, doc.salles.indexOf(s)) % FONDS_SALLE.length]; };
 // Caractéristiques d'une voie (plusieurs possibles), par famille ; l'inclinaison reste le « profil »
 export const CARACTERISTIQUES = [{ groupe: "Mur et forme", options: ["Arête", "Traversée", "Dièdre", "Fissure", "Volumes"] }, { groupe: "Prises", options: ["Réglettes", "Bacs", "Pinces", "Plats"] }, { groupe: "Mouvement", options: ["Dynamique", "Compression"] }];
 export function nouvelleVoie(salle, { disc, couleur = "", cotSalle = "", nom = "", profil = "", secteurId = null, carac = [] }, aujourdhui) {

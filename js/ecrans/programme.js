@@ -22,7 +22,7 @@ export function rendre(ctx) {
   // R48 + R49 (8.43) : en haut « Aujourd'hui » — les rappels réunis en une ligne « À régler » (la sauvegarde en retard reste en entier),
   // puis la carte du jour (Commencer, Noter seulement, « Ensuite… ») ; R50 : « Ton programme » à part, sur un panneau
   const R = elementsARegler(ctx, auj, wNow);
-  let out = h`${carteRestaurer(ctx)}<p class="zone-titre">Aujourd'hui · ${court(auj)}</p>${R.urgent}${ligneARegler(R.items)}${carteAujourdhui(ctx, auj, proch)}<div class="prog-section"><h2>Ton programme</h2></div><div class="prog-panneau">`;
+  let out = h`${carteRestaurer(ctx)}<section class="zone-auj"><p class="zone-titre">Aujourd'hui · ${court(auj)}</p>${R.urgent}${ligneARegler(R.items)}${carteAujourdhui(ctx, auj, proch)}</section><div class="prog-section"><h2>Ton programme</h2></div><div class="prog-panneau">`;
   // Les blocs (B1, B2…) : une carte par bloc, son état se voit (en cours : ouvert, bord ocre ; terminé : atténué ; à venir : pointillés).
   // Dedans, une ligne par semaine, avec la phase en pastille de couleur (mêmes couleurs que l'assistant).
   // R29 : le bloc en cours est toujours ouvert en arrivant ; R50 (8.43) : plus de titres « Avant » / « Après », le panneau suffit
@@ -153,7 +153,7 @@ function elementsARegler(ctx, auj, wNow) {
   if (sv) { const sync = doc.derniereSync, ref = Math.max(doc.dernierExport ? new Date(doc.dernierExport).getTime() : 0, sync && sync.ok ? new Date(sync.quand).getTime() : 0);
     const n = Object.values(doc.seances || {}).filter(x => x.fin && x.fin > ref).length;
     // R53 (8.44) : même urgente, la sauvegarde tient sur une ligne, avec son bouton au bout
-    if (!ref || Date.now() - ref > 7 * 864e5) urgent = h`<div class="ligne-sauvegarde"><span><b>${n} séance${n > 1 ? "s" : ""}</b>&nbsp;${ref ? `depuis le ${new Date(ref).toLocaleDateString("fr-BE").slice(0, 5)}` : "à sauvegarder"}</span><button class="principal" data-act="ouvrirVue" data-vue="sauvegarde">Sauvegarder</button><button class="ls-fermer" data-act="sauvegardePlusTard" aria-label="Plus tard">✕</button></div>`;
+    if (!ref || Date.now() - ref > 7 * 864e5) urgent = h`<div class="ligne-sauvegarde"><span><b>${n} séance${n > 1 ? "s" : ""}</b>&nbsp;${ref ? `depuis le ${new Date(ref).toLocaleDateString("fr-BE").slice(0, 5)}` : "à sauver"}</span><button class="principal" data-act="ouvrirVue" data-vue="sauvegarde">Sauvegarder</button><button class="ls-fermer" data-act="sauvegardePlusTard" aria-label="Plus tard">✕</button></div>`;
     else items.push({ court: "sauvegarde", html: sv }); }
   const mo = carteModele(ctx, wNow); if (mo) items.push({ court: "bloc refait", html: mo });
   carteBilanBloc(ctx, wNow).forEach(b => items.push({ court: "bilan du bloc", html: b }));

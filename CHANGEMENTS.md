@@ -2,6 +2,16 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 8.52 — lisibilité sur la moutarde, Progrès en tuiles-onglets
+- **Programme** : « Aujourd'hui » dans une carte claire cernée, « Ton programme » sur un panneau plus soutenu (R90, choix 1a).
+- **« ▶ Noter seulement »** en blanc sur la couleur de l'activité, un ton plus clair que Commencer (R92).
+- **Noter seulement** : « Je suis à : » sur une ligne basse (R93) ; « Passages de la séance » tout en bas, rien ne bouge en notant (R94) ; « + Bloc » / « + Voie » comme dans la salle (au lieu de « + Nouveau ») ; repos à l'appui long dans une liste, de 1 à 20 min puis 25, 30, 45, 60 (R96).
+- **Correction** : le bouton « Arrêter » redevient « Repos » quand on arrête ou passe le chrono avant la fin (B23).
+- **Progrès** : l'objectif sur trois lignes courtes (R97) ; les 4 tuiles sont les onglets — Niveau, Semaine, Corps, Historique — avec leur chiffre clé (H51) ; le conseil se déplie sur place avec « Voir dans … › » (R98).
+- **Replier une section replie ce qu'elle contient** : on la retrouve fermée en la rouvrant, partout (R99).
+- **Couleurs** (thème clair) : cartes détachées du fond par un trait plus marqué et une ombre légère ; salles plus soutenues (une couleur déjà choisie suit) ; familles de la Bibliothèque et sections de Réglages, Sauvegarde et Aide de nouveau en couleur ; listes déroulantes de nouveau avec leur › (perdu en 8.50) (H52, H53, H54).
+- **Contrastes** : durées et « × n » de la suite du plan (presque invisibles), « 0/20 » de la frise, ✗ d'une séance sautée, › de la carte du jour, cases vides, tuiles de Progrès en sombre.
+
 ## 8.51 — Noter seulement : couleur, symbole, repos
 - **« ▶ Noter seulement »** : le symbole de Commencer (ça lance aussi le temps de la séance) et une couleur plus proche de Commencer (fond plus soutenu de la couleur de l'activité, texte foncé), sur la carte du jour et en bas de la séance (R86).
 - **Repos en Noter seulement** : un bouton « Repos 3 min » entre le temps et les passages ; un appui lance le repos de Réglages › Repos (le temps restant s'affiche comme en séance guidée), un second l'arrête, un appui long choisit 1 à 5 min (R88).

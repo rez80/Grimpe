@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.51"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "8.52"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1811,7 +1811,7 @@ html:not(.sombre) :is(b, strong, h1, h2, h3, .principal, th) { font-weight: 700;
 html:not(.sombre) .pli-bloc.carte > .pli-tete:not([style]) { background: var(--moutarde-entete); }
 html:not(.sombre) .pli-bloc.carte:is(:has(> [data-cle^="reg-"]), :has(> [data-cle^="sv-"]), :has(> [data-cle^="aide-"])) > .pli-tete { background: color-mix(in srgb, var(--lis) 16%, var(--moutarde-entete)); }
 html:not(.sombre) :is(.frise, .carte.encours .frise, .bandeau-seance .frise) { background: var(--moutarde-entete); }
-html:not(.sombre) input:is([type=text], [type=number], [type=date], [type=search]), html:not(.sombre) :is(textarea, select) { background: #fff; }
+html:not(.sombre) input:is([type=text], [type=number], [type=date], [type=search]), html:not(.sombre) :is(textarea, select) { background-color: #fff; }
 /* Rappels et consignes : blanc, bordure ocre foncé (ils doivent ressortir sur la moutarde) */
 html:not(.sombre) :is(.consignes .info, .avert, .vig, .consigne-ligne) { background: #fff; border: 2px solid var(--ocre-fonce); }
 html:not(.sombre) .a-regler-ligne { background: #fff; border: 2px solid var(--ocre-fonce) !important; border-left: 5px solid var(--a, var(--ocre-fonce)) !important; }
@@ -1867,3 +1867,70 @@ html.sombre .auj-btns[data-activite] button[data-act="aujNoter"], html.sombre .b
 .ec-chrono .ec-repos { align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 20px; background: rgba(255,255,255,.18); color: #fff; border: 1.5px solid rgba(255,255,255,.7); font-weight: 700; font-size: var(--t-m); white-space: nowrap; }
 .ec-chrono .ec-repos.actif { background: #fff; color: var(--b, var(--texte)); }
 .ec-chrono .ec-repos .ico-svg { width: 18px; height: 18px; }
+
+/* ===== 8.52 · lisibilité sur la moutarde, Progrès en tuiles-onglets ===== */
+/* H52 · H54 : les cartes se détachent du fond par un trait plus marqué et une ombre légère (thème clair) */
+html:not(.sombre) { --trait: #D9C48E; --ombre-carte: 0 1px 2px rgba(90, 64, 10, .14); }
+html:not(.sombre) :is(.carte, .pli-bloc.carte, .carte-salle, .tuile, .item) { box-shadow: var(--ombre-carte); }
+/* Les sections teintées (Bibliothèque, Réglages, Sauvegarde, Aide, Progrès) gardent leur couleur : en-tête teinté sur la carte, pas sur la moutarde */
+html:not(.sombre) .pli-bloc.carte > .pli-tete:not([style]) { background: color-mix(in srgb, var(--lis, var(--ocre)) 20%, var(--carte)); }
+html:not(.sombre) .cat-bloc .pli-bloc.carte > .pli-tete { background: color-mix(in srgb, var(--cat) 20%, var(--carte)); }
+/* R90 (1a) : « Aujourd'hui » dans une carte claire cernée ; « Ton programme » sur un panneau nettement plus soutenu */
+.zone-auj { background: var(--carte); border: 1.5px solid var(--trait); border-radius: var(--rayon); padding: 6px 8px 8px; box-shadow: var(--ombre-carte, none); }
+.zone-auj .zone-titre { margin: 2px 2px 6px; color: var(--texte); }
+html:not(.sombre) .prog-panneau { background: #E6D3A0; }
+html.sombre .prog-panneau { background: #2B261E; }
+.prog-section h2 { font-size: var(--t-l); }
+/* R92 : « ▶ Noter seulement » en blanc sur la couleur de l'activité, un ton plus clair que Commencer */
+.auj-btns[data-activite] button[data-act="aujNoter"], .barre-depart[data-activite] [data-act="demarrerNoter"] {
+  background: color-mix(in srgb, var(--b, var(--accent)) 80%, #fff); color: #fff; border: 1.5px solid var(--b, var(--accent)); }
+.barre-depart[data-activite] [data-act="demarrerNoter"] .suiv-titre { color: rgba(255,255,255,.92); }
+html.sombre .auj-btns[data-activite] button[data-act="aujNoter"], html.sombre .barre-depart[data-activite] [data-act="demarrerNoter"] { background: color-mix(in srgb, var(--b, var(--accent)) 70%, var(--carte)); color: #fff; }
+/* R93 : « Je suis à : » sur une ligne basse */
+.secteur-ici { padding-top: 6px; } .secteur-ici .si-ligne { margin: 0 0 6px; min-height: 0; gap: 8px; }
+.secteur-ici .si-ligne > span { font-size: var(--t-m); color: var(--texte-2); white-space: nowrap; }
+.secteur-ici select.si-choix { min-height: 34px; padding-top: 4px; padding-bottom: 4px; margin: 0; }
+/* R94 : « Passages de la séance » tout en bas */
+.noter-seul-outils + .mes-blocs { margin-top: 12px; }
+/* R97 : objectif compact (deux lignes) */
+.carte-objectif { align-items: stretch; gap: 6px; padding: 8px 12px; margin: 6px 0 10px; border-radius: 14px; }
+.carte-objectif .co-ico { width: 26px; height: 26px; } .carte-objectif .co-ico .ico-svg { width: 16px; height: 16px; }
+.carte-objectif .co-tete { justify-content: flex-start; text-align: left; } .carte-objectif .co-txt { flex: 1 1 auto; min-width: 0; flex-direction: row; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.carte-objectif .co-etiq { font-size: var(--t-s); } .carte-objectif .co-titre { font-size: var(--t-n); }
+.carte-objectif .co-modif { min-height: 32px; min-width: 36px; }
+.carte-objectif .co-jauge-ligne { display: block; }
+.carte-objectif .co-ligne2 { display: flex; align-items: center; gap: 10px; }
+.carte-objectif .co-jauge { height: 8px; } .carte-objectif .co-detail { font-size: var(--t-s); font-weight: 600; }
+.carte-objectif.vide { align-items: center; padding: 8px 12px; text-align: left; width: 100%; font: inherit; cursor: pointer; }
+.carte-objectif.vide .co-plus { flex: none; font-weight: 700; color: var(--accent); }
+/* H51 (piste A) : 4 tuiles qui sont les onglets */
+.pg-tuiles-onglets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
+.pg-to { --t: var(--voie); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 8px 8px 7px; border-radius: 12px; border: 1.5px solid var(--t); background: color-mix(in srgb, var(--t) 12%, var(--carte)); color: var(--texte); text-align: left; font: inherit; }
+.pg-to.pg-o-semaine { --t: #7A5BB5; } .pg-to.pg-o-corps { --t: var(--rouge, #D64541); } .pg-to.pg-o-historique { --t: #7E5612; }
+html.sombre .pg-to.pg-o-historique { --t: #C9963A; }
+.pg-to-titre { display: flex; align-items: center; gap: 4px; font-size: var(--t-xs); font-weight: 700; color: color-mix(in srgb, var(--t) 80%, var(--texte)); }
+.pg-to-titre .ico-svg { width: 14px; height: 14px; }
+.pg-to-val { font-size: var(--t-l); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.pg-to-sous { font-size: var(--t-xs); color: var(--texte-2); line-height: 1.2; }
+.pg-to.actif { background: var(--t); border-color: var(--t); color: #fff; box-shadow: 0 2px 0 color-mix(in srgb, var(--t) 60%, #000); }
+.pg-to.actif .pg-to-titre, .pg-to.actif .pg-to-sous { color: rgba(255,255,255,.92); }
+.pg-to.actif::after { content: ""; align-self: center; margin-top: 2px; border: 6px solid transparent; border-top-color: #fff; border-bottom: 0; opacity: .9; }
+/* R98 : le conseil se déplie sur place */
+.ligne-conseil-bloc { margin: 0 0 10px; } .ligne-conseil-bloc .ligne-conseil { margin: 0; width: 100%; }
+.ligne-conseil-bloc.ouvert .lc-txt { white-space: normal; overflow: visible; }
+.ligne-conseil .lc-fl { flex: none; color: var(--accent); }
+.lc-voir { display: block; margin: 4px 6px 0 auto; font-weight: 600; }
+/* H53 : cartes des salles plus soutenues, contour de la même couleur */
+.carte-salle { border: 1.5px solid color-mix(in srgb, currentColor 22%, transparent); }
+html:not(.sombre) .carte-salle .item-edit { background: rgba(0, 0, 0, .07); }
+/* Audit des contrastes (8.52) : ce qui passait sous les seuils (texte 4,5:1, symbole et texte gras 3:1) */
+.plan-panneau .ec-avenir :is(.duree, .petit) { color: var(--texte-2) !important; }
+.frise-seg.remplie .frise-lab { color: #1d2a2f; }
+.pastille-seance.etat-sautee { opacity: .7; }
+.auj-seance .auj-go, .carte-auj .auj-seance .auj-go { color: color-mix(in srgb, var(--a, var(--accent)) 70%, var(--texte)); }
+:is(.plan-panneau, .etape, .af-ligne) .case:not(.ok) { color: color-mix(in srgb, var(--texte) 60%, transparent); border-color: color-mix(in srgb, var(--texte) 40%, transparent); }
+.pg-to:not(.actif) .pg-to-titre { color: color-mix(in srgb, var(--t) 62%, var(--texte)); }
+html.sombre .pg-to:not(.actif) .pg-to-titre { color: color-mix(in srgb, var(--t) 45%, #fff); }
+html.sombre .pg-to.actif { background: color-mix(in srgb, var(--t) 62%, #000); border-color: color-mix(in srgb, var(--t) 62%, #000); }
+.auj-btns[data-activite] button[data-act="aujNoter"], .barre-depart[data-activite] [data-act="demarrerNoter"] { background: color-mix(in srgb, var(--b, var(--accent)) 76%, #fff); }  /* Q27 : un ton plus clair que la maquette */
+.barre-depart[data-activite] [data-act="demarrerNoter"] .suiv-titre { color: #fff; font-weight: 600; }

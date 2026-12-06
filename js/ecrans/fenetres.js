@@ -1,5 +1,5 @@
 // ecrans/fenetres.js — les fenêtres du bas. L'état de la fenêtre est ctx.state.modal (M) ; les champs « data-champ » l'écrivent à la frappe.
-import { h, si, choix, echelle, brut, ico, pictoProfil as dessinProfil, ligneChoix, forcerOuvert, info, liste, listeMulti, lier } from "../html.js";
+import { h, si, choix, echelle, brut, ico, pictoProfil as dessinProfil, ligneChoix, forcerOuvert, info, liste, listeMulti, lier, plisInterieurs } from "../html.js";
 import { COULEUR_ROUTINES, GENRES_ROUTINE, etiquetteNiveau, couleurCategorie, FAMILLES, NOMS_FAMILLES } from "./plus.js";
 import { ficheDe } from "../bibliotheque.js";
 import { INFOS } from "../infos.js";
@@ -507,7 +507,7 @@ export const actions = {
   mBasculeEtoile: ctx => { const m = M(ctx); m.etoile = m.etoile ? "" : ctx.aujourdhui(); ctx.rendre(); },
   etoileFenetre: (ctx, d) => { ctx.modifier("voie à essayer", doc => { const v = salleDe(doc, d.salle).voies.find(x => x.id === d.id); if (v.etoile) delete v.etoile; else v.etoile = ctx.aujourdhui(); }); ctx.rendre(); },
   mBascule: (ctx, d) => { const l = M(ctx).quoi, i = l.indexOf(d.k); i >= 0 ? l.splice(i, 1) : l.push(d.k); ctx.rendre(); },
-  mPlier: (ctx, d) => { M(ctx)[d.k] = !M(ctx)[d.k]; ctx.rendre(); },
+  mPlier: (ctx, d, el) => { const m = M(ctx); if (m[d.k]) for (const b of plisInterieurs(el)) { if (b.dataset.act === "mPlier") m[b.dataset.k] = false; else if (b.dataset.act === "plier") ctx.state.ouverts.delete(b.dataset.k); } m[d.k] = !m[d.k]; ctx.rendre(); },
   mChiffre: (ctx, d) => { M(ctx).chiffre = d.valeur; M(ctx)[d.champ || "cot"] = ""; ctx.rendre(); },
   mCot: (ctx, d) => { const c = d.champ || "cot"; M(ctx)[c] = d.valeur === M(ctx)[c] ? "" : d.valeur; if (!d.valeur) M(ctx).chiffre = ""; if (M(ctx).type === "selection" || M(ctx).type === "voie") M(ctx).section = ""; ctx.rendre(); },
   mProfil: (ctx, d) => { M(ctx).profil = d.valeur; M(ctx).section = ""; ctx.rendre(); },

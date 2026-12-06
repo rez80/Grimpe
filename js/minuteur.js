@@ -95,6 +95,7 @@ export function restaurer() {
 }
 const heureFinTotale = () => { const f = heureFin(); return f && f > Date.now() ? f : null; };
 export const actions = {
-  mnArreter: () => arreter(), mnPause: () => pauseReprise(), mnAjuster: (c, d) => ajuster(+d.sec), mnPasser: () => passer(),
+  // B23 (8.52) : arrêté ou passé avant la fin, l'écran se redessine (le bouton « Arrêter » de Noter seulement redevient « Repos »)
+  mnArreter: c => { arreter(); if (c && c.rendre) c.rendre(); }, mnPause: () => pauseReprise(), mnAjuster: (c, d) => ajuster(+d.sec), mnPasser: c => { passer(); if (!T && c && c.rendre) c.rendre(); },
   mnPlein: () => { const m = $("minuteur"); ouvrirPlein(!m.classList.contains("plein")); },
 };

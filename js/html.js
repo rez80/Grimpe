@@ -72,6 +72,10 @@ let replis = null;
 const lireReplis = () => { if (!replis) { try { replis = JSON.parse(localStorage.getItem(CLE_REPLIS) || "{}"); } catch { replis = {}; } } return replis; };
 export const ouvert = (cle, defaut = false) => { const r = lireReplis(); return cle in r ? r[cle] : defaut; };
 export function basculer(cle, defaut = false) { const r = lireReplis(); r[cle] = !ouvert(cle, defaut); try { localStorage.setItem(CLE_REPLIS, JSON.stringify(r)); } catch { /* ignore */ } }
+export function forcerFerme(cle) { const r = lireReplis(); r[cle] = false; try { localStorage.setItem(CLE_REPLIS, JSON.stringify(r)); } catch { /* ignore */ } }
+// R99 (8.52) : en repliant une section, ce qu'elle contient se replie aussi (on la retrouve fermée en la rouvrant).
+// Le contenu d'un pli est l'élément qui suit son bouton ; renvoie les boutons de pli qui y sont ouverts.
+export function plisInterieurs(bouton) { const c = bouton && bouton.nextElementSibling; return c ? [...c.querySelectorAll('[data-act="plier"], [data-act="replier"], [data-act="mPlier"]')] : []; }
 export function forcerOuvert(cle) { const r = lireReplis(); r[cle] = true; try { localStorage.setItem(CLE_REPLIS, JSON.stringify(r)); } catch { /* ignore */ } }
 // pli(clé, ouvert par défaut ?, titre, contenu (fonction), { resume, classe, toujours })  — « toujours » : ouvert de force (mode Ranger, recherche…)
 // R5 (8.40) : les sections de Progrès ont une icône dans une pastille de leur couleur

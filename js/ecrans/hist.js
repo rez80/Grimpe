@@ -18,16 +18,17 @@ const etatHist = ctx => { const s = ctx.state; if (s.hist) return s.hist;
 const E = ctx => ({ data: ctx.data, doc: ctx.doc, programme: ctx.programme, aujourdhui: ctx.aujourdhui() });
 const discs = (ctx, choisi) => choix("histDisc", ["Bloc", "Voie"], choisi, { classe: "compact hi-disc" });
 
-// --- R79 (8.50) : « Mon objectif », une grande carte en tête de Progrès (ancienne ligne N10 sous les tuiles) ---
+// --- R79 (8.50), compactée en R97 (8.52) : « Mon objectif » en tête de Progrès, sur deux lignes ---
 export function ligneObjectif(ctx) {
   const o = ctx.doc.objectif;
-  if (!o || !(o.texte || o.cot)) return h`<div class="carte-objectif vide ligne-objectif"><span class="co-ico">${ico("cible")}</span><span class="co-txt"><b>Fixer un objectif de saison</b><span class="petit">Une cotation à consolider d'ici une date : sa jauge s'affichera ici.</span></span><button class="principal" data-act="objectifOuvrir">+ Fixer</button></div>`;
+  if (!o || !(o.texte || o.cot)) return h`<button class="carte-objectif vide ligne-objectif" data-act="objectifOuvrir"><span class="co-ico">${ico("cible")}</span><span class="co-txt"><b>Fixer un objectif de saison</b></span><span class="co-plus">+ Fixer</span></button>`;
   const a = H.avancementObjectif(o, ctx.passages.ts, ctx.data, ctx.aujourdhui()), titre = o.texte || `${o.disc === "Bloc" ? "bloc" : "voie"} ${o.cot} consolidé`;
   const reste = o.date ? ecartJours(ctx.aujourdhui(), o.date) : null, nOk = a ? Math.round(a.taux * a.essais) : 0;
-  const detail = !a ? "" : a.atteint ? "atteint ✓" : a.essais ? `${nOk} réussi${nOk > 1 ? "s" : ""} sur ${a.essais} essai${a.essais > 1 ? "s" : ""} en ${o.cot} · cible ${pct(a.cible)}` : `pas encore d'essai en ${o.cot}`;
-  return h`<div class="carte-objectif ligne-objectif"><div class="co-tete"><span class="co-ico">${ico("cible")}</span><span class="co-txt"><span class="petit co-etiq">Mon objectif de saison</span><b class="co-titre">${titre}</b></span><button class="co-modif" data-act="objectifOuvrir" aria-label="Modifier l'objectif">✎</button></div>
+  const detail = !a ? "" : a.atteint ? "atteint ✓" : a.essais ? `${nOk}/${a.essais} en ${o.cot} · cible ${pct(a.cible)}` : `pas encore d'essai en ${o.cot}`;
+  const jours = reste !== null ? (reste >= 0 ? `${reste} j` : "échéance passée") : "";
+  return h`<div class="carte-objectif ligne-objectif"><div class="co-tete"><span class="co-ico">${ico("cible")}</span><span class="co-txt"><span class="co-etiq">Objectif</span> <b class="co-titre">${titre}</b></span><button class="co-modif" data-act="objectifOuvrir" aria-label="Modifier l'objectif">✎</button></div>
     ${si(a, () => h`<span class="co-jauge"><i style="width:${Math.min(100, a.essais ? 100 * a.taux / a.cible : 0)}%"></i></span>`)}
-    <p class="co-detail">${detail}${reste !== null ? (reste >= 0 ? ` · ${reste} jour${reste > 1 ? "s" : ""} (d'ici le ${jourMois(o.date)})` : ` · échéance passée (${jourMois(o.date)})`) : ""}</p></div>`;
+    <span class="co-detail">${detail}${jours ? ` · ${jours}` : ""}</span></div>`;
 }
 
 export function rendreHistorique(ctx) {

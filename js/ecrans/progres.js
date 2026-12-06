@@ -2,7 +2,7 @@
 import { h, si, lier, pli, info, ico, forcerOuvert, brut, ecranVide } from "../html.js";
 import { court, semaineDe, ecartJours, hm } from "../dates.js";
 import { etapesSeance, dureeSeance, etatSeance } from "../programme.js";
-import { dureeMinutes } from "../analyse.js";
+import { dureeMinutes, dateDe } from "../analyse.js";
 import { hexDe, salleDe, salleReference, cotSalleDe } from "../salles.js";
 import { rendreHistorique, ligneObjectif, actions as ACTIONS_HIST } from "./hist.js";
 
@@ -50,12 +50,7 @@ export function rendre(ctx) {
   const minPrevues = Math.round(semPrevues.reduce((t, x) => t + dureeSeance(x, etapesSeance(x, ctx.saisie(x.id)), data, doc.reglages), 0) / 60);
   const minFaites = Math.round(ctx.programme.filter(x => x.semaine === wNow && grimpe(x) && ctx.saisie(x.id).fin).reduce((t, x) => t + (dureeMinutes(ctx.saisie(x.id)) || 0), 0));
   const rapport = moy ? cur / moy : null, nbProj = B.voies.filter(v => v.essais > 0 && v.reussies === 0 && (v.voieId || v.couleur || v.nom)).length;
-  out = h`${out}${ligneObjectif(ctx)}<div class="tuiles-bord">
-    <button class="tuile-bord" data-act="pgOuvrir" data-cle="pg-niveau" style="--t:var(--voie)"><span class="tb-titre"><span class="tb-ico">${ico("progres")}</span>Niveau</span><span class="tb-val">${niv.every(([, n]) => !n) ? h`<b class="tb-pas-encore">pas encore</b><span class="petit tb-vide">il faut 5 essais d'une cote ›</span>` : ""}${niv.filter(([, n]) => n).map(([d, n]) => h`<span class="tb-niv"><span class="petit">${d}</span> <b>${n}</b>${n ? parSalle(d, n) : ""}${n && fleche(d) ? h` <span class="tb-up">${fleche(d)}</span>` : ""}</span>`)}</span></button>
-    <button class="tuile-bord" data-act="pgOuvrir" data-cle="pg-feux" style="--t:#2E9E6B"><span class="tb-titre"><span class="tb-ico">${ico("cible")}</span>Feux verts</span><span class="tb-val"><b class="tb-grand">${feuxOk}</b> <span class="petit">/ ${feuxP.length}</span></span><span class="jauge"><i style="width:${feuxP.length ? 100 * feuxOk / feuxP.length : 0}%"></i></span></button>
-    <button class="tuile-bord" data-act="pgOuvrir" data-cle="pg-charge" style="--t:#7A5BB5"><span class="tb-titre"><span class="tb-ico">${ico("repos")}</span>Escalade cette semaine</span><span class="tb-val"><b class="tb-grand">${hm(minFaites * 60)}</b> <span class="petit">sur ≈ ${hm(minPrevues * 60)}</span></span><span class="jauge"><i style="width:${minPrevues ? Math.min(100, 100 * minFaites / minPrevues) : 0}%"></i></span><span class="petit">${faitesSem}/${semPrevues.length} séance${semPrevues.length > 1 ? "s" : ""}</span></button>
-    <button class="tuile-bord" data-act="pgOuvrir" data-cle="pg-projets" style="--t:var(--rouge)"><span class="tb-titre"><span class="tb-ico">${ico("prise")}</span>Projets</span><span class="tb-val"><span class="tb-ko">✗</span> <b class="tb-grand">${nbProj}</b></span><span class="petit">pas encore réussis</span></button>
-  </div>`;
+  // H51 (8.52) : les tuiles sont posées plus bas, comme onglets (voir « tuilesOnglets »)
 
   // Le conseil : une carte, avec l'avancement vers le prochain cap et un accès direct ; la forme et la vigilance sur leur propre ligne
   const conseil = B.phrases.find(p => /^(cap|faible|aisance)/.test(p.cle)) || B.phrases[0], SECTION = { cap: "pg-feux", faible: "pg-travailler", aisance: "pg-niveau", niveau: "pg-niveau", semaine: "pg-charge" };
@@ -66,7 +61,11 @@ export function rendre(ctx) {
   const alerteForme = B.formeJour && B.formeJour.forme !== "vert" && soutenu ? `Forme ${B.formeJour.forme === "rouge" ? "basse" : "moyenne"} : passe l'autre sport soutenu de ${soutenu.jour.toLowerCase()} en facile, ou reporte-le.` : "";
   // R19 (8.41) : le conseil en une ligne, qui ouvre la section dont il parle ; la forme, la vigilance et la prochaine séance dure vont dans l'onglet Semaine
   const S = {};
-  out = h`${out}<button class="ligne-conseil" data-act="pgOuvrir" data-cle="${(conseil && SECTION[String(conseil.cle).replace(/-.*/, "")]) || "pg-travailler"}"><span class="lc-ico">${ico("ampoule")}</span><span class="lc-txt">${conseil ? conseil.texte : "Pas encore de conseil : grimpe, note deux ou trois voies, et reviens."}</span><span class="lc-go">›</span></button>`;
+  // R98 (8.52) : le conseil se déplie sur place (texte entier + « Voir dans … › ») au lieu d'ouvrir une section où il n'est pas écrit
+  const cleConseil = (conseil && SECTION[String(conseil.cle).replace(/-.*/, "")]) || "pg-travailler", conseilOuv = ctx.state.ouverts.has("pg-conseil");
+  const NOM_SECTION = { "pg-feux": "Feux verts", "pg-travailler": "À travailler", "pg-niveau": "Niveau consolidé", "pg-charge": "Charge par semaine" };
+  const ligneConseil = h`<div class="ligne-conseil-bloc ${conseilOuv ? "ouvert" : ""}"><button class="ligne-conseil" data-act="plier" data-k="pg-conseil" aria-expanded="${String(conseilOuv)}"><span class="lc-ico">${ico("ampoule")}</span><span class="lc-txt">${conseil ? conseil.texte : "Pas encore de conseil : grimpe, note deux ou trois voies, et reviens."}</span><span class="lc-fl" aria-hidden="true">${conseilOuv ? "▾" : "▸"}</span></button>
+    ${si(conseilOuv && conseil, () => h`<button class="lien lc-voir" data-act="pgOuvrir" data-cle="${cleConseil}">Voir dans ${NOM_SECTION[cleConseil] || "Progrès"} ›</button>`)}</div>`;
   S.forme = h`<div class="carte compacte ligne-forme forme-${B.formeJour ? B.formeJour.forme : "aucune"}"><div class="ligne-res"><span>Forme</span><b>${B.formeJour ? h`<span class="point ${B.formeJour.forme}"></span>${FORME[B.formeJour.forme]} <span class="petit">(${court(B.formeJour.date)})</span>` : h`<span class="petit">pas encore notée</span>`}</b></div>
     ${B.vigilance.filter(v => v.niveau !== "vert").map(v => h`<div class="vig ${v.niveau}">${v.texte}</div>`)}
     ${si(alerteForme, () => h`<p class="cc-forme">${alerteForme}</p>`)}
@@ -116,8 +115,16 @@ export function rendre(ctx) {
     : h`${S.niveau || ""}${S.feux || ""}${S.projets || ""}${S.meilleures || ""}`;
   // R40 (8.42) : de vrais onglets — une barre commune, l'onglet choisi s'ouvre sur un panneau encadré de sa couleur (Niveau bleu,
   // Semaine violet, Corps rouge), une icône chacun, un compteur quand il y a quelque chose à voir ; on glisse pour changer d'onglet
-  const badge = { corps: recente ? 1 : 0 };
-  out = h`${out}<div class="pg-onglets pg-o-${o}" role="tablist">${ONGLETS.map(([k, t, ic]) => h`<button role="tab" class="pg-onglet pg-o-${k} ${o === k ? "actif" : ""}" aria-selected="${o === k ? "true" : "false"}" data-act="pgOnglet" data-o="${k}">${ico(ic)}<span>${t}</span>${badge[k] ? h`<span class="pg-badge">${badge[k]}</span>` : ""}</button>`)}</div>
+  // H51 (8.52, piste A) : les 4 tuiles sont les onglets ; chacune montre son chiffre clé, la choisie est pleine et son détail suit
+  const moisH = new Date(ctx.aujourdhui() + "T12:00:00").toLocaleDateString("fr-BE", { month: "long" });
+  const faitesMois = ctx.programme.filter(x => (ctx.saisie(x.id).fin) && String(dateDe(x, doc)).slice(0, 7) === ctx.aujourdhui().slice(0, 7)).length;
+  const nivTxt = niv.filter(([, n]) => n).map(([d, n]) => `${d === "Bloc" ? "B" : "V"} ${n}`).join(" · ");
+  const T = { niveau: [nivTxt || "—", nivTxt ? `feux ${feuxOk}/${feuxP.length}` : "pas encore"],
+    semaine: [hm(minFaites * 60), `sur ${hm(minPrevues * 60)}`],
+    corps: [recente ? `${recente.max}/10` : "ok", recente ? recente.zone : "pas de douleur"],
+    historique: [String(faitesMois), `séance${faitesMois > 1 ? "s" : ""} en ${moisH}`] };
+  out = h`${ligneObjectif(ctx)}${out}<div class="pg-tuiles-onglets" role="tablist">${ONGLETS.map(([k, t, ic]) => h`<button role="tab" class="pg-to pg-o-${k} ${o === k ? "actif" : ""}" aria-selected="${o === k ? "true" : "false"}" data-act="pgOnglet" data-o="${k}"><span class="pg-to-titre">${ico(ic)} ${t}</span><b class="pg-to-val">${T[k][0]}</b><span class="pg-to-sous">${T[k][1]}</span></button>`)}</div>
+    ${ligneConseil}
     <div class="pg-panneau pg-o-${o}" role="tabpanel" data-glisser-onglets="1">${corps}</div>`;
   return { html: out, titre: h`<b>Progrès</b>` };
 }

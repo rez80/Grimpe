@@ -8,7 +8,7 @@ import { passages as passagesHist } from "./historique.js";
 import { construireExport } from "./export.js";
 import { creerSync, lireJeton, configValide } from "./sync.js";
 import { aujourdhui as dateDuJour, semaineDe, hm } from "./dates.js";
-import { $, h, brut, basculer, forcerOuvert, ico } from "./html.js";
+import { $, h, brut, basculer, forcerOuvert, forcerFerme, plisInterieurs, ico } from "./html.js";
 import { PALETTE } from "./salles.js";
 import { exercicesEffectifs } from "./bibliotheque.js";
 import * as minuteur from "./minuteur.js";
@@ -20,7 +20,7 @@ import * as mur from "./ecrans/mur.js";
 import * as fenetres from "./ecrans/fenetres.js";
 import { ecran as editeurEcran } from "./ecrans/editeur.js";
 
-export const APP_VERSION = "8.51";
+export const APP_VERSION = "8.52";
 const ECRANS = { seance, programme, progres, plus, salle: mur, editeur: editeurEcran };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
 const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", editeur: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
@@ -197,14 +197,14 @@ const ACTIONS = {
     if (o && o !== "programme" && o !== "seance" && o !== "aide" && ONGLET_DE[o]) { ouvrir(o); return; }     // R18 (8.41) : retour à l'écran d'origine (Progrès…)
     const s = ctx.seance(state.seanceId); if (s) state.semaineVue = s.semaine; ouvrir("programme"); },
   aideContexte: () => { state.filtre.aide = SECTION_AIDE[state.vue] || "principe"; state.filtre.aideRecherche = ""; forcerOuvert(`aide-${state.filtre.aide}`); ouvrir("aide"); },
-  replier: (c, d) => { basculer(d.cle, d.defaut === "1"); rendre(false);                             // blocs repliables : l'état est retenu
+  replier: (c, d, el) => { if (el && el.getAttribute("aria-expanded") === "true") fermerInterieurs(el); basculer(d.cle, d.defaut === "1"); rendre(false);                             // blocs repliables : l'état est retenu
     const t = document.querySelector(`#ecran [data-act=replier][data-cle="${CSS.escape(d.cle)}"]`);
     if (t && t.getAttribute("aria-expanded") === "true") montrer(t.closest(".pli-bloc, .secteur") || t); },
   menuEcran: () => { const ecran = ECRANS[state.vue] || plus;
     if (state.vue === "seance" && ctx.seance(state.seanceId)) return seance.actions.menu(ctx);
     const r = ecran.menuEcran ? ecran.menuEcran(ctx) : null;
     ctx.ouvrirModal({ type: "menuEcran", titre: (r && r.titre) || "Actions", items: (r && r.items) || [] }); },
-  plier: (c, d) => { state.ouverts.has(d.k) ? state.ouverts.delete(d.k) : state.ouverts.add(d.k); rendre(false); },
+  plier: (c, d, el) => { if (state.ouverts.has(d.k)) { fermerInterieurs(el); state.ouverts.delete(d.k); } else state.ouverts.add(d.k); rendre(false); },
   toastBouton: () => { const b = state.toast && state.toast.bouton; state.toast = null; rendreToast(); if (b) b.action(); rendre(false); },
   toastAnnuler: () => { if (state.toast && state.toast.annuler) state.toast.annuler(); state.toast = null; rendreToast(); rendre(false); },
   annuler: () => { const l = store.annulable; if (store.annuler()) ctx.toast(`Annulé : ${l}`); rendre(false); },
@@ -215,6 +215,8 @@ const ACTIONS = {
   majApp: () => { if (enregistrement && enregistrement.waiting) enregistrement.waiting.postMessage("mettre-a-jour"); else location.reload(); },
   ...minuteur.actions, ...seance.actions, ...programme.actions, ...progres.actions, ...plus.actions, ...mur.actions, ...fenetres.actions,
 };
+// R99 (8.52) : replier une section replie aussi tout ce qu'elle contient
+function fermerInterieurs(el) { for (const b of plisInterieurs(el)) { if (b.dataset.act === "plier") state.ouverts.delete(b.dataset.k); else if (b.dataset.act === "replier") forcerFerme(b.dataset.cle); else if (state.modal) state.modal[b.dataset.k] = false; } }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) { if (e.target.id === "fond-modal" && state.modal && !state.modal.bloquant) ctx.fermerModal(); return; }
   if (b.tagName === "INPUT" || b.tagName === "SELECT" || b.tagName === "TEXTAREA") return;
