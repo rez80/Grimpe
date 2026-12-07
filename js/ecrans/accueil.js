@@ -61,7 +61,8 @@ function rendreProfil(ctx) {
   const niv = pli("pf-niveau", true, "Niveau de départ", () => h`<div class="pf-corps">
       ${ligneF("Bloc", liste("Bloc", niveaux(ctx, "Bloc"), (p.niveaux || {}).Bloc || "", { act: "pfNiveau", vide: null }))}
       ${ligneF("Voie", liste("Voie", niveaux(ctx, "Voie"), (p.niveaux || {}).Voie || "", { act: "pfNiveau", vide: null }))}
-      <p class="petit aide-1">Ensuite, ton niveau consolidé (Progrès) prend le relais.</p></div>`, { resume: `bloc ${nivTxt("Bloc")} · voie ${nivTxt("Voie")}`, classe: "pf-sec" });
+      <p class="petit aide-1">${(() => { const c = (ctx.bilan && ctx.bilan.consolides) || {}, b = (c["Bloc-Vertical"] || {}).niveau, v = (c["Voie-Vertical"] || {}).niveau;      // 9.01 : le niveau que l'app connaît déjà
+        return b || v ? `Aujourd'hui (Progrès) : ${[b ? `bloc ${cotCourte(ctx.doc, ctx.data, "Bloc", b, { exact: true })}` : "", v ? `voie ${v}` : ""].filter(Boolean).join(" · ")}. Le niveau de départ ne sert qu'à l'assistant tant qu'il n'y a pas de niveau consolidé.` : "Ensuite, ton niveau consolidé (Progrès) prend le relais."; })()}</p></div>`, { resume: `bloc ${nivTxt("Bloc")} · voie ${nivTxt("Voie")}`, classe: "pf-sec" });
   const sem = pli("pf-semaine", true, "Semaine", () => h`<div class="pf-corps">
       <p class="petit">Les jours où tu peux grimper</p>${jours7("pfJour", p.jours || [], { k: "jours" })}
       <p class="petit">Voie avec un partenaire, ces jours-là</p>${jours7("pfJour", p.partenaire || [], { k: "partenaire" })}

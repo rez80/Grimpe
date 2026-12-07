@@ -1,5 +1,5 @@
 // ecrans/programme.js — le programme semaine par semaine, la semaine dépliée, les outils de semaine.
-import { texteCot, cotCourte } from "../objectif.js";
+import { texteCot, cotCourte, titreBloc } from "../objectif.js";
 import { h, si, classes, ico, pli, forcerOuvert, liste } from "../html.js";
 import { etatSeance, etapesSeance, dureeSeance, activiteAffichee, nomSeance, discipline, seanceARegler } from "../programme.js";
 import { semaineDe, dateSeance, ajouterJours, jourMois, court, hm, JOURS, nomJour, jourSemaine } from "../dates.js";
@@ -42,8 +42,8 @@ export function rendre(ctx) {
     if (etat === "en-cours" && state.arriveeProgramme) forcerOuvert(cleB);
     // R29 + R32 (8.42) : le titre sur une ligne ; dessous les semaines et l'objectif ; puis une jauge lisible « 6 / 24 séances »
     const titreB = etat === "en-cours"
-      ? h`<span class="bloc-l1"><span class="bloc-nom">${nomB}${construit ? ` · ${construit.titre}` : ""}</span><span class="tag-encours">en cours</span></span><span class="bloc-sous petit">${sous}</span><span class="bloc-jauge"><span class="jauge-bloc"><i style="width:${pct}%"></i></span><b>${faitesB} / ${semB.length} séances</b></span>`
-      : h`<span class="bloc-l1">${etat === "termine" ? h`<span class="bloc-point fait" aria-hidden="true">✓</span>` : h`<span class="bloc-point" aria-hidden="true"></span>`}<span class="bloc-nom">${nomB}${construit ? ` · ${construit.titre}` : ""}</span></span><span class="bloc-sous petit">${sous}</span>`;
+      ? h`<span class="bloc-l1"><span class="bloc-nom">${nomB}${construit ? ` · ${titreBloc(ctx, construit.titre)}` : ""}</span><span class="tag-encours">en cours</span></span><span class="bloc-sous petit">${sous}</span><span class="bloc-jauge"><span class="jauge-bloc"><i style="width:${pct}%"></i></span><b>${faitesB} / ${semB.length} séances</b></span>`
+      : h`<span class="bloc-l1">${etat === "termine" ? h`<span class="bloc-point fait" aria-hidden="true">✓</span>` : h`<span class="bloc-point" aria-hidden="true"></span>`}<span class="bloc-nom">${nomB}${construit ? ` · ${titreBloc(ctx, construit.titre)}` : ""}</span></span><span class="bloc-sous petit">${sous}</span>`;
     out = h`${out}${pli(cleB, etat === "en-cours", titreB, () => contenuBloc(ph, construit), { resume, classe: `carte bloc-prog bloc-${etat}` })}`;
   }
   out = h`${out}</div>`;
@@ -88,7 +88,7 @@ function carteBilanBloc(ctx, wNow) {
     const fin = dateSeance(debut, finBloc(b), "Dimanche"), F = feuxBloc(b, { programme: ctx.programme, doc, aujourdhui: fin, dateDebut: debut }).filter(f => !f.info);
     const S = ctx.programme.filter(s => s.bloc === b.id && !s.bonus), faites = S.filter(s => ctx.saisie(s.id).fin).length, disc = (b.plan && b.plan.objectif && b.plan.objectif.disc) || "Bloc";
     const avant = b.plan && b.plan.depart ? b.plan.depart[disc] : "", apres = (B.consolides[`${disc}-Vertical`] || {}).niveau || "—";
-    return h`<div class="carte carte-bilan-bloc"><div class="cc-tete">${ico("cible")}<b>${b.nom} · ${b.titre} : terminé</b></div>
+    return h`<div class="carte carte-bilan-bloc"><div class="cc-tete">${ico("cible")}<b>${b.nom} · ${titreBloc(ctx, b.titre)} : terminé</b></div>
       <div class="ligne-res"><span>Séances faites</span><b>${faites}/${S.length}</b></div>
       <div class="ligne-res"><span>Niveau consolidé en ${disc.toLowerCase()}</span><b>${avant || "—"} → ${apres}</b></div>
       ${F.map(f => h`<div class="ligne-res"><span>${texteCot(ctx, f.titre)}</span><b class="${f.ok ? "ok" : ""}">${f.ok ? "✓ atteint" : "pas encore"}</b></div>`)}
@@ -134,14 +134,6 @@ function programmeVide(ctx, auj, R, proch) {
   return { html, titre: h`<b>Programme</b>` };
 }
 
-// Le bloc 1 refait ensemble (modèle « Le 5 en bloc ») : proposé une fois, jusqu'à ce qu'il soit créé ou écarté
-const CLE_MODELE = "grimpe-modele-cinq-bloc-vu";
-function carteModele(ctx, wNow) {
-  let vu = false; try { vu = !!localStorage.getItem(CLE_MODELE); } catch { /* ignore */ }
-  if (true || vu || wNow > 8 || (ctx.doc.blocs || []).some(b => b.plan && b.plan.modele === "cinq-bloc")) return "";      // 8.60 (A31) : carte propre au programme de départ de Red, retirée ; le modèle reste dans l'assistant (Modèle ›)
-  return h`<div class="carte carte-modele"><b>Ton bloc 1 refait est prêt</b><p class="petit">« Le 5 en bloc » remplace les semaines 2 à 8. Les séances déjà faites restent.</p>
-    <div class="ed-rangee"><button data-act="assistantOuvrir" data-modele="cinq-bloc" data-recap="1">Voir</button><button data-act="modeleEcarter">Plus tard</button></div></div>`;
-}
 
 // La prochaine séance à faire : après aujourd'hui, pas encore commencée ni faite ni sautée (une séance faite en avance n'y est plus)
 export function prochaineSeance(ctx, auj) {
@@ -176,7 +168,6 @@ function elementsARegler(ctx, auj, wNow) {
   // 8.60 (Q60) : le programme d'avant n'est plus dans l'app ; tant que son fichier n'est pas importé, on le rappelle
   if (doc.programmeAImporter && !doc.programmeBase) items.push({ court: "programme à importer", html: h`<div class="carte carte-importer"><b>Ton programme de base est à importer</b><p class="petit">Il n'est plus dans l'app : sur ton PC, <code>grimpe.py app</code> fabrique <code>programme-${doc.programmeAImporter}.json</code>. Tes séances notées restent dans ton journal ; elles retrouvent leur place à l'import.</p>
     <div class="ed-rangee"><button class="principal" data-act="programmeImporterOuvrir">${ico("recevoir")} Importer</button><button data-act="programmeAImporterOublier">Je n'en ai plus besoin</button></div></div>` });
-  const mo = carteModele(ctx, wNow); if (mo) items.push({ court: "bloc refait", html: mo });
   carteBilanBloc(ctx, wNow).forEach(b => items.push({ court: "bilan du bloc", html: b }));
   const hier = seanceARegler(ctx.programme, doc, auj), hc = carteHier(ctx);
   if (hier && hc && String(hc).includes("carte hier")) items.push({ court: `${court(hier.date).slice(0, 3).toLowerCase()}. ${nomSeance(hier, ctx.saisie(hier.id)).toLowerCase()}`, html: hc });
@@ -187,7 +178,7 @@ function elementsARegler(ctx, auj, wNow) {
   const j = jourSemaine(auj), sansMesures = x => !(doc.mesures[x] && Object.keys(doc.mesures[x]).length), mes = [];
   if (j >= 5 && sansMesures(wNow)) mes.push(h`<button class="item" data-act="mesuresOuvrir" data-w="${wNow}"><span>Mesures de la semaine</span><span class="petit">week-end ›</span></button>`);
   if (j === 0 && wNow > 1 && sansMesures(wNow - 1)) mes.push(h`<button class="item" data-act="mesuresOuvrir" data-w="${wNow - 1}"><span>Mesures de la semaine ${wNow - 1}</span><span class="petit">si tu les as ›</span></button>`);
-  if (mes.length) items.push({ court: "mesures", html: h`<div class="carte"><b>Mesures</b><div class="liste">${mes}</div></div>` });
+  if (mes.length) items.push({ court: "mesures", html: h`<div class="carte"><div class="liste">${mes}</div></div>` });      // 9.01 : le titre est déjà sur la ligne
   return { items, urgent };
 }
 function ligneARegler(items) {
@@ -238,7 +229,7 @@ export function menuEcran(ctx) { const carte = !!document.querySelector("#ecran 
 // Options › « Modifier une semaine… » / « Modifier un bloc… » : choisir dans des listes, puis l'action
 const groupeDe = (ctx, w) => { const s = ctx.programme.find(x => x.semaine === w && x.bloc); return s ? s.bloc : ""; };
 const semainesDe = (ctx, g) => [...new Set(ctx.programme.map(s => s.semaine))].sort((a, b) => a - b).filter(w => groupeDe(ctx, w) === g);
-const nomGroupe = (ctx, g) => { const b = (ctx.doc.blocs || []).find(x => x.id === g); return b ? `${b.nom.replace(/^B(\d+)$/, "Bloc $1")}${b.titre ? ` · ${b.titre}` : ""}` : "Programme de départ"; };
+const nomGroupe = (ctx, g) => { const b = (ctx.doc.blocs || []).find(x => x.id === g); return b ? `${b.nom.replace(/^B(\d+)$/, "Bloc $1")}${b.titre ? ` · ${titreBloc(ctx, b.titre)}` : ""}` : "Programme de départ"; };
 function fenetreSemaine(ctx, M = ctx.state.modal) {
   const debut = ctx.doc.reglages.dateDebut || ctx.data.dateDebut, wNow = semaineDe(debut, ctx.aujourdhui()), ouverte = ctx.state.semaineVue;
   const groupes = [...new Set([...ctx.programme].sort((a, b) => a.semaine - b.semaine).map(s => groupeDe(ctx, s.semaine)))];
@@ -286,7 +277,6 @@ export const actions = {
   ouvrirSeance: (ctx, d) => ctx.ouvrir("seance", { seanceId: d.id, origine: ctx.state.vue === "seance" ? ctx.state.origine || "programme" : ctx.state.vue }),
   copieSemaineOuvrir: (ctx, d) => ctx.ouvrirModal({ type: "copieSemaine", w: +d.w, mode: "repeter", dest: +d.w + 1, n: 1 }),
   progres: ctx => ctx.ouvrir("progres"),
-  modeleEcarter: ctx => { try { localStorage.setItem(CLE_MODELE, "1"); } catch { /* ignore */ } ctx.rendre(); ctx.toast("Retrouve-le dans Options › + Nouveau bloc"); },
   blocRetirer: (ctx, d) => { const b = (ctx.doc.blocs || []).find(x => x.id === d.id); if (!b) return;
     ctx.modifier(`bloc ${b.nom} retiré`, x => { x.blocs = x.blocs.filter(y => y.id !== d.id); }); ctx.toast(`${b.nom} · ${b.titre} retiré : le programme d'avant revient`, () => ctx.agir("annuler")); },
   bilanBlocVu: (ctx, d) => { try { localStorage.setItem(`grimpe-bilan-bloc-${d.id}`, "1"); } catch { /* ignore */ } ctx.rendre(); },

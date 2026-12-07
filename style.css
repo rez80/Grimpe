@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "9.0"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "9.01"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -2178,3 +2178,7 @@ html:not(.sombre) .pg-to:not(.actif) .pg-to-sous { color: #3E4447 !important; }
 #ecran .mo-btns > button.principal, #ecran .mon-coach .mc-btns > button.principal { min-height: 40px !important; height: 40px !important; }
 #ecran .btn-ajout.gros[data-act=salleNouvelle] { min-height: 44px; height: 44px; }
 .pli-bloc.carte:has(> [data-cle="aide-demarrer"]) { --lis: var(--profil); }
+
+/* ===== 9.01 · audit : Mes objectifs tout en ocre foncé (en-tête du bloc en cours compris) ===== */
+#ecran .pli-bloc.carte.mo-bloc { --lis: #7E5612; } html.sombre #ecran .pli-bloc.carte.mo-bloc { --lis: #E3B45A; }
+#ecran .mo-bloc > .pli-tete[data-cle="pg-feux"] { --s: #7E5612; } html.sombre #ecran .mo-bloc > .pli-tete[data-cle="pg-feux"] { --s: #E3B45A; }

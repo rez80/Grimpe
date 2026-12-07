@@ -1,7 +1,7 @@
 // ecrans/assistant.js — « Construire un bloc » : 7 étapes, chargé seulement quand on l'ouvre.
 // Présentation de l'app : des lignes « Libellé ……… valeur › » ; un appui ouvre les choix dans un cadre, choisir le referme.
 // Les alertes sont des conseils : rien n'est jamais bloqué, « Suivant » reste toujours possible. C'est le grimpeur qui décide.
-import { texteCot, niveauEnSalle, echellesSalle } from "../objectif.js";
+import { texteCot, niveauEnSalle, echellesSalle, titreBloc } from "../objectif.js";
 import { h, si, liste, forcerOuvert, ico } from "../html.js";
 import { JOURS, semaineDe, dateSeance, jourMois, hm } from "../dates.js";
 import { programmeEffectif, etapesSeance, dureeSeance } from "../programme.js";
@@ -119,7 +119,7 @@ function etapeDepart(ctx, A, P, E) {
   for (let w = Math.max(1, Math.min(A.wNow, der)); w <= der; w++) quand.push([String(w), `Remplacer à partir de la semaine ${w} (${jourMois(dateSeance(debutProg, w, "Lundi"))})`]);
   quand.push(["apres", `Après le programme (semaine ${der + 1})`]);
   const valQuand = P.remplace ? `remplace dès la semaine ${P.debut}` : `après le programme (sem. ${P.debut})`;
-  const precedents = (ctx.doc.blocs || []).filter(b => b.plan && b.id !== P.id).map(b => [`suite:${b.id}`, `Partir de ${b.nom} · ${b.titre}`, "mêmes jours et exercices, niveaux à jour, objectif suivant s'il est atteint"]);
+  const precedents = (ctx.doc.blocs || []).filter(b => b.plan && b.id !== P.id).map(b => [`suite:${b.id}`, `Partir de ${b.nom} · ${titreBloc(ctx, b.titre)}`, "mêmes jours et exercices, niveaux à jour, objectif suivant s'il est atteint"]);
   const choixModeles = [...precedents, ...modelesDe(ctx).map(m => [`m:${m.id}`, m.nom, `modèle enregistré · ${resumeModele(m)}`]), ...MODELES.map(m => [m.id, m.titre, m.resume]), ["", "Partir de zéro", "tous les choix à faire"]], nomModele = (choixModeles.find(x => x[0] === (P.modele || "")) || [, "Partir de zéro"])[1];
   return h`${si(!A.edition, () => groupe("Point de départ du plan", ligne(A, "modele", "Modèle", nomModele, () => h`<div class="liste">${choixModeles.map(([id, t, r]) => h`<button class="item" data-act="asModele" data-id="${id}"><span><b>${t}</b><br><span class="petit">${r}</span></span><span>${(P.modele || "") === id ? "✓" : ""}</span></button>`)}</div>`)))}
     ${(() => { const src = !A.edition && String(P.modele || "").startsWith("suite:") && (ctx.doc.blocs || []).find(b => `suite:${b.id}` === P.modele);
@@ -277,7 +277,7 @@ function etapeRecap(ctx, A, P, E) {
   const lignes = []; for (let w = bloc.debut; w <= fin; w++) lignes.push({ w, a: mesure(avant, w), b: mesure(apres, w), ph: (bloc.seances.find(s => s.semaine === w) || {}).phase || "" });
   const compare = lignes.some(x => x.a.n > 0), cel = (a, b, f = x => x) => compare && a !== undefined ? h`${f(a)} → <b>${f(b)}</b>` : h`<b>${f(b)}</b>`;
   const secs = (P.secondaires || []).map(x => SECONDAIRES[x.type].titre(x.niveau));
-  return h`<div class="carte as-groupe"><h3 class="as-sous">${bloc.nom} · ${bloc.titre}</h3>
+  return h`<div class="carte as-groupe"><h3 class="as-sous">${bloc.nom} · ${titreBloc(ctx, bloc.titre)}</h3>
       <p class="petit">Semaines ${bloc.debut} → ${fin} · ${bloc.remplace ? "remplace ce qui était prévu (les séances commencées ou faites restent)" : "ajouté au programme"}</p>
       <p class="petit">Objectif ${P.objectif.disc.toLowerCase()} ${eq(ctx, P.objectif.disc, P.objectif.cot)}${secs.length ? ` · ${secs.join(" · ")}` : ""}${P.fil ? ` · fil rouge : ${FILS[P.fil].label.toLowerCase()}` : ""} · ${PROFILS[P.profil].label}</p>
       <p class="petit">${JOURS.filter(j => P.jours[j] && P.jours[j] !== "repos").map(j => `${j.slice(0, 3)}. ${ROLES[P.jours[j]].label.toLowerCase()}`).join(" · ")}</p></div>
@@ -307,7 +307,7 @@ export function ficheBloc(ctx, M = ctx.state.modal) {
     : h`<p class="petit">Aucune séance de salle.</p>`;
   const F = feuxBloc(b, { programme: ctx.programme, doc: ctx.doc, aujourdhui: ctx.aujourdhui(), dateDebut: debutProg }).filter(f => !f.info);
   const feux = F.length ? h`<ul class="fb-feux">${F.map(f => h`<li class="${f.ok ? "ok" : ""}"><span aria-hidden="true">${f.ok ? "✓" : "○"}</span> ${texteCot(ctx, f.titre)} <span class="petit">${f.criteres.map(c => `${c.val}${c.pct ? " %" : ""}/${c.cible}${c.pct ? " %" : ""}`).join(" · ")}</span></li>`)}</ul>` : h`<p class="petit">Pas de feu vert.</p>`;
-  return h`<h2>${b.nom.replace(/^B(\d+)$/, "Bloc $1")}${b.titre ? ` · ${b.titre}` : ""}</h2><p class="petit">Semaines ${b.debut} → ${fin}${wNow >= b.debut && wNow <= fin ? " · en cours" : wNow > fin ? " · terminé" : " · à venir"}</p>
+  return h`<h2>${b.nom.replace(/^B(\d+)$/, "Bloc $1")}${b.titre ? ` · ${titreBloc(ctx, b.titre)}` : ""}</h2><p class="petit">Semaines ${b.debut} → ${fin}${wNow >= b.debut && wNow <= fin ? " · en cours" : wNow > fin ? " · terminé" : " · à venir"}</p>
     ${encadreJalon(ctx, { blocId: b.id, lien: true })}${sec("Objectif", 1, objectif, "obj")}${sec("Disponibilités", 2, jours, "jours")}${sec("Phases", 3, phases, "phases")}${sec("Séances types", 4, seances, "seances")}${sec("Feux verts", 5, feux, "feux")}
     <div class="actions-colonne"><button class="contour" data-act="modeleEnregistrerOuvrir" data-id="${b.id}">${ico("copier")} Enregistrer comme modèle…</button><button class="gros contour danger" data-act="blocRetirer" data-id="${b.id}">Retirer ce bloc</button></div>
     <div class="actions"><button data-act="mFermer">Fermer</button></div>`;

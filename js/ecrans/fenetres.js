@@ -501,7 +501,12 @@ export const actions = {
   exoFait: ctx => { const nom = ctx.data.exercices[+M(ctx).k].nom, j = ctx.aujourdhui(), manuel = (((ctx.doc.exosSuivi || {})[nom] || {}).dates || []).includes(j);
     ctx.modifier(manuel ? "exercice : pas fait aujourd'hui" : "exercice fait", doc => manuel ? retirerJour(doc, nom, j) : faitAujourdhui(doc, nom, j)); ctx.rendre(); },
   progFichier: async (ctx, d, el) => { const f = el.files && el.files[0]; if (!f) return; const m = M(ctx);
-    try { m.prog = verifierProgramme(await lireFichier(f)); m.erreur = ""; } catch (e) { m.prog = null; m.erreur = e.message; } ctx.rendre(); },
+    // 9.0 : un fichier qui n'est pas un programme : dire lequel on a choisi et ce que c'est (sauvegarde, journal, salle…)
+    let obj = null;
+    try { obj = await lireFichier(f); m.prog = verifierProgramme(obj); m.erreur = ""; }
+    catch (e) { m.prog = null; const g = obj && obj.format, quoi = g === "grimpe-export" ? "une sauvegarde de l'app (elle se restaure dans Plus › Sauvegarde)" : g === "grimpe-echange" ? "un fichier échangé avec un coach (Plus › Recevoir un fichier)" : g === "grimpe-salle" ? "une salle (Plus › Recevoir un fichier)" : "";
+      m.erreur = `« ${f.name} » : ${quoi ? `c'est ${quoi}, pas un programme.` : e.message} Le programme est le fichier programme-AAAA-MM-JJ.json.`; }
+    el.value = ""; ctx.rendre(); },
   progImporterOk: ctx => { const m = M(ctx); if (!m.prog) return; const ancien = ctx.programme, avaitNotees = Object.keys(ctx.doc.seances || {}).some(k => !k.startsWith("a:")); let r = "";
     ctx.modifier("programme importé", d => { r = importerProgramme(d, m.prog, { ancienProgramme: ancien }); }); ctx.fermerModal();
     // 9.0 (V2) : les séances notées gardent tout de suite une copie de leur séance prévue (N15), sans attendre le prochain lancement

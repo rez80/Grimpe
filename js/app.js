@@ -29,7 +29,7 @@ import * as exercice from "./ecrans/exercice.js";
 import * as modeles from "./ecrans/modeles.js";
 import { ecran as editeurEcran } from "./ecrans/editeur.js";
 
-export const APP_VERSION = "9.0";
+export const APP_VERSION = "9.01";
 const ECRANS = { seance, programme, progres, plus, salle: mur, editeur: editeurEcran, accueil, profil: accueil, grimpeurs: coach, exercice };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
 const ONGLET_DE = { exercice: "plus", grimpeurs: "plus", profil: "plus", seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", editeur: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
@@ -78,6 +78,12 @@ const ctx = {
     preparerCarnet();
     const y = window.scrollY; state.modal = null; state.seanceId = seanceId; state.pile = []; state.salleId = null; state.semaineVue = Math.max(1, semaineDe(ctx.data.dateDebut, ctx.aujourdhui()));
     ouvrir(vue, seanceId ? { seanceId, origine: "programme" } : {}); if (garderDefilement) window.scrollTo(0, y); },
+  // 9.01 : « Tout effacer » efface tous les carnets du téléphone, la liste des grimpeurs et les modèles ; l'app repart du premier lancement
+  async toutEffacer() {
+    for (const c of annuaire.carnets) { try { await stockage.del(c.cle); await stockage.del(`${c.cle}-avant-restauration`); } catch (e) { console.error(e); } }
+    try { await stockage.del("carnets"); await stockage.del("avant-restauration"); } catch (e) { console.error(e); }
+    autres.clear(); store = await ouvrirStore(adaptateurCarnet(stockage, "doc"), { surErreur: surErreurStockage }); store.reinitialiser();
+    annuaire = lireAnnuaire(null, store.doc); preparerCarnet(); },
   // Q71 : la sauvegarde contient tous les carnets du téléphone
   async exportComplet() { const base = construireExport({ data: ctx.data, doc: store.doc, programme: ctx.programme, bilan: ctx.bilan });
     const liste = annuaire.carnets.filter(c => c.id !== annuaire.actif).map(c => ({ id: c.id, doc: autres.get(c.id) })).filter(x => x.doc);
@@ -276,7 +282,8 @@ const ACTIONS = {
   ...minuteur.actions, ...seance.actions, ...programme.actions, ...progres.actions, ...plus.actions, ...mur.actions, ...fenetres.actions, ...accueil.actions, ...coach.actions, ...echanges.actions, ...exercice.actions, ...modeles.actions,
 };
 // 8.70 (Q65) : « Fin de séance » pendant une séance de groupe clôt aussi celles des autres présents
-{ const bilan = ACTIONS.bilanOuvrir; ACTIONS.bilanOuvrir = async (c, d, el) => { if (coach.enGroupe(ctx)) await coach.actions.groupeFinir(ctx); return bilan(c, d, el); }; }
+{ const bilan = ACTIONS.bilanOuvrir; ACTIONS.bilanOuvrir = async (c, d, el) => { if (coach.enGroupe(ctx)) { const n = annuaire.groupe.presents.length;      // 9.01 : on demande avant de clore la séance de tous
+    if (n > 1 && !confirm(`Finir la séance de groupe pour les ${n} grimpeurs ? Chacun aura son bilan à faire dans son carnet.`)) return; await coach.actions.groupeFinir(ctx); } return bilan(c, d, el); }; }
 // R99 (8.52) : replier une section replie aussi tout ce qu'elle contient
 function fermerInterieurs(el) { for (const b of plisInterieurs(el)) { if (b.dataset.act === "plier") state.ouverts.delete(b.dataset.k); else if (b.dataset.act === "replier") forcerFerme(b.dataset.cle); else if (state.modal) state.modal[b.dataset.k] = false; } }
 document.addEventListener("click", e => {

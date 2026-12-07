@@ -92,7 +92,7 @@ export function rendre(ctx) {
   const blocC = B.bloc && (doc.blocs || []).find(x => x.id === B.bloc.id), J = jalonsDe(ctx), vu = jalonVu(ctx, J.L, J.cour);
   const aJ = J.cour && J.E2 ? (() => { try { return O.avancementJalon(J.cour, J.E2); } catch { return null; } })() : null;
   if (vu && J.cour && vu.n !== J.cour.n) S.objectifs = carteJalon(ctx, vu, J.L, J.E2);
-  else if (B.feux.length) S.objectifs = h`${pli("pg-feux", true, B.bloc ? `${B.bloc.nom}${B.bloc.titre ? " · " + B.bloc.titre : ""}` : "Feux verts", () => h`
+  else if (B.feux.length) S.objectifs = h`${pli("pg-feux", true, B.bloc ? `${B.bloc.nom}${B.bloc.titre ? " · " + O.titreBloc(ctx, B.bloc.titre) : ""}` : "Feux verts", () => h`
       ${si(J.cour, () => h`<p class="petit mo-sous">${J.cour ? `Jalon ${J.cour.n} sur ${J.L.length}` : ""}${aJ ? ` · ${aJ.etat}` : ""}${J.cour ? ` · fin le ${court(J.cour.fin)}` : ""}</p>`)}
       ${info("feux")}${parRole()}
       ${si(blocC, () => h`<div class="mo-btns"><button class="contour" data-act="ficheBlocOuvrir" data-id="${blocC.id}">Fiche du bloc ›</button><button class="contour" data-act="assistantOuvrir" data-bloc="${blocC.id}" data-etape="1">✎ Modifier l'objectif</button></div>`)}`,

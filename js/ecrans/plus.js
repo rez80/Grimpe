@@ -75,7 +75,7 @@ function biblio(ctx) {
   return { titre: h`<b>Bibliothèque</b>`, html: h`<div class="barre-fixe"><div class="recherche-ligne"><input type="search" class="recherche" placeholder="Rechercher un exercice, une routine…" value="${r}" data-frappe="biblioRecherche" aria-label="Rechercher"><button class="btn-plus" data-act="exoNouveau" aria-label="Nouvel exercice" title="Nouvel exercice">+</button></div>
     <div class="barre-filtres filtres-biblio">${liste("niveau-exo", ["Débutant", "Intermédiaire", "Avancé"].map(n => [n, `${n} (${compte(n)})`]), niv, { act: "niveauExoListe", vide: `Tous niveaux (${compte("")})` })}
       ${liste("discipline-exo", FILTRES_DISCIPLINE.map(f => [f, `${f} (${compteD(f)})`]), disc, { act: "disciplineExoListe", vide: `Disciplines (${compteD("")})` })}
-      <div class="segment segment-filtre">${[["", "Tout"], ["semaine", "Semaine"], ["favoris", "★"]].map(([v, l]) => h`<button data-act="afficherExoSeg" data-valeur="${v}" class="${aff === v ? "choisi" : ""}">${l}</button>`)}</div></div>
+      <div class="segment segment-filtre">${[["semaine", "Semaine"], ["favoris", "★"]].map(([v, l]) => h`<button data-act="afficherExoSeg" data-valeur="${v}" class="${aff === v ? "choisi" : ""}">${l}</button>`)}</div></div>
     ${filtreSuivi(ctx)}</div>${sectionBiblio(ctx)}
     <div id="biblio-liste">${listeBiblio(ctx, r)}</div>` };
 }
@@ -193,7 +193,7 @@ function reglages(ctx) {
       <label class="champ">Minuteur natif de l'iPhone via un Raccourci <span class="petit">(facultatif)</span></label><input type="text" value="${r.raccourciRepos || ""}" placeholder="Nom du raccourci, ex. Repos" data-act="reglageRaccourci">
       <p class="petit">Crée dans Raccourcis un raccourci nommé ainsi : « Obtenir les nombres dans l'entrée » → « Démarrer le minuteur » (secondes). Un bouton « iPhone » (cloche) apparaît à côté du repos ; il sonne même écran verrouillé, mais quitte l'app une seconde.</p>`, { classe: "carte", resume: r.son ? "sons" : "sans son" })}
     ${pli("reg-coach", false, "Mode coach", () => h`<div class="ligne-reg"><span>Mode coach<br><span class="petit">plusieurs grimpeurs, séance de groupe ; tout reste sur ce téléphone</span></span><button class="bascule ${ctx.coach ? "on" : ""}" data-act="modeCoach" aria-label="Mode coach"></button></div>`, { classe: "carte", resume: ctx.coach ? `activé · ${ctx.annuaire.carnets.length} grimpeur${ctx.annuaire.carnets.length > 1 ? "s" : ""}` : "" })}
-    ${pli("reg-programme", false, "Programme", () => h`<div class="ligne-reg"><span>Date de début<br><span class="petit">un lundi · ${data.dateDebut} dans Programme.xlsx</span></span><input type="date" value="${r.dateDebut || data.dateDebut}" data-act="reglageDate"></div>`, { classe: "carte", resume: court(r.dateDebut || data.dateDebut) })}` };
+    ${pli("reg-programme", false, "Programme", () => h`<div class="ligne-reg"><span>Date de début<br><span class="petit">un lundi · celle du programme importé ; à changer seulement si tu le commences plus tard</span></span><input type="date" value="${r.dateDebut || data.dateDebut}" data-act="reglageDate"></div>`, { classe: "carte", resume: court(r.dateDebut || data.dateDebut) })}` };
 }
 
 function textesAide(ctx) {
@@ -329,7 +329,7 @@ export const actions = {
   collerOuvrir: ctx => ctx.ouvrirModal({ type: "coller", texte: "" }),
   importFichier: async (ctx, d, el) => { const f = el.files && el.files[0]; if (!f) return;
     try { const obj = await lireFichier(f), v = verifierImport(obj, ctx.data); ctx.ouvrirModal({ type: "import", ...v, source: "fichier" }); } catch (e) { alert(e.message); } el.value = ""; },
-  reinitTout: ctx => { if (!confirm("Effacer TOUTES les données de l'app sur ce téléphone ?") || !confirm("Vraiment ? As-tu une sauvegarde ?")) return; ctx.store.reinitialiser(); ctx.state.seanceId = null; ctx.state.accueil = null; ctx.ouvrir("accueil"); },      // 8.60 : une app vidée repart du premier lancement
+  reinitTout: async ctx => { if (!confirm("Effacer TOUTES les données de l'app sur ce téléphone ?") || !confirm("Vraiment ? As-tu une sauvegarde ?")) return; await ctx.toutEffacer(); ctx.state.seanceId = null; ctx.state.accueil = null; ctx.ouvrir("accueil"); },      // 8.60 : une app vidée repart du premier lancement
   // Ces champs s'enregistrent à chaque frappe et ne redessinent jamais l'écran (sinon le champ suivant disparaît sous le doigt)
   syncChamp: (ctx, d, el) => { ctx.modifier("réglage sync", x => { x.reglages.sync = { ...(x.reglages.sync || {}), [d.cle]: el.value.trim() }; }, { annulable: false }); },
   syncJeton: (ctx, d, el) => { ecrireJeton(el.value.replace(/\s+/g, "")); },
@@ -343,7 +343,7 @@ export const actions = {
   niveauExoListe: (ctx, d, el) => { ctx.state.filtre.niveauExo = el.value; ctx.rendre(); },
   disciplineExoListe: (ctx, d, el) => { ctx.state.filtre.disciplineExo = el.value; ctx.rendre(); },
   suiviExoSeg: (ctx, d) => { ctx.state.filtre.suiviExo = ctx.state.filtre.suiviExo === d.valeur ? "" : d.valeur; ctx.rendre(); },
-  afficherExoSeg: (ctx, d) => { ctx.state.filtre.afficherExo = d.valeur || ""; ctx.rendre(); },
+  afficherExoSeg: (ctx, d) => { ctx.state.filtre.afficherExo = ctx.state.filtre.afficherExo === d.valeur ? "" : d.valeur || ""; ctx.rendre(); },      // 9.01 : pas de « Tout » ; un second appui éteint
   afficherExo: (ctx, d, el) => { ctx.state.filtre.afficherExo = el ? el.value : ""; ctx.rendre(); },
   ficheRoutine: (ctx, d) => ctx.ouvrirModal({ type: "ficheRoutine", nom: d.nom, precedent: ctx.state.modal }),
   biblioRecherche: (ctx, d, el) => { ctx.state.filtre.biblio = el.value; const z = document.getElementById("biblio-liste"); if (z) z.innerHTML = String(listeBiblio(ctx, el.value)); },

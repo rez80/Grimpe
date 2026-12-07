@@ -2,6 +2,17 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 9.01 — audit complet : bugs, consignes, harmonie
+Audit : chaque bouton de chaque écran (698 appuis, fenêtres comprises), tous les écrans avec une vraie sauvegarde en clair et en sombre, relecture du code et des règles de style.
+- **Importer un programme** : un fichier qui n'en est pas un est nommé, avec ce qu'il est (« c'est une sauvegarde de l'app… »).
+- **Tout effacer**, en mode coach : efface tous les carnets, la liste des grimpeurs et les modèles ; l'app repart du premier lancement.
+- **Séance de groupe** : « Fin de séance » demande d'abord « Finir la séance de groupe pour les n grimpeurs ? ».
+- **Titres des blocs dans l'échelle de la salle** (« Le 6A+ en bloc » → « Le 5 en bloc » à Verviers, « Bloc 6B » → « Bloc 6 ») : Programme, Mes objectifs, fiche du bloc, assistant.
+- **Mes objectifs** : l'en-tête du bloc en cours en ocre, comme sa carte.
+- **Bibliothèque** : plus de puce « Tout » (Semaine · ★ ; un second appui éteint).
+- **À régler › Mesures** : plus de titre en double. **Réglages › Programme** : aide sans Programme.xlsx. **Profil** : le niveau consolidé connu est rappelé sous le niveau de départ.
+- Code mort retiré (carte « bloc refait »). Nouvel outil d'audit : `tests/navigateur/audit/boutons.py` (`--profond` : aussi les boutons des fenêtres).
+
 ## 9.0 — l'app pour tous : grimpeur seul, grimpeur et coach, coach
 La 9.0 termine le chantier « Journal et entraîneur » (8.56 à 8.90) : le journal appartient au grimpeur, le programme est facultatif, un coach suit plusieurs grimpeurs, et tout s'échange par fichiers, sans compte ni serveur.
 - **Vérifiée avec une vraie sauvegarde** (document 8, 21 séances, 217 passages) : conversion, programme réimporté, niveaux et feux verts identiques à l'ancienne version.

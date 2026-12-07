@@ -129,6 +129,13 @@ export function grandDepuisAncien(o) {
 // N19 (8.56) : un texte de feu vert ou de jalon dans les cotations de la salle de référence (« Bloc 6A+ consolidé » → « Bloc 5 consolidé » à Verviers)
 export function texteCotSalle(doc, data, t) { return texteEnSalle(doc, data, t, { court: true }); }
 export const texteCot = (ctx, t) => texteCotSalle(ctx.doc, ctx.data, t);
+// 9.01 : le titre d'un bloc (« Le 6A+ en bloc », « Bloc 6B ») dans l'échelle de la salle de référence, comme le reste de l'écran
+export function titreEnSalle(doc, data, t) {
+  const s = String(t ?? "").replace(/\b([2-9](?:[ABC]\+?|\+)?) en bloc\b/g, (m, cot) => `${cotCourte(doc, data, "Bloc", cot)} en bloc`)
+    .replace(/\b([3-9][abc]\+?) en voie\b/g, (m, cot) => `${cotCourte(doc, data, "Voie", cot)} en voie`);
+  return texteCotSalle(doc, data, s);
+}
+export const titreBloc = (ctx, t) => titreEnSalle(ctx.doc, ctx.data, t);
 // N19 (8.56) : « Bloc niveau 6A » d'un plan, écrit dans la salle de référence (« Bloc 5 · ≈ 6A+ ») — pour la fiche du bloc
 export const niveauEnSalle = (doc, data, t) => texteEnSalle(doc, data, t);
 // 8.57 (H55, « harmonise tout ») : une cotation de l'app, partout dans l'échelle de la salle de référence de sa discipline.
