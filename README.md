@@ -1,4 +1,4 @@
-# Grimpe 9.0 — l'app d'escalade
+# Grimpe 9.01 — l'app d'escalade
 
 Grimpe est une app pour iPhone (elle marche aussi sur Android et sur ordinateur) qui accompagne l'escalade en salle :
 - **un grimpeur seul** y note ses séances et ses passages, suit sa progression (niveau consolidé, objectifs, historique) et peut se construire des blocs d'entraînement de 8 semaines avec un assistant ;
@@ -337,7 +337,7 @@ js/
   html.js       gabarit qui échappe tout ; blocs repliables mémorisés ; listes déroulantes ; ligne de choix
   ecrans/       seance  programme  progres  hist (onglet Historique)  plus  mur  editeur  fenetres  accueil (premier lancement, profil)  coach (Mes grimpeurs, groupe)  echanges (envoyer, recevoir, mot du coach)  exercice (assistant Nouvel exercice)  modeles (modèles de bloc)  assistant (chargé à la demande)
 outil/grimpe.py
-tests/          *.test.js (node --test) ; navigateur/smoke.py, seance.py, mise_a_jour.py, coach.py, echange.py, exercice.py ; navigateur/audit/ (contrôle des écrans, année fictive)
+tests/          *.test.js (node --test) ; navigateur/smoke.py, seance.py, mise_a_jour.py, coach.py, echange.py, exercice.py ; navigateur/audit/ (contrôle des écrans, année fictive, boutons.py : appuie sur chaque bouton)
 ```
 
 **Le document** (un « carnet » par grimpeur, stocké sur le téléphone, et exporté tel quel) :
