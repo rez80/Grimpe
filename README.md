@@ -1,11 +1,11 @@
-# Grimpe 8.55 — l'app d'escalade
+# Grimpe 9.0 — l'app d'escalade
 
-Une app pour iPhone qui suit un programme d'entraînement à l'escalade (voie, bloc, maison, course) :
-- **Programme.xlsx** sur le PC décrit le programme ;
-- **l'app** sert pendant les séances et garde la mémoire des salles et des voies ;
-- **un outil Python** produit le rapport **Suivi.xlsx**.
+Grimpe est une app pour iPhone (elle marche aussi sur Android et sur ordinateur) qui accompagne l'escalade en salle :
+- **un grimpeur seul** y note ses séances et ses passages, suit sa progression (niveau consolidé, objectifs, historique) et peut se construire des blocs d'entraînement de 8 semaines avec un assistant ;
+- **un grimpeur et son coach** s'échangent des fichiers : le journal d'un côté, le programme et les mots du coach de l'autre ;
+- **un coach** suit plusieurs grimpeurs sur son téléphone, note pour eux pendant une séance de groupe et prépare leurs programmes.
 
-L'app est une page web installée sur l'écran d'accueil (PWA). Elle est écrite en HTML, CSS et JavaScript, sans dépendance. Elle fonctionne hors ligne, et toutes les données restent sur le téléphone, sauf si tu actives la sauvegarde GitHub.
+Pas de compte, pas de serveur : l'app est une page web installée sur l'écran d'accueil (PWA), en HTML, CSS et JavaScript, sans dépendance. Elle fonctionne hors ligne, et toutes les données restent sur le téléphone (sauvegarde par fichier, ou dans un dépôt GitHub si tu l'actives). Sur le PC, un outil Python (facultatif) lit **Programme.xlsx** pour fabriquer un programme et produit le rapport **Suivi.xlsx**.
 
 ---
 
@@ -13,26 +13,33 @@ L'app est une page web installée sur l'écran d'accueil (PWA). Elle est écrite
 
 L'historique des versions est dans **CHANGEMENTS.md**. Ce guide décrit l'app telle qu'elle est aujourd'hui.
 
+### Démarrer
+
+- **Premier lancement** : quatre petits écrans — ton prénom (ou « Restaurer une sauvegarde » si tu changes de téléphone), ta salle (nom, bloc ou voie, échelle officielle ou propre à la salle), ton niveau en bloc et en voie (« je ne sais pas » est permis) et les jours où tu peux grimper (avec partenaire ou non), puis ce que tu veux faire : **construire un bloc**, **noter seulement** tes séances, ou **importer un programme**. « Passer » est possible à chaque étape ; tout se change ensuite dans le profil.
+- **Profil** (Plus › première tuile, aubergine) : moi, mon niveau, ma semaine, mes salles, prudence. L'assistant « Construire un bloc » part de ces réponses (jours, partenaire, durée, niveau de départ).
+- **Sans programme**, l'onglet Programme propose : Noter une séance, Construire un bloc, Importer un programme, et montre tes dernières séances.
+- **Importer un programme** (Programme › Options › Importer un programme…) : un fichier `programme-AAAA-MM-JJ.json` fabriqué par `grimpe.py app` (ou envoyé par un coach). Si c'est le programme que tu suivais déjà, tes séances notées reprennent leur place ; sinon, c'est un nouveau programme et ton journal est gardé. Une ancienne sauvegarde dont le programme n'est pas encore importé le rappelle dans « À régler ».
+
 ### Les onglets
 
 En bas : **Programme · Salles · Progrès · Plus**.
 - Une séance s'ouvre depuis la carte « Aujourd'hui » du Programme. Le premier jour où elle est prévue, elle s'ouvre toute seule à la première ouverture ; une séance en cours s'ouvre toujours directement.
 - Pendant une séance, une **bande « En cours »** de la couleur de l'activité reste au-dessus des onglets sur tous les écrans (« ▶ Bloc · 3/7 · 42 min », avec le repos ou le chrono qui tourne). Un appui ramène à la séance.
-- **Plus** regroupe le reste en quatre tuiles : Bibliothèque, Sauvegarde · calendrier, Réglages, Aide. Le numéro de version est tout en bas ; le détail (date du programme, version du document) est dans Aide › Données.
+- **Plus** regroupe le reste en tuiles, deux par ligne : (coach : Mes grimpeurs), Profil, Bibliothèque, Sauvegarde · calendrier, Recevoir un fichier, Grimpe libre, Réglages, Aide. Le numéro de version est tout en bas ; le détail (date du programme, version du document) est dans Aide › Données.
 
 ### Programme
 
 - **En haut, « Aujourd'hui · date »** :
-  - **« ⚠ N à régler »**, une ligne qui réunit tout ce qui attend une réponse : la séance d'hier, les séances sans nouvelles, « À préciser » (séance « Noter seulement » à compléter), la sauvegarde, le bloc refait, le bilan de fin de bloc, les mesures du week-end. Un appui ouvre une fenêtre : une ligne par élément, qui se déplie sur sa carte et ses boutons. Si tu n'as jamais sauvegardé, ou plus depuis 7 jours, la sauvegarde reste sur la page, en une ligne avec son bouton « Sauvegarder » (✕ pour plus tard) ;
+  - **« ⚠ N à régler »**, une ligne qui réunit tout ce qui attend une réponse : la séance d'hier, les séances sans nouvelles, « À préciser » (séance « Noter seulement » à compléter), la sauvegarde, le programme à importer, le bilan de fin de bloc, les mesures du week-end. Un appui ouvre une fenêtre : une ligne par élément, qui se déplie sur sa carte et ses boutons. Si tu n'as jamais sauvegardé, ou plus depuis 7 jours, la sauvegarde reste sur la page, en une ligne avec son bouton « Sauvegarder » (✕ pour plus tard) ;
   - **la carte du jour** : la ou les séances du jour, teintées de la couleur de leur activité, avec « Commencer » et « Noter seulement » tant qu'elles ne sont pas commencées ; dessous, « Ensuite : » la prochaine séance.
 - **« Ton programme »**, sous un titre et sur un panneau beige : les blocs d'entraînement (B1, B2…). Le bloc en cours est une carte ocre (« en cours », une jauge « 6 / 24 séances » en violet foncé), toujours ouverte en arrivant. Un bloc terminé (✓, ses feux verts) ou à venir (« dès le… », pointillés) tient sur une ligne.
 - **Dans un bloc, une ligne de temps** : ✓ semaine passée (atténuée, avec son résultat, et « ? 2 » s'il reste des séances sans nouvelles), ● semaine en cours (dépliée), ○ semaine à venir (sa date). L'étiquette de chaque semaine prend la couleur de sa phase (Base bleu, Construction ocre, Respiration vert, Réalisation rouge, Décharge gris). Dans le bloc en cours, dès deux semaines passées, elles se replient en une ligne « ✓ Semaines 1 à 5 · 10/12 » (avec « ? 2 » s'il le faut) ; un appui les déplie.
 - **Une semaine dépliée** : son bilan et la bande des jours. Sous chaque séance : sa durée (réelle si faite), le résultat (réussis/total), « bonus » ou « déplacée ». Un appui ouvre la séance, un appui long son menu. La semaine en cours est teintée, le jour du jour encadré.
 - **Le menu d'une séance** (appui long sur sa pastille) : bilan, modifier le plan, déplacer, copier vers une autre date, marquer sautée, effacer les saisies, supprimer une séance que tu as créée ou copiée.
-- **Options du Programme** : « + Séance » et « + Nouveau bloc (assistant) » (8.49 : le reste a trouvé sa place sur la page).
-- **Options › Modifier une semaine…** (8.50) : Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter (on peut y choisir une autre semaine). **Options › Modifier un bloc…** : la fiche du bloc, l'assistant, retirer le bloc.
-- **Options, le lieu central des modifications** (8.50) : chaque écran y rassemble ce qui s'ajoute ou se modifie (Programme, Mur, Salles, Bibliothèque, Grimpe libre, Progrès) ; les ✎ restent sur chaque élément comme raccourcis.
-- **Fiche du bloc** (8.49 ; un bouton sous la jauge depuis la 8.50), en tête d'un bloc construit : tout ce qui a été saisi dans l'assistant (objectif, disponibilités, phases, séances types de la semaine, feux verts et leur avancement) ; « ✎ » sur chaque section rouvre l'assistant à la bonne étape ; « Retirer ce bloc » en bas.
+- **Options du Programme** : « + Séance », « Importer un programme… » et « + Nouveau bloc (assistant) ».
+- **Options › Modifier une semaine…** : Mesures, Faire une pause de 1 à 4 semaines, Copier · répéter (on peut y choisir une autre semaine). **Options › Modifier un bloc…** : la fiche du bloc, l'assistant, retirer le bloc.
+- **Options, le lieu central des modifications** : chaque écran y rassemble ce qui s'ajoute ou se modifie (Programme, Mur, Salles, Bibliothèque, Grimpe libre, Progrès) ; les ✎ restent sur chaque élément comme raccourcis.
+- **Fiche du bloc** (un bouton sous la jauge, en tête d'un bloc construit) : tout ce qui a été saisi dans l'assistant (objectif, disponibilités, phases, séances types de la semaine, feux verts et leur avancement) ; « ✎ » sur chaque section rouvre l'assistant à la bonne étape ; « Retirer ce bloc » en bas.
 - **Repères d'état**, les mêmes partout : ✓ faite, ✗ sautée, ● en cours ou aujourd'hui, ? passée sans nouvelles.
 
 ### Construire un bloc (assistant)
@@ -46,6 +53,8 @@ Programme › Options › « + Nouveau bloc (assistant) », en 7 étapes : Dépa
 - Les alertes (objectif à plus d'un cran, séance dure trop proche, charge qui monte trop vite, pas de décharge…) sont des **conseils** : « Suivant » et « Créer » restent toujours possibles. Le profil Débutant / Intermédiaire / Avancé ne change que les valeurs proposées.
 
 Le bloc remplace les semaines choisies (les séances commencées ou faites restent) ou s'ajoute après le programme. Le guide complet est dans Aide › Construire un bloc.
+
+- **Modèles de bloc** : fiche d'un bloc construit › « Enregistrer comme modèle… » (objectif fixe, ou relatif au niveau du grimpeur : « son niveau + n crans », les secondaires suivent). L'assistant « Construire un bloc » les propose au point de départ ; les jours, le départ et les cotations viennent du profil et de la salle du grimpeur. Bibliothèque › « Modèles de bloc » : renommer, retirer. Les modèles valent pour tous les grimpeurs du téléphone et sont dans la sauvegarde. « Premier bloc (débutant) » est l'exemple de l'app (son niveau + 2 crans en bloc).
 
 ### La séance
 
@@ -68,15 +77,15 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 
 **Noter seulement**
 - Pour une séance accompagnée : **noter vite pendant, compléter après**. Pas de frise ni de minuteur ; le temps de la séance et le nombre de passages en grand.
-- **▶ Noter seulement** lance le temps de la séance, comme Commencer (8.51 : même symbole, couleur plus proche). **Repos** (8.51), entre le temps et les passages : un appui lance le repos réglé dans Réglages › Repos (Bloc 3 min, Voie 5 min par défaut), un second l'arrête, un appui long choisit la durée dans une liste (1 à 20 min, puis 25, 30, 45, 60).
-- **Je suis à :** (une ligne basse depuis la 8.52) le secteur où tu es (retenu par salle sur ce téléphone) : ses tuiles s'affichent directement, de la plus facile à la plus dure.
+- **▶ Noter seulement** lance le temps de la séance, comme Commencer (même symbole, couleur plus proche). **Repos**, entre le temps et les passages : un appui lance le repos réglé dans Réglages › Repos (Bloc 3 min, Voie 5 min par défaut), un second l'arrête, un appui long choisit la durée dans une liste (1 à 20 min, puis 25, 30, 45, 60).
+- **Je suis à :** (une ligne basse le secteur où tu es (retenu par salle sur ce téléphone) : ses tuiles s'affichent directement, de la plus facile à la plus dure.
 - **Une tuile se note sur place** : un appui l'ouvre, ✓ · sec · ✗ dessous enregistre, sans fenêtre ; « ⋯ » ouvre la fenêtre de la voie (★ à essayer, modifier). Juste après, des puces restent 5 secondes : la cause d'un échec, l'aisance d'une réussite, le nombre de sec. Un appui si tu veux, sinon elles s'effacent.
 - **Sans bloc précis** : les cotes autour de ton niveau, ✓ · sec · ✗ en un appui, les voies de chaque cote dépliables ; « + Cote », « + Nouvelle », « Autres… ».
-- **Passages de la séance** (8.50, ancien « Mes blocs du jour » ; tout en bas depuis la 8.52, pour que rien ne bouge en notant) : une section repliée ; dépliée, toute la séance, du plus récent au plus ancien, avec l'heure et ✎ pour corriger ou supprimer. Elle remplace « Aujourd'hui » dans Noter seulement.
+- **Passages de la séance** (ancien « Mes blocs du jour » ; tout en bas, pour que rien ne bouge en notant) : une section repliée ; dépliée, toute la séance, du plus récent au plus ancien, avec l'heure et ✎ pour corriger ou supprimer. Elle remplace « Aujourd'hui » dans Noter seulement.
 - **Aucun message après un passage** : la tuile, le compteur et « Passages de la séance » le montrent. « Nouvelle voie » se coche dans la correction du passage.
 - **À faire · 2/7 ›** : la liste du jour à la place des cotes, sans quitter « Noter seulement » ; « ‹ Noter » revient. Pas d'étape en cours, pas de chrono ni de compteur : un appui déplie (comment faire, fiche ⓘ), la case coche, dans l'ordre que tu veux ; une routine se déplie pour cocher ses exercices un par un ; ce qui est fait descend en bas ; **+ Autre exercice** ajoute une fiche de la Bibliothèque à la liste du jour. Ce que tu coches compte dans le suivi des exercices. Quand tu déplies un exercice de grimpe, sa cote passe en tête de l'écran Noter.
 - Options › « Séance guidée » passe au plan ; Options › « Noter seulement » y revient.
-- **Le bilan** (8.49 : une seule fenêtre pour toutes les séances, l'ancienne « À préciser » y est intégrée) : depuis la 8.55, une seule section repliée « À compléter » (« 2 à relier · 3 aisances ») réunit « Relier N passages à un bloc » (replié ; dans l'ordre de la séance, avec l'heure ; d'abord même cote, essayés ce jour-là, projets) ; les **réussites** (repliées depuis la 8.50 : « Réussites : 3 à préciser › »), une ligne chacune avec Facile · Correct · Arraché (celles dont l'aisance a été notée pendant la séance sont repliées : « ✓ 5 déjà précisées ») ; une première réussite sur une voie a « 1re fois ▸ » qui ouvre « Comment ? » ; puis effort (obligatoire), douleur, forme, « Ce que j'ai appris », et repliés « En gros, ce que tu n'as pas noté » (la grille, ouverte d'office quand rien n'a été noté) et « Heures ». En Noter seulement, « Plus tard » termine la séance et laisse une carte « À préciser » dans le Programme. Ce que tu ne précises pas reste compté.
+- **Le bilan** (une seule fenêtre pour toutes les séances) :, une seule section repliée « À compléter » (« 2 à relier · 3 aisances ») réunit « Relier N passages à un bloc » (replié ; dans l'ordre de la séance, avec l'heure ; d'abord même cote, essayés ce jour-là, projets) ; les **réussites** (repliées : « Réussites : 3 à préciser › »), une ligne chacune avec Facile · Correct · Arraché (celles dont l'aisance a été notée pendant la séance sont repliées : « ✓ 5 déjà précisées ») ; une première réussite sur une voie a « 1re fois ▸ » qui ouvre « Comment ? » ; puis effort (obligatoire), douleur, forme, « Ce que j'ai appris », et repliés « En gros, ce que tu n'as pas noté » (la grille, ouverte d'office quand rien n'a été noté) et « Heures ». En Noter seulement, « Plus tard » termine la séance et laisse une carte « À préciser » dans le Programme. Ce que tu ne précises pas reste compté.
 
 **Après**
 - La même carte : la durée, puis le résumé (étapes, effort, douleur, réussites), ✎ Bilan, puis le plan avec ✓ et ⤼ ; « Reprendre la séance » est dans Options.
@@ -103,21 +112,23 @@ Le bloc remplace les semaines choisies (les séances commencées ou faites reste
 - **Déplacer une voie** : appui long ½ s, puis glisser.
 - Supprimer une voie, un secteur ou une salle se fait tout de suite, avec « Annuler ».
 
+- **Salle partagée** : Options d'une salle › « Envoyer cette salle… ». Une salle de même nom est complétée (secteurs et voies qui manquent).
+
 ### Grimpe libre (passages ajoutés après coup)
 
 Pour une voie d'une salle : sa fiche, onglet Historique. Pour un passage sans voie connue (avant le programme, en extérieur…) : Plus › « Grimpe libre » (ancien « Hors séance »).
 
-Règle (8.50) : un passage daté d'un jour où une séance de voie ou de bloc a été faite va **dans cette séance** ; s'il y est déjà noté à la même cote et au même résultat sans bloc précis, il y est relié (rien n'est compté deux fois). Une séance prévue mais pas faite ce jour-là : l'app demande s'il faut la marquer faite avec ce passage ou le garder en grimpe libre. Sans séance ce jour-là : Grimpe libre. Les anciens passages d'un jour de séance se rangent d'un appui (« Ranger dans la séance de ce jour », « Tout ranger »). Un passage sans date compte dans les niveaux, les projets et les feux verts, mais pas dans la charge ni dans le bilan de la semaine.
+Règle : un passage daté d'un jour où une séance de voie ou de bloc a été faite va **dans cette séance** ; s'il y est déjà noté à la même cote et au même résultat sans bloc précis, il y est relié (rien n'est compté deux fois). Une séance prévue mais pas faite ce jour-là : l'app demande s'il faut la marquer faite avec ce passage ou le garder en grimpe libre. Sans séance ce jour-là : Grimpe libre. Les anciens passages d'un jour de séance se rangent d'un appui (« Ranger dans la séance de ce jour », « Tout ranger »). Un passage sans date compte dans les niveaux, les projets et les feux verts, mais pas dans la charge ni dans le bilan de la semaine.
 
 ### Progrès
 
-- En haut : **l'objectif de saison** sur trois lignes courtes (titre et ✎, jauge, « 4/6 en 5+ · cible 70 % · 117 j » ; un texte, une cotation visée et une date ; la jauge montre ta réussite sur cette cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé). Sans objectif : « Fixer un objectif de saison + Fixer ».
-- **Le conseil** en une ligne, tout en haut (8.54) : un appui le déplie sur place, avec « Voir dans … › » vers la section dont il parle (8.52).
-- **Quatre tuiles qui sont les onglets** (8.52 ; 2 par ligne depuis la 8.54) : Niveau bleu, Semaine violet, Corps rouge, Historique ocre ; chacune montre son chiffre clé (niveau consolidé, heures de la semaine, douleur, séances du mois), la choisie est pleine et son détail suit. La dernière choisie est retenue, et on glisse sur le panneau pour changer :
-  - **Niveau** : niveau consolidé et sa courbe, feux verts (ceux du bloc en cours), projets, meilleure cotation par semaine ;
+- **Mes objectifs** (Progrès) : grand objectif, frise des jalons, puis le bloc en cours avec ses feux verts rangés en objectif principal, secondaires, fil rouge, garde-fou. Un jalon touché montre son objectif. Les feux verts ne sont plus dans l'onglet Niveau ; dans la fiche du bloc, le jalon est une ligne « Mes objectifs › ».
+- **Le conseil** en une ligne, tout en haut : un appui le déplie sur place, avec « Voir dans … › » vers la section dont il parle.
+- **Quatre tuiles qui sont les onglets** (2 par ligne : Niveau bleu, Semaine violet, Corps rouge, Historique ocre ; chacune montre son chiffre clé (niveau consolidé, heures de la semaine, douleur, séances du mois), la choisie est pleine et son détail suit. La dernière choisie est retenue, et on glisse sur le panneau pour changer :
+  - **Niveau** : niveau consolidé et sa courbe, projets, meilleure cotation par semaine (les feux verts sont sous Mes objectifs) ;
   - **Semaine** : la forme (et la vigilance), la charge, à travailler, la prochaine séance dure ;
   - **Corps** : douleurs (et signalements), mesures ;
-  - **Historique** (8.47), avec les puces Mois · Année et ‹ › pour changer de période :
+  - **Historique**, avec les puces Mois · Année et ‹ › pour changer de période :
     - **Mois** : bilan du mois (séances, temps d'escalade, essais, réussite ; ▲ ▼ par rapport au mois d'avant, aux mêmes premiers jours pour le mois en cours), pyramide des réussites des 3 derniers mois (bloc ou voie), jalons (nouvelle meilleure cotation, premier dévers, niveau consolidé qui monte ; « Tous les jalons »), exercices faits, journal (les phrases « Ce que j'ai appris » des bilans), et « Exporter le mois (CSV) » ;
     - **Année** (12 mois) : bilan comparé aux 12 mois d'avant et niveau consolidé du début à la fin, niveau par mois (consolidé et meilleure réussite, sur fond de blocs, mois de pause en gris, ▲ douleur ≥ 4), calendrier (une case par jour à la couleur de l'activité, jours actifs du mois à droite), réussite par inclinaison et par trimestre, douleurs mois par mois, mesures en courbes.
 - Une tuile ouvre le bon onglet et sa section. ⓘ explique chaque calcul.
@@ -126,11 +137,22 @@ Règle (8.50) : un passage daté d'un jour où une séance de voie ou de bloc a 
 
 ### Bibliothèque
 
-- **123 exercices et les routines**, en familles repliables (Technique, Méthode, Endurance, Renfort, Soin). Dans une famille, chaque catégorie se replie aussi (8.54 ; dès deux catégories depuis la 8.55, routines par genre) ; dans une catégorie, les fiches vont de Débutant à Avancé ; les routines sont rangées par genre. Filtres : Niveau, Discipline (Bloc · Voie · Hors mur), Afficher (Tout, Cette semaine, ★ Favoris), Mon suivi (un état, avec le nombre de fiches ; un second appui l'éteint ; l'état s'écrit en petit sur chaque ligne avec le nombre de fois) ; « Retirer les filtres » les remet à zéro. La recherche fouille nom, catégorie, but, comment faire, sécurité, erreurs, plus facile et plus difficile.
-- **Une fiche** : en tête, **Mon suivi** (8.47) : quatre états À découvrir · Essayé · Réussi · Maîtrisé (c'est toi qui choisis ; un second appui revient au calcul automatique), « + Fait aujourd'hui », combien de fois et quand. Une étape cochée « ✓ Fait » en séance guidée qui cite la fiche (ou une sous-étape de routine faite) compte aussi, comme une étape cochée à la main dans « Noter seulement » (liste « À faire ») ou un exercice ajouté puis coché ; les voies notées ne comptent pas. Sans choix, une fiche faite au moins une fois est « Essayé » ; après 5 fois, l'app propose « Maîtrisé ? » sans rien changer. Puis durée habituelle, « À partir de : Mois 3 » (badge gris « pas encore » si ce moment n'est pas arrivé, sans rien bloquer), but, comment faire, erreurs, « Plus facile », « Plus difficile », sécurité, et « Ensuite : » vers la fiche qui suit naturellement.
-- **Dose et Réussi quand** (8.53), sous le but de chaque fiche : combien en faire (blocs, passages, répétitions, repos) et à quoi tu vois que c'est réussi — ce qui aide à choisir « Réussi » ou « Maîtrisé » dans Mon suivi. Le « Comment faire » commence par « sur quoi » (mur, niveau) quand c'est utile, et les erreurs fréquentes en citent deux ou trois.
-- **En bas d'une fiche** (8.53) : « Voir aussi » (les fiches qu'elle cite) et « Mots » (les mots techniques qu'elle emploie : un appui donne la définition ; tout le lexique est dans Aide › Mots de la grimpe).
-- **Modifiable** : « + » pour une fiche à toi, « Modifier » sur chaque fiche (tous les champs, dont la discipline, la dose, « Réussi quand », « Plus difficile » et « Ensuite »). Programme.xlsx a deux colonnes de plus dans la feuille Exercices : Dose et Réussi quand.
+- **123 exercices et les routines**, en familles repliables (Technique, Méthode, Endurance, Renfort, Soin). Dans une famille, chaque catégorie se replie aussi (dès deux catégories, routines par genre) ; dans une catégorie, les fiches vont de Débutant à Avancé ; les routines sont rangées par genre. Filtres : Niveau, Discipline (Bloc · Voie · Hors mur), Afficher (Tout, Cette semaine, ★ Favoris), Mon suivi (un état, avec le nombre de fiches ; un second appui l'éteint ; l'état s'écrit en petit sur chaque ligne avec le nombre de fois) ; « Retirer les filtres » les remet à zéro. La recherche fouille nom, catégorie, but, comment faire, sécurité, erreurs, plus facile et plus difficile.
+- **Une fiche** : en tête, **Mon suivi** : quatre états À découvrir · Essayé · Réussi · Maîtrisé (c'est toi qui choisis ; un second appui revient au calcul automatique), « + Fait aujourd'hui », combien de fois et quand. Une étape cochée « ✓ Fait » en séance guidée qui cite la fiche (ou une sous-étape de routine faite) compte aussi, comme une étape cochée à la main dans « Noter seulement » (liste « À faire ») ou un exercice ajouté puis coché ; les voies notées ne comptent pas. Sans choix, une fiche faite au moins une fois est « Essayé » ; après 5 fois, l'app propose « Maîtrisé ? » sans rien changer. Puis durée habituelle, « À partir de : Mois 3 » (badge gris « pas encore » si ce moment n'est pas arrivé, sans rien bloquer), but, comment faire, erreurs, « Plus facile », « Plus difficile », sécurité, et « Ensuite : » vers la fiche qui suit naturellement.
+- **Dose et Réussi quand**, sous le but de chaque fiche : combien en faire (blocs, passages, répétitions, repos) et à quoi tu vois que c'est réussi — ce qui aide à choisir « Réussi » ou « Maîtrisé » dans Mon suivi. Le « Comment faire » commence par « sur quoi » (mur, niveau) quand c'est utile, et les erreurs fréquentes en citent deux ou trois.
+- **En bas d'une fiche** : « Voir aussi » (les fiches qu'elle cite) et « Mots » (les mots techniques qu'elle emploie : un appui donne la définition ; tout le lexique est dans Aide › Mots de la grimpe).
+- **Nouvel exercice** : le « + » de la Bibliothèque ouvre un assistant en 6 étapes, une question à la fois avec un exemple : nom et catégorie (les fiches proches sont signalées), niveau, discipline, durée, but, dose, « réussi quand » (obligatoires), comment faire, erreurs, plus facile, plus difficile, sécurité, fiche suivante, puis le récapitulatif avec les mots du lexique trouvés. « Modifier » une fiche garde la fenêtre complète. En mode coach, une fiche va dans les carnets de tous les grimpeurs et part avec le fichier du coach.
+- **Modifiable** : « Modifier » sur chaque fiche (tous les champs d'un coup). Programme.xlsx garde les colonnes Dose et Réussi quand de la feuille Exercices.
+
+### Coach : plusieurs grimpeurs, séance de groupe, échange de fichiers
+
+- **Coach** : « Je suis coach » au premier lancement (avec ou sans « Je grimpe aussi »), ou Réglages › Mode coach (réversible). Un grimpeur seul ne voit rien de tout ça.
+- **Un carnet par grimpeur** sur le téléphone. « Mes grimpeurs » (Plus, et l'écran d'ouverture du coach) : une ligne par grimpeur (dernière séance, jalon en cours, douleur récente) ; « + Grimpeur » (le prénom suffit ; ses salles sont recopiées de celles du carnet ouvert). En haut des écrans, « Grimpeur : Léa · changer ▾ » et un trait de sa couleur sous l'en-tête.
+- **Séance de groupe** : cocher les présents, l'activité, la salle ; chaque passage va dans le carnet du grimpeur choisi (sa séance prévue du jour, sinon une « Séance de groupe »). Bandeau « Tu notes pour Léa », puces des présents avec leur nombre de passages, « Passages du groupe » avec l'initiale ; ✎ donne un passage à un autre. « Fin de séance » clôt le groupe : bilan du grimpeur ouvert, les autres l'ont dans « À régler » ; un présent sans passage n'a pas de séance.
+- **Sauvegarde** : le fichier contient tous les carnets du téléphone ; un ancien fichier (un seul carnet) remplace seulement le carnet ouvert.
+- **Envoyer** : un grimpeur envoie son journal (séances, passages, bilans, mesures, salles utilisées) et son plan depuis Profil › « Envoyer à mon coach » ; le coach envoie à un grimpeur ce qu'il a fait pour lui (programme, blocs, grand objectif, séances de groupe, mots du coach) depuis Mes grimpeurs › « Envoyer à Léa ». Feuille de partage (AirDrop, mail, messagerie) ; seul le prénom voyage.
+- **Recevoir** : Plus › « Recevoir un fichier » reconnaît le fichier (journal, fichier du coach, salle, programme, sauvegarde). Le premier journal d'un grimpeur demande « C'est… » (ou « Nouveau grimpeur ») une seule fois. Avant de recevoir, l'app montre ce qui va changer. Rien n'est effacé ; un même passage n'est jamais compté deux fois (pour les passages notés des deux côtés, le plus grand nombre est gardé) ; les changements du plan des deux côtés sont réunis, un bloc construit suit la version du coach ; un bilan rempli des deux côtés : chacun garde le sien. Une réception s'annule comme une restauration.
+- **Mot du coach** : Options d'une séance (mode coach) ; il s'affiche en tête de la séance chez le grimpeur.
 
 ### Partout
 
@@ -186,7 +208,7 @@ Pour restaurer : « Restaurer depuis un fichier » ou « Restaurer en collant le
 
 Quand l'app est vide (nouvelle installation), le Programme propose tout de suite de restaurer. Après 3 séances sans sauvegarde (fichier ou GitHub), une carte le rappelle dans le Programme, et un point apparaît sur l'onglet Plus après 7 jours. Si GitHub ne trouve pas le dépôt (nom mal écrit, jeton sans accès), l'app l'affiche comme une erreur. Si le téléphone refuse d'enregistrer (stockage plein), l'app le dit et propose d'aller à la Sauvegarde. L'app demande aussi à l'iPhone de ne pas effacer son stockage de lui-même.
 
-**Pour analyse · CSV.** Un zip de 8 fichiers CSV (passages, séances, voies, mesures, douleurs, blocs et leurs feux verts, suivi des exercices, tes fiches d'exercice) à ouvrir dans Excel ou LibreOffice, ou à passer à `grimpe.py csv`. Séparateur « ; », accents lisibles dans Excel. Fabriqué sur le téléphone, notes incluses ou non, jamais le jeton GitHub. Ce n'est pas une sauvegarde : pour restaurer, garde le JSON.
+**Pour analyse · CSV.** Un zip de 9 fichiers CSV (passages, séances, voies, mesures, douleurs, blocs et leurs feux verts, jalons du grand objectif, suivi des exercices, tes fiches d'exercice) à ouvrir dans Excel ou LibreOffice, ou à passer à `grimpe.py csv`. Séparateur « ; », accents lisibles dans Excel. Fabriqué sur le téléphone, notes incluses ou non, jamais le jeton GitHub. Ce n'est pas une sauvegarde : pour restaurer, garde le JSON.
 
 **Tout effacer.** Efface toutes les données de ce téléphone.
 
@@ -206,7 +228,9 @@ Installe d'abord la bibliothèque : `pip install openpyxl`. Ensuite, trois comma
 
 ```
 python outil/grimpe.py app
-    Programme.xlsx → data.js + programme.ics (+ version de sw.js). À pousser ensuite sur GitHub Pages.
+    Programme.xlsx → data.js (exercices, échelles) + programme-AAAA-MM-JJ.json + programme.ics (+ version de sw.js).
+    Depuis la 8.60, les séances du programme ne sont plus dans data.js : le fichier programme-….json
+    s'importe dans l'app (Programme › Options › Importer un programme…). Il n'a pas besoin d'aller sur GitHub.
 
 python outil/grimpe.py rapport export.json
 python outil/grimpe.py rapport --github proprietaire/depot/chemin/grimpe.json
@@ -228,7 +252,7 @@ python outil/grimpe.py csv Grimpe-analyse-2026-11-17-14h30.zip
 - les niveaux, les feux verts, les douleurs, la charge et les mesures ;
 - le programme.
 
-**Nouveau programme** : change `date_debut` dans Paramètres, régénère, puis pousse. L'app propose d'exporter, puis de repartir. Les réglages, salles, passages hors séance et favoris sont gardés.
+**Nouveau programme** : change `date_debut` dans Paramètres, régénère, puis pousse. L'app propose d'exporter, puis de repartir. Depuis la 8.56, **le journal est gardé** : tes séances notées (avec une copie de la séance prévue), tes mesures, réglages, salles et passages restent ; seules les modifications de l'ancien plan, les bilans de bloc et les feux vus repartent de zéro. Les séances de l'ancien programme restent visibles dans Progrès, Historique et l'export (séances « archivées »).
 
 ### La grammaire d'une séance
 Une ligne par étape. Tout ce qui n'est pas entre accolades est du texte. Dans l'app, l'éditeur (⋯ d'une séance › Modifier le plan, ou + Séance) écrit ces lignes pour toi.
@@ -275,7 +299,7 @@ Tous les calculs sont dans `js/analyse.js`, en fonctions pures et testées. Le t
 - **Niveau consolidé** : la cotation la plus haute réussie à au moins `consolide_taux` (70 %) sur au moins `consolide_essais` essais (5).
   - Il est calculé séparément en voie et en bloc, en vertical et en dévers (léger dévers, dévers, surplomb, fort dévers, toit).
   - En voie, 5b+ compte comme 5b ; en bloc, 5+ est un niveau à part entière (cotation Fontainebleau).
-- **Feux verts** : ceux du **bloc en cours** (construit avec l'assistant), comptés depuis le début du bloc, plus deux repères (dévers en voie et en bloc) et le volume. Chaque feu a ses critères et passe au vert quand tous sont atteints. La projection « à ce rythme » compare avec il y a quatre semaines, et n'apparaît qu'après quatre semaines de programme.
+- **Feux verts** : ceux du **bloc en cours** (construit avec l'assistant) : essais et blocs différents comptés depuis le début du bloc, réussite sur les 4 dernières semaines (8.58), plus deux repères (dévers en voie et en bloc) et le volume. Chaque feu a ses critères et passe au vert quand tous sont atteints. La projection « à ce rythme » compare avec il y a quatre semaines, et n'apparaît qu'après quatre semaines de programme.
 - **À travailler** (sur les `faible_semaines` dernières semaines) : l'inclinaison, la caractéristique et la cause d'échec les moins réussies, avec des exercices conseillés.
 - **Charge** : minutes × effort (5 si l'effort n'est pas noté). Le rapport compare les 4 dernières semaines complètes aux 4 précédentes ; au-dessus de 1,3, un signal de vigilance s'affiche.
 - **Forme, douleurs, vigilance** : elles utilisent le jour où la séance a vraiment été faite. Les épisodes de douleur se regroupent par zone et se closent après `episode_ecart` jours sans signalement.
@@ -292,7 +316,10 @@ index.html  style.css  sw.js  manifest.webmanifest  icone*.{svg,png}  apple-touc
 data.js  programme.ics          générés par l'outil, ne pas modifier à la main
 js/
   app.js        démarrage, état d'écran, rendu, routage des actions, menu Options, appui long, glisser pour revenir, nuancier, mise à jour
-  store.js      document unique versionné, migrations, IndexedDB, annulation (30 gestes), copie avant restauration
+  store.js      document (carnet) versionné, migrations, stockage par clé (IndexedDB), annulation (30 gestes), copie avant restauration
+  echange.js    fichiers échangés entre grimpeur et coach : construire, reconnaître, réunir sans doublon (8.80)
+  carnets.js    plusieurs carnets (un par grimpeur), annuaire, sauvegarde de tous les carnets, séance de groupe (8.70)
+  journal.js  objectif.js  profil.js   journal gardé (8.56), grand objectif et cotations (8.56–8.57), profil et programme importé (8.60)
   dates.js      dates « AAAA-MM-JJ », semaines du programme
   parseur.js    grammaire d'une séance ↔ étapes structurées
   programme.js  programme effectif (data.js + blocs construits + opérations), durées, états, clôture automatique
@@ -308,15 +335,17 @@ js/
   sync.js       sauvegarde GitHub ; export.js : export / import JSON
   minuteur.js   repos, chrono, fractions, routine guidée
   html.js       gabarit qui échappe tout ; blocs repliables mémorisés ; listes déroulantes ; ligne de choix
-  ecrans/       seance  programme  progres  hist (onglet Historique)  plus  mur  editeur  fenetres  assistant (chargé à la demande)
+  ecrans/       seance  programme  progres  hist (onglet Historique)  plus  mur  editeur  fenetres  accueil (premier lancement, profil)  coach (Mes grimpeurs, groupe)  echanges (envoyer, recevoir, mot du coach)  exercice (assistant Nouvel exercice)  modeles (modèles de bloc)  assistant (chargé à la demande)
 outil/grimpe.py
-tests/          *.test.js (node --test) ; navigateur/smoke.py ; navigateur/mise_a_jour.py
+tests/          *.test.js (node --test) ; navigateur/smoke.py, seance.py, mise_a_jour.py, coach.py, echange.py, exercice.py ; navigateur/audit/ (contrôle des écrans, année fictive)
 ```
 
-**Le document** (stocké sur le téléphone, et exporté tel quel) :
+**Le document** (un « carnet » par grimpeur, stocké sur le téléphone, et exporté tel quel) :
 
 ```js
-{ version: 8, programmeId,
+{ version: 10, programmeId, programmeBase: { id, titre, dateDebut, modifsAppliquees, seances }, programmeAImporter, debutJournal, accueilFait,
+  profil: { id, prenom, debut, niveaux: { Voie, Bloc }, jours, partenaire, duree, salles, prudence },   // 8.60
+  coach: { id, prenom }, echanges: { envoye, recu },                 // 8.80 : le coach de ce grimpeur, dates des derniers fichiers
   reglages: { dateDebut, repos, son, reposAuto, ecranAllume, grand, raccourciRepos, salleDuJour, salleParDefaut, sync: { owner, repo, chemin, auto }, params },
   seances: { "<id>": { version, debut, fin, pauseTotale, duree, dateReelle, statut, raison, salle, approx,
       curseur, faites: { "<étape>": n }, sautees: { "<étape>": 1 }, sous: { "<étape>": n }, sousFaites: { "<étape>": [indices] } (8.48), extras: [ { nom, fait } ] (8.48), rapides: { Voie: [], Bloc: [] },
@@ -324,7 +353,9 @@ tests/          *.test.js (node --test) ; navigateur/smoke.py ; navigateur/mise_
       precise,
       tentatives: [ { t, k, sous, disc, cot, cotSalle, profil, res: "ok"|"sec"|"ko", sec, style, cause, couleur, nom, salle, voieId,
                       aisance, essaisAvant, premierEssai, nouvelle, approx } ],     // k : l'étape ; sous : la sous-étape d'une routine
-      effort, notes, mesures, douleur: { avant, zoneAvant, pendant: [ { zone, niveau } ], apres, zone }, recup } },
+      effort, notes, mesures, douleur: { avant, zoneAvant, pendant: [ { zone, niveau } ], apres, zone }, recup,
+      prevue: { programmeId, date, jour, semaine, activite, phase, contenu, bloc, role },   // 8.56 : copie de la séance prévue (le journal se relit sans le programme)
+      motCoach: { texte, date, de }, groupe, creeGroupe } },          // 8.70–8.80 : séance de groupe, mot du coach
   ops: [ { id, op: "set"|"del"|"pause"|"date", cible, … } ],
   blocs: [ { id, nom, titre, debut, nb, plan, feux, … } ],          // blocs construits avec l'assistant
   exos: [ … ],                                                       // tes fiches d'exercice (créées ou modifiées)
@@ -332,10 +363,13 @@ tests/          *.test.js (node --test) ; navigateur/smoke.py ; navigateur/mise_
   salles: [ { id, nom, type, couleurs, cotation, secteurs: [ { id, nom, profil } ],
               voies: [ { id, disc, cot, cotSalle, couleur, nom, profil, carac: [], secteurId, ordre, statut, etoile, ouverte, demontee } ] } ],
   passagesAnciens: [ { id, t, date, dateInconnue, disc, cot, cotSalle, profil, res, couleur, nom, salle, voieId, aisance, essaisAvant, premierEssai, nouvelle } ],
-  objectif: { texte, disc, cot, date },                              // objectif de saison (8.47), ou null
+  grandObjectif: { texte, date, bloc: { cot, nb, taux, devers }, voie: { cot, mode, consolider }, jalons: { "<n>": { bloc, voie } } },   // 8.56, ou null (ex-objectif de saison)
+  debutMesures,                                                      // 8.56 : la date de début à laquelle se rapportent les semaines de « mesures »
   exosSuivi: { "<exercice>": { etat: ""|"decouvrir"|"essaye"|"reussi"|"maitrise", dates: [] } },   // réglé dans la fiche (8.47)
   competences, feuxVus, favoris, dernierExport, derniereSync }
 ```
+
+**L'annuaire** (clé `carnets`, 8.70) dit qui est sur le téléphone : `{ role: "grimpeur"|"coach", grimpeAussi, actif, coach, coachId, carnets: [ { id, cle, prenom, couleur, moi, lien } ], groupe, modeles: [ { id, nom, cree, ecart, plan } ] }`. Le premier carnet garde la clé `doc` ; les autres `doc-<id>`. La sauvegarde contient tous les carnets et l'annuaire (dès qu'il y a plus d'un carnet ou un modèle). Les fichiers échangés (`grimpe-echange`, `grimpe-salle`, `grimpe-programme`) sont décrits dans `js/echange.js` et `js/profil.js`.
 
 Le jeton GitHub et l'état des blocs repliés sont dans le stockage local du navigateur, pas dans le document. La copie faite avant une restauration est gardée à part, dans IndexedDB (clé `avant-restauration`). Pour changer le schéma, ajoute une entrée dans `MIGRATIONS` de `store.js` et incrémente `VERSION_DOC`.
 
@@ -346,6 +380,9 @@ npm test                                  # 88 tests : parseur, dates, programme
 python tests/navigateur/smoke.py          # parcours complet dans Chrome (CHROME=/chemin/vers/chrome si besoin), captures dans tests/navigateur/captures
 python tests/navigateur/seance.py         # la séance : le plan est l'écran, « Noter seulement », « À préciser »
 python tests/navigateur/mise_a_jour.py    # nouvelle version publiée → bandeau → mise à jour
+python tests/navigateur/coach.py         # 8.70 : mode coach, séance de groupe, sauvegarde de tous les carnets
+python tests/navigateur/echange.py       # 8.80 : journal envoyé au coach, fichier du coach, mot du coach, salle partagée
+python tests/navigateur/exercice.py      # 8.90 : assistant « Nouvel exercice », modèles de bloc
 ```
 
 **Numéro de version** : à changer à trois endroits, `APP_VERSION` dans `js/app.js` et dans `sw.js`, et `--version-css` dans `style.css` (un test vérifie qu'ils concordent). L'historique va dans `CHANGEMENTS.md`.
