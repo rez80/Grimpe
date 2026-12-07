@@ -1,6 +1,10 @@
 // app.js — démarrage, état d'écran, rendu, routage des actions. Aucune règle métier ici.
 import { DATA } from "../data.js";
-import { ouvrirStore } from "./store.js";
+import { ouvrirStore, adaptateurCarnet, stockageParDefaut } from "./store.js";
+import { lireAnnuaire, carnetActif, carnetDe, estCoach, lireCarnet, ecrireCarnet, exportTous } from "./carnets.js";
+import { completerJournal, instantane, noteeDans } from "./journal.js";
+import { debutDe } from "./profil.js";
+import { echellesSalle } from "./objectif.js";
 import { programmeEffectif, clotureAutomatique, etapesSeance, activiteAffichee, nomSeance, definirRoutines, etatSeance } from "./programme.js";
 import { bilanComplet as calculerBilan } from "./analyse.js";
 import { faitsEnSeance } from "./suivi.js";
@@ -18,37 +22,89 @@ import * as progres from "./ecrans/progres.js";
 import * as plus from "./ecrans/plus.js";
 import * as mur from "./ecrans/mur.js";
 import * as fenetres from "./ecrans/fenetres.js";
+import * as accueil from "./ecrans/accueil.js";
+import * as coach from "./ecrans/coach.js";
+import * as echanges from "./ecrans/echanges.js";
+import * as exercice from "./ecrans/exercice.js";
+import * as modeles from "./ecrans/modeles.js";
 import { ecran as editeurEcran } from "./ecrans/editeur.js";
 
-export const APP_VERSION = "8.55";
-const ECRANS = { seance, programme, progres, plus, salle: mur, editeur: editeurEcran };
+export const APP_VERSION = "9.0";
+const ECRANS = { seance, programme, progres, plus, salle: mur, editeur: editeurEcran, accueil, profil: accueil, grimpeurs: coach, exercice };
 // Onglets : Programme · Salles · Progrès · Plus. La séance s'ouvre depuis le Programme (carte « Aujourd'hui ») ou la bande « En cours ».
-const ONGLET_DE = { seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", editeur: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
-const SOUS_ECRANS = ["biblio", "salle", "historique", "assistant", "calendrier", "reglages", "aide", "sauvegarde", "editeur"];
+const ONGLET_DE = { exercice: "plus", grimpeurs: "plus", profil: "plus", seance: "programme", programme: "programme", progres: "progres", plus: "plus", biblio: "plus", salles: "salles", salle: "salles", historique: "programme", assistant: "programme", editeur: "programme", calendrier: "plus", reglages: "plus", aide: "plus", sauvegarde: "plus" };
+const SOUS_ECRANS = ["biblio", "salle", "historique", "assistant", "calendrier", "reglages", "aide", "sauvegarde", "editeur", "profil", "grimpeurs", "exercice"];
 
 const state = { vue: "seance", arriveeProgramme: true, seanceId: null, semaineVue: null, ouverts: new Set(), modal: null, scroll: {}, pile: [], salleId: null, toast: null, filtre: {}, dernierSecteur: "",
   origine: null,          // « programme » : la séance a été ouverte depuis le programme → la flèche ‹ y ramène
   classer: null, ranger: false, ouvertsAvantAide: null };
 definirRoutines(DATA.routines);                                                     // genre des routines (sécurité, récupération…) dans les étapes
-let store, cache = { doc: null, programme: null, bilan: null }, cacheData = { exos: null, data: DATA };
+let store, cache = { doc: null, programme: null, bilan: null }, cacheData = { doc: null, data: DATA };
+// 8.70 (Q70) : plusieurs carnets sur le téléphone. Le carnet ouvert est « store » ; les autres sont gardés en mémoire (autres) et écrits à part.
+let stockage = null, annuaire = null, surErreurStockage = null;
+const autres = new Map(), cacheAutres = new WeakMap();
+// Les données du programme d'un carnet : la bibliothèque complétée par ses fiches (doc.exos), son programme importé (8.60)
+function dataDe(d) { const ex = d.exos, b = d.programmeBase;
+  return { ...DATA, exercices: ex && ex.length ? exercicesEffectifs(DATA.exercices, ex) : DATA.exercices,
+    seances: (b && b.seances) || [], modifsAppliquees: (b && b.modifsAppliquees) || [], programmeId: d.programmeId || "", dateDebut: debutDe(d, ctx.aujourdhui()) }; }
 
 const ctx = {
   // Les données du programme, avec la bibliothèque complétée par tes fiches (doc.exos)
-  get data() { const ex = store && store.doc && store.doc.exos; if (!ex || !ex.length) return DATA;
-    if (cacheData.exos !== ex) cacheData = { exos: ex, data: { ...DATA, exercices: exercicesEffectifs(DATA.exercices, ex) } }; return cacheData.data; },
+  // 8.60 (Q60) : le programme vient du carnet (programme importé), plus de data.js : seances, dateDebut, programmeId, modifsAppliquees
+  get data() { const d = store && store.doc; if (!d) return DATA;
+    if (cacheData.doc !== d) cacheData = { doc: d, data: dataDe(d) };
+    return cacheData.data; },
+  // --- 8.70 : carnets, mode coach ---
+  get annuaire() { return annuaire; },
+  get coach() { return estCoach(annuaire); },
+  dataDe: d => d === (store && store.doc) ? ctx.data : dataDe(d),
+  programmeDe: d => { if (d === store.doc) return ctx.programme; let c = cacheAutres.get(d); if (!c) { c = programmeEffectif(dataDe(d), d); cacheAutres.set(d, c); } return c; },
+  docCarnet: id => id === annuaire.actif ? store.doc : autres.get(id) || null,
+  async majAnnuaire(fn) { const a = JSON.parse(JSON.stringify(annuaire)), r = fn(a); annuaire = r || a; try { await stockage.put("carnets", annuaire); } catch (e) { console.error(e); if (surErreurStockage) surErreurStockage(e); } },
+  // Modifier un carnet : le carnet ouvert passe par store (Annuler, copie) ; un autre est relu, modifié et réécrit
+  async modifierCarnet(id, libelle, fn) {
+    if (id === annuaire.actif) { store.modifier(libelle, fn, { annulable: false }); return store.doc; }
+    const c = carnetDe(annuaire, id); if (!c) return null;
+    const d = JSON.parse(JSON.stringify(autres.get(id) || await lireCarnet(stockage, c))); fn(d); autres.set(id, d);
+    try { await ecrireCarnet(stockage, c, d); } catch (e) { console.error(e); if (surErreurStockage) surErreurStockage(e); }
+    return d; },
+  async creerCarnet(c, doc) { autres.set(c.id, doc); await ecrireCarnet(stockage, c, doc); },
+  // Ouvrir un autre carnet : tout l'affichage suit (programme, Progrès, salles…)
+  async changerCarnet(id, { vue = "programme", seanceId = null, garderDefilement = false } = {}) {
+    const c = carnetDe(annuaire, id); if (!c) return;
+    await store.attendre(); autres.set(annuaire.actif, store.doc);
+    store = await ouvrirStore(adaptateurCarnet(stockage, c.cle), { surErreur: surErreurStockage });
+    autres.delete(id); await ctx.majAnnuaire(a => { a.actif = id; });
+    preparerCarnet();
+    const y = window.scrollY; state.modal = null; state.seanceId = seanceId; state.pile = []; state.salleId = null; state.semaineVue = Math.max(1, semaineDe(ctx.data.dateDebut, ctx.aujourdhui()));
+    ouvrir(vue, seanceId ? { seanceId, origine: "programme" } : {}); if (garderDefilement) window.scrollTo(0, y); },
+  // Q71 : la sauvegarde contient tous les carnets du téléphone
+  async exportComplet() { const base = construireExport({ data: ctx.data, doc: store.doc, programme: ctx.programme, bilan: ctx.bilan });
+    const liste = annuaire.carnets.filter(c => c.id !== annuaire.actif).map(c => ({ id: c.id, doc: autres.get(c.id) })).filter(x => x.doc);
+    return exportTous(base, annuaire, liste); },
+  // À la restauration d'un fichier à plusieurs carnets : on réécrit chaque carnet et l'annuaire, puis on rouvre le carnet actif
+  async restaurerCarnets({ annuaire: a, docs }) {
+    for (const c of a.carnets) if (c.id !== a.actif || c.cle !== carnetActif(annuaire).cle) { autres.set(c.id, docs[c.id]); await ecrireCarnet(stockage, c, docs[c.id]); }
+    const garde = carnetActif(annuaire).cle; annuaire = a; await stockage.put("carnets", annuaire);
+    for (const k of [...autres.keys()]) if (!carnetDe(annuaire, k)) autres.delete(k);
+    const act = carnetActif(annuaire);
+    if (act.cle === garde) store.remplacer(docs[act.id]);
+    else { store = await ouvrirStore(adaptateurCarnet(stockage, act.cle), { surErreur: surErreurStockage }); }
+    autres.delete(act.id); preparerCarnet(); },
   state, APP_VERSION,
   get store() { return store; },
   get doc() { return store.doc; },
   aujourdhui: () => state.dateSimulee || dateDuJour(),
-  get programme() { if (cache.doc !== store.doc) cache = { doc: store.doc, programme: programmeEffectif(DATA, store.doc), bilan: null }; return cache.programme; },
-  get bilan() { ctx.programme; if (!cache.bilan) cache.bilan = calculerBilan({ data: DATA, doc: store.doc, programme: cache.programme, aujourdhui: ctx.aujourdhui() }); return cache.bilan; },
+  get programme() { if (cache.doc !== store.doc) cache = { doc: store.doc, programme: programmeEffectif(ctx.data, store.doc), bilan: null }; return cache.programme; },
+  get bilan() { ctx.programme; if (!cache.bilan) cache.bilan = calculerBilan({ data: ctx.data, doc: store.doc, programme: cache.programme, aujourdhui: ctx.aujourdhui() }); return cache.bilan; },
   // 8.47 : les exercices faits en séance guidée (N13) et les passages pour l'Historique, calculés une fois par version du document
   get faitsExos() { ctx.programme; if (!cache.faits) cache.faits = faitsEnSeance(cache.programme, store.doc, ctx.data, etapesSeance); return cache.faits; },
-  get passages() { ctx.programme; if (!cache.passages) cache.passages = passagesHist({ data: DATA, doc: store.doc, programme: cache.programme, aujourdhui: ctx.aujourdhui() }); return cache.passages; },
+  get passages() { ctx.programme; if (!cache.passages) cache.passages = passagesHist({ data: ctx.data, doc: store.doc, programme: cache.programme, aujourdhui: ctx.aujourdhui() }); return cache.passages; },
   seance: id => ctx.programme.find(s => s.id === id),
   saisie: id => store.doc.seances[id] || {},
   // Modifier la saisie d'une séance (crée l'entrée au besoin)
   modifierSeance: (id, libelle, fn, opt) => store.modifier(libelle, d => { d.seances[id] = d.seances[id] || {}; fn(d.seances[id], d);
+    try { const s0 = ctx.programme.find(s => s.id === id); if (s0 && !s0.archivee && noteeDans(d.seances[id])) d.seances[id].prevue = instantane(s0, d.programmeId || ""); } catch { /* la copie de la séance prévue ne doit jamais bloquer */ }
     try { seance.suivreEtape(ctx.programme.find(s => s.id === id), d.seances[id]); } catch { /* le suivi du temps d'étape ne doit jamais bloquer */ } }, opt),   // R3 : début de chaque étape
   modifier: (libelle, fn, opt) => store.modifier(libelle, fn, opt),
   rendre, ouvrir, ouvrirModal: m => { state.modal = m; rendre(false); }, fermerModal: () => { state.modal = null; rendre(false); },
@@ -61,7 +117,7 @@ const ctx = {
     const cfg = store.doc.reglages.sync || {}, jeton = lireJeton();
     if (!configValide(cfg) || !jeton || (!bavard && cfg.auto === false)) { if (bavard) ctx.toast("Synchronisation non configurée"); return false; }
     const noter = (ok, erreur) => store.modifier("sync", d => { d.derniereSync = { quand: new Date().toISOString(), ok, erreur: erreur || "" }; }, { annulable: false });
-    try { const s = creerSync({ config: cfg, jeton }); await s.pousser(construireExport({ data: DATA, doc: store.doc, programme: ctx.programme, bilan: ctx.bilan }), `Grimpe : ${motif} (${ctx.aujourdhui()})`); noter(true); if (bavard) ctx.toast("Sauvegardé sur GitHub ✓"); return true; }
+    try { const s = creerSync({ config: cfg, jeton }); await s.pousser(await ctx.exportComplet(), `Grimpe : ${motif} (${ctx.aujourdhui()})`); noter(true); if (bavard) ctx.toast("Sauvegardé sur GitHub ✓"); return true; }
     catch (e) { noter(false, e.message); ctx.toast(`GitHub : ${e.message}`); return false; }
   },
 };
@@ -89,7 +145,10 @@ function rendre(enHaut = false) {
   const selection = cleChamp && actif.selectionStart != null ? [actif.selectionStart, actif.selectionEnd] : null, dansModal = actif && actif.closest && !!actif.closest("#modal");
   const ecran = ECRANS[state.vue] || plus;                       // les sous-écrans de Plus sont rendus par plus.js, le mur par mur.js
   const r = ecran.rendre(ctx);
-  $("ecran").innerHTML = String(r.html);
+  const avecCoach = annuaire && estCoach(annuaire) && !["accueil", "grimpeurs", "aide", "assistant", "editeur", "exercice"].includes(state.vue);   // 8.70 : « Grimpeur : Léa » ou « Tu notes pour Léa »
+  const mot = state.vue === "seance" && state.seanceId ? String(echanges.motCoach(ctx.saisie(state.seanceId))) : "";     // 8.80 (N27) : le mot du coach en tête de la séance
+  $("ecran").innerHTML = (avecCoach ? String(coach.enTete(ctx)) : "") + mot + String(r.html) + (avecCoach && coach.enGroupe(ctx) ? String(coach.passagesGroupe(ctx)) : "");
+  { const c = annuaire && estCoach(annuaire) && state.vue !== "accueil" ? carnetActif(annuaire) : null; $("entete").style.borderBottom = c ? `5px solid ${c.couleur}` : ""; }
   if (ecran.apresRendu) ecran.apresRendu(ctx);
   $("titre").innerHTML = String(r.titre || "");
   $("infos").textContent = r.infos || "";
@@ -104,7 +163,7 @@ function rendre(enHaut = false) {
   glisserActif = !!r.glisser && !state.modal;
   $("suiv").style.visibility = r.fleches && !versProgramme ? "visible" : "hidden";                   // séance voisine : en glissant
   rendreBande();
-  $("btn-menu").style.visibility = ["aide", "assistant", "editeur"].includes(state.vue) ? "hidden" : "visible";                       // « Options » partout : les actions de l'écran, et Annuler
+  $("btn-menu").style.visibility = ["aide", "assistant", "editeur", "accueil", "exercice"].includes(state.vue) ? "hidden" : "visible";                       // « Options » partout : les actions de l'écran, et Annuler
   // Un écran sans action à lui (Plus, Réglages, Sauvegarde…) : le bouton devient « ↶ Annuler », grisé s'il n'y a rien à annuler
   { const ecr = ECRANS[state.vue] || plus, m = state.vue === "seance" ? { items: [1] } : (ecr.menuEcran ? ecr.menuEcran(ctx) : null), seul = !(m && m.items && m.items.length), b = $("btn-menu");
     b.dataset.act = seul ? "annuler" : "menuEcran"; b.classList.toggle("annuler-seul", seul); b.disabled = seul && !store.annulable;
@@ -112,10 +171,11 @@ function rendre(enHaut = false) {
     b.setAttribute("aria-label", seul ? "Annuler le dernier geste" : "Options de l'écran");
     b.innerHTML = seul ? `${String(ico("annuler"))}<span class="options-txt">Annuler</span>` : `<span class="options-txt">Options</span> <span class="options-fl">▾</span>`; }
   document.body.dataset.activite = r.activite || "";
+  document.body.classList.toggle("vue-accueil", state.vue === "accueil" || state.vue === "exercice");          // 8.60 (N28) : le premier lancement, sans barre d'onglets
   $("fond-modal").style.display = state.modal ? "flex" : "none";
   // B10 : si une fenêtre ne peut pas s'afficher, on le dit (au lieu d'un panneau vide qui bloque l'écran) et l'erreur est gardée (bas de Plus)
   let contenuModal = "";
-  if (state.modal) { try { contenuModal = String(fenetres.rendre(ctx)); } catch (e) { contenuModal = fenetreEnErreur(e); } }
+  if (state.modal) { try { contenuModal = String(coach.FENETRES.includes(state.modal.type) ? coach.fenetre(ctx) : echanges.FENETRES.includes(state.modal.type) ? echanges.fenetre(ctx) : modeles.FENETRES.includes(state.modal.type) ? modeles.fenetre(ctx) : fenetres.rendre(ctx)); } catch (e) { contenuModal = fenetreEnErreur(e); } }
   $("modal").innerHTML = contenuModal;
   const pastille = $("pastille-plus"), sync = store.doc.derniereSync, refSauvegarde = Math.max(store.doc.dernierExport ? new Date(store.doc.dernierExport).getTime() : 0, sync && sync.ok ? new Date(sync.quand).getTime() : 0),
     joursExport = refSauvegarde ? (Date.now() - refSauvegarde) / 864e5 : 99;   // A5 : un envoi GitHub réussi compte comme une sauvegarde
@@ -213,8 +273,10 @@ const ACTIONS = {
   assistantOuvrir: async (c, d) => { try { const m = await import("./ecrans/assistant.js"); ECRANS.assistant = m; Object.assign(ACTIONS, m.actions);
       state.assistant = m.initial(ctx, d); if (state.modal) ctx.fermerModal(); ouvrir("assistant"); } catch (e) { console.error(e); ctx.toast("L'assistant n'a pas pu s'ouvrir"); } },
   majApp: () => { if (enregistrement && enregistrement.waiting) enregistrement.waiting.postMessage("mettre-a-jour"); else location.reload(); },
-  ...minuteur.actions, ...seance.actions, ...programme.actions, ...progres.actions, ...plus.actions, ...mur.actions, ...fenetres.actions,
+  ...minuteur.actions, ...seance.actions, ...programme.actions, ...progres.actions, ...plus.actions, ...mur.actions, ...fenetres.actions, ...accueil.actions, ...coach.actions, ...echanges.actions, ...exercice.actions, ...modeles.actions,
 };
+// 8.70 (Q65) : « Fin de séance » pendant une séance de groupe clôt aussi celles des autres présents
+{ const bilan = ACTIONS.bilanOuvrir; ACTIONS.bilanOuvrir = async (c, d, el) => { if (coach.enGroupe(ctx)) await coach.actions.groupeFinir(ctx); return bilan(c, d, el); }; }
 // R99 (8.52) : replier une section replie aussi tout ce qu'elle contient
 function fermerInterieurs(el) { for (const b of plisInterieurs(el)) { if (b.dataset.act === "plier") state.ouverts.delete(b.dataset.k); else if (b.dataset.act === "replier") forcerFerme(b.dataset.cle); else if (state.modal) state.modal[b.dataset.k] = false; } }
 document.addEventListener("click", e => {
@@ -318,27 +380,45 @@ let regenEnCours = false;
 function regenererBlocs() {
   if (regenEnCours || !(store.doc.blocs || []).some(b => b.aRegenerer)) return; regenEnCours = true;
   import("./plan.js").then(({ genererBloc }) => {
-    store.modifier("blocs régénérés", d => { d.blocs = d.blocs.map(b => { if (!b.aRegenerer) return b; const n = genererBloc({ ...b.plan, id: b.id }, DATA.echelles); const { aRegenerer, ...reste } = b; return { ...reste, seances: n.seances }; }); }, { annulable: false });
+    store.modifier("blocs régénérés", d => { d.blocs = d.blocs.map(b => { if (!b.aRegenerer) return b; const n = genererBloc({ ...b.plan, id: b.id }, echellesSalle(d, DATA.echelles, b.plan)); const { aRegenerer, ...reste } = b; return { ...reste, seances: n.seances }; }); }, { annulable: false });
     rendre(false); }).catch(() => { /* hors ligne au premier lancement : réessayé au prochain */ }).finally(() => { regenEnCours = false; });
 }
+
+// Ce que chaque carnet ouvert demande (au lancement et quand le coach change de grimpeur)
+function preparerCarnet() {
+  cache = { doc: null }; cacheData = { doc: null, data: DATA };
+  // 8.56 (N15) : chaque séance notée garde une copie de la séance prévue ; le début des mesures est retenu (pour un futur changement de programme)
+  // 8.60 (Q60) : le programme vient du carnet (importé), plus de data.js ; le changement de programme se fait à l'import (journal gardé)
+  if (store.doc.programmeBase) {
+    const copie = JSON.parse(JSON.stringify(store.doc)), n = completerJournal(copie, ctx.programme, store.doc.programmeId), debut = ctx.data.dateDebut;
+    if (n || store.doc.debutMesures !== debut) store.modifier("journal", d => { completerJournal(d, ctx.programme, d.programmeId); d.debutMesures = debut; }, { annulable: false }); }
+  // Une séance restée ouverte depuis plus de 4 h est close ; son bilan sera demandé par la carte « hier » (pas pendant une séance de groupe en cours)
+  if (!(annuaire && annuaire.groupe)) { const closes = clotureAutomatique(JSON.parse(JSON.stringify(store.doc)), ctx.programme); if (closes.length) store.modifier("clôture automatique", d => clotureAutomatique(d, ctx.programme), { annulable: false }); }
+  store.abonner(() => { cache.doc = null; majEcranAllume(); if ((store.doc.blocs || []).some(b => b.aRegenerer)) setTimeout(regenererBlocs, 0); synchroniserPrenom(); });   // ex. après une restauration
+}
+// Le prénom du profil suit dans l'annuaire (sélecteur, Mes grimpeurs)
+function synchroniserPrenom() { const c = carnetActif(annuaire), p = (store.doc.profil && store.doc.profil.prenom) || "";
+  if (c && p && c.prenom !== p) ctx.majAnnuaire(a => { carnetActif(a).prenom = p; }); }
 
 // --- Démarrage ---
 (async () => {
   // A3 : si le téléphone refuse d'enregistrer (stockage plein…), le dire tout de suite et proposer un export (au plus une fois par minute)
   let alerteStockage = 0;
-  store = await ouvrirStore(undefined, { surErreur: () => { if (Date.now() - alerteStockage < 60000) return; alerteStockage = Date.now();
-    ctx.toast("⚠ Le téléphone n'a pas pu enregistrer (stockage plein ?). Exporte tes données maintenant.", null, { label: "Sauvegarde", action: () => ouvrir("sauvegarde") }); } });
+  surErreurStockage = () => { if (Date.now() - alerteStockage < 60000) return; alerteStockage = Date.now();
+    ctx.toast("⚠ Le téléphone n'a pas pu enregistrer (stockage plein ?). Exporte tes données maintenant.", null, { label: "Sauvegarde", action: () => ouvrir("sauvegarde") }); };
+  // 8.70 (Q70) : l'annuaire des carnets ; sans annuaire, le téléphone n'a qu'un carnet, sous la clé d'avant (« doc »)
+  stockage = await stockageParDefaut();
+  let brut = null; try { brut = await stockage.get("carnets"); } catch { brut = null; }
+  const cleActive = brut && Array.isArray(brut.carnets) ? ((brut.carnets.find(c => c.id === brut.actif) || brut.carnets[0] || {}).cle || "doc") : "doc";
+  store = await ouvrirStore(adaptateurCarnet(stockage, cleActive), { surErreur: surErreurStockage });
+  annuaire = lireAnnuaire(brut, store.doc);
+  for (const c of annuaire.carnets) if (c.id !== annuaire.actif) { try { const d = await lireCarnet(stockage, c); if (d) autres.set(c.id, d); } catch (e) { console.error("Carnet illisible", c.id, e); } }
+  preparerCarnet();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch { /* demande facultative : l'iPhone n'efface alors plus le stockage de lui-même */ }
-  if (store.doc.programmeId && store.doc.programmeId !== DATA.programmeId && Object.keys(store.doc.seances).length)
-    state.modal = { type: "nouveauProgramme", bloquant: true };
-  else if (!store.doc.programmeId) store.modifier("programme", d => { d.programmeId = DATA.programmeId; }, { annulable: false });
   document.documentElement.classList.toggle("grand", !!store.doc.reglages.grand);
-  // Une séance restée ouverte depuis plus de 4 h est close ; son bilan sera demandé par la carte « hier »
-  { const closes = clotureAutomatique(JSON.parse(JSON.stringify(store.doc)), ctx.programme); if (closes.length) store.modifier("clôture automatique", d => clotureAutomatique(d, ctx.programme), { annulable: false }); }
-  store.abonner(() => { cache.doc = null; majEcranAllume(); if ((store.doc.blocs || []).some(b => b.aRegenerer)) setTimeout(regenererBlocs, 0); });   // ex. après une restauration
   minuteur.configurer({ son: store.doc.reglages.son, quandFini: fini => { if (fini.type === "repos") ctx.toast("Repos terminé"); rendre(false); } });
   minuteur.restaurer();
-  state.semaineVue = Math.max(1, semaineDe(store.doc.reglages.dateDebut || DATA.dateDebut, ctx.aujourdhui()));
+  state.semaineVue = Math.max(1, semaineDe(ctx.data.dateDebut, ctx.aujourdhui()));
   // Ouverture : sur la séance en cours s'il y en a une, sinon sur le programme (sa carte « Aujourd'hui » mène à la séance du jour en un appui)
   { const enCours = ctx.programme.find(s => { const sa = store.doc.seances[s.id]; return sa && sa.debut && !sa.fin; });
     if (enCours) { state.vue = "seance"; state.seanceId = enCours.id; state.origine = "programme"; } else state.vue = "programme";
@@ -346,7 +426,10 @@ function regenererBlocs() {
     const dejaUtilisee = Object.keys(store.doc.seances || {}).length > 0;               // une app neuve reste sur le Programme (sa carte « Restaurer… »)
     if (!enCours && dejaUtilisee) { const auj = ctx.aujourdhui(), duJour = ctx.programme.find(s => s.date === auj && !s.bonus && etatSeance(s, store.doc.seances[s.id] || {}, auj) === "aujourdhui");
       let deja = ""; try { deja = localStorage.getItem("grimpe-ouverture-auto") || ""; } catch { /* stockage indisponible : on n'ouvre pas */ deja = auj; }
-      if (duJour && deja !== auj) { state.vue = "seance"; state.seanceId = duJour.id; state.origine = "programme"; try { localStorage.setItem("grimpe-ouverture-auto", auj); } catch { /* rien */ } } } }
+      if (duJour && deja !== auj) { state.vue = "seance"; state.seanceId = duJour.id; state.origine = "programme"; try { localStorage.setItem("grimpe-ouverture-auto", auj); } catch { /* rien */ } } }
+    if (estCoach(annuaire) && !enCours && state.vue !== "seance") state.vue = "grimpeurs";       // 8.70 : le coach arrive sur « Mes grimpeurs »
+    if (estCoach(annuaire) && annuaire.groupe && annuaire.groupe.seances[annuaire.actif] && !enCours) { state.vue = "seance"; state.seanceId = annuaire.groupe.seances[annuaire.actif]; }
+    if (!store.doc.accueilFait && !enCours && !estCoach(annuaire)) state.vue = "accueil"; }                // 8.60 (N28) : une app neuve s'ouvre sur le premier lancement
   rendre(true); majEcranAllume();
   regenererBlocs();
   verifierStyle();

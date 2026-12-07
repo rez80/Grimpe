@@ -18,9 +18,10 @@ export const INFOS = {
     "Repères : ✓ déjà réussie, ✗ et le nombre d'essais pour un projet, ★ à essayer. Bord plus épais : déjà grimpée aujourd'hui.",
     "Les petits ✓ ✗ en bout de ligne : une voie ou un bloc qui n'est pas (encore) dans l'app. « + Nouvelle voie » l'ajoute pour de bon ; « Autre voie… » cherche dans toute la salle (couleur, état, niveau)."]],
   feux: ["Feux verts", [
-    "Un feu vert dit qu'une étape suivante est raisonnable : un projet en 5c, un premier essai en 6a, un projet de bloc 6A, plus de volume.",
+    "Un feu vert dit qu'une étape suivante est raisonnable : l'objectif du bloc atteint, un cran de plus, du dévers, plus de volume.",
     "Chaque feu a ses critères (barres) ; il passe au vert quand tous sont atteints. Les feux marqués ⓘ (dévers) indiquent seulement quoi travailler.",
     "« Voies différentes » : une voie de salle compte une fois, quel que soit le nombre de passages. Un passage noté sur une ligne de cotation, sans voie, compte comme une voie déjà faite (sauf si tu l'as marqué « nouvelle voie »).",
+    "Les essais et les voies ou blocs différents se comptent depuis le début du bloc ; la réussite (%), sur les 4 dernières semaines : les premiers échecs du bloc ne pèsent plus jusqu'au bout.",
     "Les taux tiennent compte des essais que tu indiques après une réussite (« réussie au 4ᵉ essai » = 3 échecs), sans compter deux fois ceux déjà notés.",
     "« À ce rythme » compare avec il y a quatre semaines ; il n'apparaît qu'après quatre semaines de programme."]],
   niveau: ["Niveau consolidé", [

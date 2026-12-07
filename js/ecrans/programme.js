@@ -1,8 +1,9 @@
 // ecrans/programme.js — le programme semaine par semaine, la semaine dépliée, les outils de semaine.
+import { texteCot, cotCourte } from "../objectif.js";
 import { h, si, classes, ico, pli, forcerOuvert, liste } from "../html.js";
 import { etatSeance, etapesSeance, dureeSeance, activiteAffichee, nomSeance, discipline, seanceARegler } from "../programme.js";
 import { semaineDe, dateSeance, ajouterJours, jourMois, court, hm, JOURS, nomJour, jourSemaine } from "../dates.js";
-import { reussi } from "../analyse.js";
+import { reussi, dateDe } from "../analyse.js";
 import { feuxBloc, finBloc } from "../blocs.js";
 import * as editeur from "./editeur.js";
 import { carteHier } from "./seance.js";
@@ -22,6 +23,8 @@ export function rendre(ctx) {
   // R48 + R49 (8.43) : en haut « Aujourd'hui » — les rappels réunis en une ligne « À régler » (la sauvegarde en retard reste en entier),
   // puis la carte du jour (Commencer, Noter seulement, « Ensuite… ») ; R50 : « Ton programme » à part, sur un panneau
   const R = elementsARegler(ctx, auj, wNow);
+  // 8.60 (N16) : sans programme (ni importé, ni bloc construit) : un journal, et de quoi commencer
+  if (!doc.programmeBase && !(doc.blocs || []).length) return programmeVide(ctx, auj, R, proch);
   let out = h`${carteRestaurer(ctx)}<section class="zone-auj"><p class="zone-titre">Aujourd'hui · ${court(auj)}</p>${R.urgent}${ligneARegler(R.items)}${carteAujourdhui(ctx, auj, proch)}</section><div class="prog-section"><h2>Ton programme</h2></div><div class="prog-panneau">`;
   // Les blocs (B1, B2…) : une carte par bloc, son état se voit (en cours : ouvert, bord ocre ; terminé : atténué ; à venir : pointillés).
   // Dedans, une ligne par semaine, avec la phase en pastille de couleur (mêmes couleurs que l'assistant).
@@ -34,7 +37,7 @@ export function rendre(ctx) {
     if (etat === "termine") { const F = construit ? feuxBloc(construit, { programme: P, doc, aujourdhui: dateSeance(debut, fin, "Dimanche"), dateDebut: debut }).filter(f => !f.info) : [];
       resume = h`<span class="petit">terminé · ${F.length ? `feux ${F.filter(f => f.ok).length}/${F.length}` : `${faitesB}/${semB.length}`}</span>`; }
     if (etat === "avenir") resume = h`<span class="petit">dès le ${jourMois(dateSeance(debut, ph.semaines[0], "Lundi"))}</span>`;
-    const sous = h`${ph.semaines[0] === fin ? `semaine ${fin}` : `semaines ${ph.semaines[0]} → ${fin}`}${construit && construit.plan && construit.plan.objectif ? ` · objectif ${construit.plan.objectif.disc.toLowerCase()} ${construit.plan.objectif.cot}` : ""}`;
+    const sous = h`${ph.semaines[0] === fin ? `semaine ${fin}` : `semaines ${ph.semaines[0]} → ${fin}`}${construit && construit.plan && construit.plan.objectif ? ` · objectif ${construit.plan.objectif.disc.toLowerCase()} ${cotCourte(ctx.doc, ctx.data, construit.plan.objectif.disc, construit.plan.objectif.cot)}` : ""}`;
     const cleB = `prog-bloc-${ph.id || (ph.avant ? "avant-" : "") + (ph.bloc || "p")}${etat === "termine" ? "-fini" : ""}`;
     if (etat === "en-cours" && state.arriveeProgramme) forcerOuvert(cleB);
     // R29 + R32 (8.42) : le titre sur une ligne ; dessous les semaines et l'objectif ; puis une jauge lisible « 6 / 24 séances »
@@ -88,7 +91,7 @@ function carteBilanBloc(ctx, wNow) {
     return h`<div class="carte carte-bilan-bloc"><div class="cc-tete">${ico("cible")}<b>${b.nom} · ${b.titre} : terminé</b></div>
       <div class="ligne-res"><span>Séances faites</span><b>${faites}/${S.length}</b></div>
       <div class="ligne-res"><span>Niveau consolidé en ${disc.toLowerCase()}</span><b>${avant || "—"} → ${apres}</b></div>
-      ${F.map(f => h`<div class="ligne-res"><span>${f.titre}</span><b class="${f.ok ? "ok" : ""}">${f.ok ? "✓ atteint" : "pas encore"}</b></div>`)}
+      ${F.map(f => h`<div class="ligne-res"><span>${texteCot(ctx, f.titre)}</span><b class="${f.ok ? "ok" : ""}">${f.ok ? "✓ atteint" : "pas encore"}</b></div>`)}
       <div class="ed-rangee"><button class="principal" data-act="assistantOuvrir" data-suite="${b.id}">Construire le bloc suivant</button><button data-act="bilanBlocVu" data-id="${b.id}">Plus tard</button></div></div>`; });
 }
 
@@ -117,11 +120,25 @@ function cartesAPreciser(ctx) {
   return ctx.programme.filter(s => { const sa = ctx.saisie(s.id); return sa.mode === "noter" && sa.fin && !sa.precise; }).map(s => { const sa = ctx.saisie(s.id), n = (sa.tentatives || []).filter(t => t.res === "ok" && !t.approx).length;
     return h`<div class="carte carte-preciser"><span><b>À préciser</b><br><span class="petit">${nomSeance(s, sa)} · ${court(sa.dateReelle || s.date)} · ${n} réussite${n > 1 ? "s" : ""}</span></span><button class="principal" data-act="preciserOuvrir" data-id="${s.id}">Préciser</button></div>`; });
 }
+// 8.60 (N16) : le Programme d'un carnet sans programme — « Noter une séance », « Construire un bloc », « Importer un programme », puis les dernières séances
+function programmeVide(ctx, auj, R, proch) {
+  const faites = ctx.programme.filter(s => ctx.saisie(s.id).fin).sort((a, b) => (dateDe(b, ctx.doc) > dateDe(a, ctx.doc) ? 1 : -1)).slice(0, 5);
+  const ligne = s => { const sa = ctx.saisie(s.id), n = (sa.tentatives || []).length;
+    return h`<button class="mini-seance" data-act="bandeOuvrir" data-id="${s.id}"><span><b>${court(dateDe(s, ctx.doc))}</b> · ${nomSeance(s, sa)}</span><span class="petit">${n} passage${n > 1 ? "s" : ""}${sa.duree || (sa.fin && sa.debut) ? ` · ${hm(sa.duree || Math.round((sa.fin - sa.debut) / 1000))}` : ""}</span></button>`; };
+  const html = h`<section class="zone-auj"><p class="zone-titre">Aujourd'hui · ${court(auj)}</p>${R.urgent}${ligneARegler(R.items)}${proch ? carteAujourdhui(ctx, auj, proch) : ""}
+    <div class="carte carte-sans-prog"><b>Pas de programme</b><p class="petit">Note tes séances librement ; un programme peut venir plus tard.</p>
+      <div class="prog-vide-btns"><button class="principal" data-act="creationOuvrir">${ico("play")} Noter une séance</button>
+        <button class="contour" data-act="assistantOuvrir">${ico("cible")} Construire un bloc</button>
+        <button class="contour" data-act="programmeImporterOuvrir">${ico("recevoir")} Importer un programme</button></div></div></section>
+    ${si(faites.length, () => h`<p class="zone-titre">Tes dernières séances</p><div class="carte liste-mini">${faites.map(ligne)}</div>`)}`;
+  return { html, titre: h`<b>Programme</b>` };
+}
+
 // Le bloc 1 refait ensemble (modèle « Le 5 en bloc ») : proposé une fois, jusqu'à ce qu'il soit créé ou écarté
 const CLE_MODELE = "grimpe-modele-cinq-bloc-vu";
 function carteModele(ctx, wNow) {
   let vu = false; try { vu = !!localStorage.getItem(CLE_MODELE); } catch { /* ignore */ }
-  if (vu || wNow > 8 || (ctx.doc.blocs || []).some(b => b.plan && b.plan.modele === "cinq-bloc")) return "";
+  if (true || vu || wNow > 8 || (ctx.doc.blocs || []).some(b => b.plan && b.plan.modele === "cinq-bloc")) return "";      // 8.60 (A31) : carte propre au programme de départ de Red, retirée ; le modèle reste dans l'assistant (Modèle ›)
   return h`<div class="carte carte-modele"><b>Ton bloc 1 refait est prêt</b><p class="petit">« Le 5 en bloc » remplace les semaines 2 à 8. Les séances déjà faites restent.</p>
     <div class="ed-rangee"><button data-act="assistantOuvrir" data-modele="cinq-bloc" data-recap="1">Voir</button><button data-act="modeleEcarter">Plus tard</button></div></div>`;
 }
@@ -156,6 +173,9 @@ function elementsARegler(ctx, auj, wNow) {
     // R53 (8.44) : même urgente, la sauvegarde tient sur une ligne, avec son bouton au bout
     if (!ref || Date.now() - ref > 7 * 864e5) urgent = h`<div class="ligne-sauvegarde"><span><b>${n} séance${n > 1 ? "s" : ""}</b>&nbsp;${ref ? `depuis le ${new Date(ref).toLocaleDateString("fr-BE").slice(0, 5)}` : "à sauver"}</span><button class="principal" data-act="ouvrirVue" data-vue="sauvegarde">Sauvegarder</button><button class="ls-fermer" data-act="sauvegardePlusTard" aria-label="Plus tard">✕</button></div>`;
     else items.push({ court: "sauvegarde", html: sv }); }
+  // 8.60 (Q60) : le programme d'avant n'est plus dans l'app ; tant que son fichier n'est pas importé, on le rappelle
+  if (doc.programmeAImporter && !doc.programmeBase) items.push({ court: "programme à importer", html: h`<div class="carte carte-importer"><b>Ton programme de base est à importer</b><p class="petit">Il n'est plus dans l'app : sur ton PC, <code>grimpe.py app</code> fabrique <code>programme-${doc.programmeAImporter}.json</code>. Tes séances notées restent dans ton journal ; elles retrouvent leur place à l'import.</p>
+    <div class="ed-rangee"><button class="principal" data-act="programmeImporterOuvrir">${ico("recevoir")} Importer</button><button data-act="programmeAImporterOublier">Je n'en ai plus besoin</button></div></div>` });
   const mo = carteModele(ctx, wNow); if (mo) items.push({ court: "bloc refait", html: mo });
   carteBilanBloc(ctx, wNow).forEach(b => items.push({ court: "bilan du bloc", html: b }));
   const hier = seanceARegler(ctx.programme, doc, auj), hc = carteHier(ctx);
@@ -212,7 +232,7 @@ const hmCourt = sec => hm(sec).replace(" h ", "h");
 
 export function menuEcran(ctx) { const carte = !!document.querySelector("#ecran .carte-modele [data-act=assistantOuvrir], #ecran .carte-bilan-bloc [data-act=assistantOuvrir]");   // pas de doublon avec la page
   // H50 (8.50) : Options rassemble ce qui se modifie (R84 : semaine, bloc) ; les ✎ et la Fiche du bloc restent des raccourcis
-  return { titre: "Programme", items: [{ label: "+ Séance", act: "creationOuvrir" }, ...(carte ? [] : [{ label: "+ Nouveau bloc (assistant)", act: "assistantOuvrir" }]),
+  return { titre: "Programme", items: [{ label: "+ Séance", act: "creationOuvrir" }, { label: "Importer un programme…", act: "programmeImporterOuvrir" }, ...(carte ? [] : [{ label: "+ Nouveau bloc (assistant)", act: "assistantOuvrir" }]),
     { label: "Modifier une semaine…", act: "semaineModifOuvrir" }, ...((ctx.doc.blocs || []).length ? [{ label: "Modifier un bloc…", act: "blocModifOuvrir" }] : [])] }; }
 
 // Options › « Modifier une semaine… » / « Modifier un bloc… » : choisir dans des listes, puis l'action
@@ -270,6 +290,9 @@ export const actions = {
   blocRetirer: (ctx, d) => { const b = (ctx.doc.blocs || []).find(x => x.id === d.id); if (!b) return;
     ctx.modifier(`bloc ${b.nom} retiré`, x => { x.blocs = x.blocs.filter(y => y.id !== d.id); }); ctx.toast(`${b.nom} · ${b.titre} retiré : le programme d'avant revient`, () => ctx.agir("annuler")); },
   bilanBlocVu: (ctx, d) => { try { localStorage.setItem(`grimpe-bilan-bloc-${d.id}`, "1"); } catch { /* ignore */ } ctx.rendre(); },
+  // 8.60 (Q60) : importer un fichier programme (grimpe.py, un coach)
+  programmeImporterOuvrir: ctx => ctx.ouvrirModal({ type: "importProgramme", prog: null, erreur: "" }),
+  programmeAImporterOublier: ctx => { if (!confirm("Ne plus rappeler l'import du programme de base ? Tes séances notées restent dans ton journal.")) return; ctx.modifier("programme à importer oublié", d => { d.programmeAImporter = null; }); ctx.rendre(); },
   departVide: ctx => { try { localStorage.setItem(CLE_VIDE, "1"); } catch { /* ignore */ } ctx.rendre(); },
   seanceMenu: (ctx, d) => { ctx.state.seanceId = d.id; ctx.ouvrirModal({ type: "menu", seanceId: d.id }); },
   passageHorsSeance: ctx => ctx.ouvrirModal({ type: "passageAncien", date: ctx.aujourdhui(), dateInconnue: false, disc: "Voie", cot: "", chiffre: "", profil: "Vertical", res: "", n: 1, couleur: "", nom: "", salle: "" }),

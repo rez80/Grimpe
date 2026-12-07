@@ -2,6 +2,64 @@
 
 Les nouveautés de chaque version, de la plus récente à la plus ancienne. Le guide de l'app est dans **LISEZMOI.md**.
 
+## 9.0 — l'app pour tous : grimpeur seul, grimpeur et coach, coach
+La 9.0 termine le chantier « Journal et entraîneur » (8.56 à 8.90) : le journal appartient au grimpeur, le programme est facultatif, un coach suit plusieurs grimpeurs, et tout s'échange par fichiers, sans compte ni serveur.
+- **Vérifiée avec une vraie sauvegarde** (document 8, 21 séances, 217 passages) : conversion, programme réimporté, niveaux et feux verts identiques à l'ancienne version.
+- **Corrections** : la restauration ne dit plus « d'un autre programme » à tort (V1) ; après « Importer un programme », la copie des séances prévues dans le journal est faite tout de suite (V2) ; la conversion laisse vide « Début de l'escalade » dans le Profil (V3).
+- **Contrastes** (A32) : pastilles de phase Base et Respiration (clair) et Construction (sombre), « Retirer ce bloc », « ✗ n projets », « + » et « + Nouvelle salle », « Sautée » / « Déjà faite », légende de la courbe, niveau d'une tuile, « ? n » des semaines, garde-fou (sombre) ; couleurs des grimpeurs un ton plus foncées. Des teintes plus foncées des mêmes couleurs, aucune couleur nouvelle. Restent voulus : la flèche inactive d'Historique, le sous-titre de « ▶ Noter seulement » (choix de la 8.52).
+- **Aide** : nouvelle section « Pour commencer » (profil, salle, première séance, programme, progrès, sauvegarde, coach) ; « Principe » réécrit pour un nouvel utilisateur.
+- **LISEZMOI** réécrit pour quelqu'un qui découvre l'app : à qui elle sert, démarrer, puis chaque écran ; coach et échanges en une section ; le document et l'annuaire décrits.
+
+## 8.90 — assistant « Nouvel exercice », modèles de bloc
+- **Nouvel exercice** (N22, Q82) : le « + » de la Bibliothèque ouvre un assistant en 6 étapes avec un exemple sous chaque champ ; les fiches proches sont signalées (doublons) ; but, dose et « réussi quand » obligatoires ; mots du lexique repérés au récapitulatif. « Modifier » garde la fenêtre complète.
+- **Fiches du coach** (Q81) : en mode coach, une fiche créée, modifiée ou retirée l'est chez tous les grimpeurs ; elle part avec le fichier du coach.
+- **Modèles de bloc** (N24, Q83) : « Enregistrer comme modèle… » dans la fiche d'un bloc ; proposés par l'assistant ; objectif fixe ou relatif au niveau du grimpeur (les secondaires suivent) ; Bibliothèque › Modèles de bloc. Dans la sauvegarde.
+- **Premier bloc (débutant)** (Q84) : l'ancien « Le 5 en bloc » devient un exemple neutre, placé après le programme, objectif = son niveau + 2 crans.
+- Correction : la fenêtre « Modifier l'exercice » n'enregistrait pas la dose ni « réussi quand ».
+
+## 8.80 — échange coach ↔ grimpeur, Mes objectifs
+- **Envoyer** (N18, Q75, Q78) : Profil › « Envoyer à mon coach » (le journal et le plan) ; Mes grimpeurs › « Envoyer à Léa » (programme, blocs, grand objectif, séances de groupe, mots du coach). Feuille de partage ; seul le prénom voyage (N29).
+- **Recevoir un fichier** (Plus) : reconnaît le journal, le fichier du coach, une salle, un programme ou une sauvegarde ; « C'est… » une seule fois pour un nouveau grimpeur ; ce qui va changer, avant de recevoir ; réception annulable.
+- **Réunir sans doublon** (Q67, Q76, Q77) : rien n'est effacé ; même passage jamais compté deux fois (le plus grand nombre des deux côtés) ; changements du plan réunis, bloc construit suivant le coach ; bilan complété là où il était vide ; une salle de même nom est la même salle.
+- **Mot du coach** (N27) : Options d'une séance en mode coach ; en tête de la séance chez le grimpeur.
+- **Salle partagée** (N25) : Options d'une salle › « Envoyer cette salle… » ; à la réception, « même salle ? » et ajout de ce qui manque.
+- **Mes objectifs** (Q79) : en tête de Progrès, le grand objectif, les jalons et le bloc en cours avec ses feux verts rangés par rôle ; un jalon touché montre son objectif (« Construire ce bloc »). Les feux verts quittent l'onglet Niveau ; dans la fiche du bloc, une ligne « Mes objectifs › ».
+
+## 8.70 — mode coach, Mes grimpeurs, séance de groupe
+- **Plusieurs carnets sur un téléphone** (Q70) : un par grimpeur ; ton carnet reste où il était (rien ne déménage).
+- **Mode coach** (N17, Q63, Q72, Q74) : « Je suis coach » au premier lancement, avec « Je grimpe aussi » ; ou Réglages › Mode coach, réversible. « Grimpeur : Léa · changer ▾ » en haut des écrans, un trait de sa couleur sous l'en-tête.
+- **Mes grimpeurs** (N26) : une ligne par grimpeur (dernière séance, jalon en cours, douleur récente), « + Grimpeur », « Séance de groupe ». Tuile de Plus et écran d'ouverture du coach.
+- **Séance de groupe** (Q65, Q73, N30) : présents, activité, salle ; « Tu notes pour Léa » en grand à sa couleur, puces des présents ; chaque passage dans le carnet du grimpeur ; « Passages du groupe » avec l'initiale, ✎ pour donner un passage à un autre ; fin du groupe : bilan de chacun dans son carnet.
+- **Sauvegarde** (Q71) : le fichier contient tous les carnets ; une ancienne sauvegarde se restaure toujours.
+- Couleurs des grimpeurs prises dans celles de l'app (jamais le rouge), turquoise et orange un ton plus foncés pour l'initiale blanche.
+
+## 8.60 — premier lancement, profil, programme importé depuis un fichier
+- **Premier lancement** (étape 2 du chantier « Journal et entraîneur ») : 4 écrans — prénom (ou Restaurer une sauvegarde), salle et son échelle, niveau et jours de grimpe, puis Construire un bloc / Noter seulement / Importer un programme. Tout est facultatif.
+- **Profil** (N23) : nouvelle tuile aubergine en tête de Plus (les tuiles passent à deux par ligne) ; moi, niveau, semaine, salles, prudence. L'assistant « Construire un bloc » part du profil (jours, partenaire, durée, niveau de départ).
+- **Programme sans programme** : Noter une séance, Construire un bloc, Importer un programme, tes dernières séances.
+- **Le programme de base sort de l'app** (Q60) : `grimpe.py app` fabrique `programme-AAAA-MM-JJ.json`, à importer via Programme › Options › Importer un programme…. Même programme : les séances notées reprennent leur place ; autre programme : journal gardé. Un rappel dans « À régler » tant que ton programme n'est pas réimporté.
+- Plus rien de propre à un grimpeur dans l'app : textes d'aide neutres, carte « bloc refait » retirée (le modèle reste dans l'assistant).
+- « Tout effacer » ramène au premier lancement.
+- Document version 10 (profil, programme de base, début du journal). Un carnet déjà utilisé ne revoit pas l'accueil.
+
+## 8.58 — feux verts plus justes, séances aux cotations de ta salle, outils d'audit
+- **Feux verts** (A28) : la réussite (%) se mesure sur les **4 dernières semaines** ; les essais et les blocs différents comptent toujours depuis le début du bloc. Les échecs des premières semaines ne pèsent plus jusqu'au bout. Le critère l'indique (« · 4 dern. sem. ») ; aussi pour l'avancement des jalons du grand objectif.
+- **Séances générées aux cotations de ta salle** (A29) : l'assistant ne propose plus de cotation que ta salle n'a pas (plus de « 6A » à Verviers : la pyramide passe par 5+ puis 6A+). Vaut pour les nouveaux blocs et les blocs que tu modifies dans l'assistant ; « Partir du bloc précédent » choisit aussi le cran suivant parmi les cotations de la salle. Les blocs déjà créés ne sont pas réécrits (leurs séances faites gardent leurs étapes).
+- **Thème sombre** : la carte du grand objectif prend l'ocre foncé du thème clair, pour un texte blanc lisible (relevé par le nouvel outil d'audit).
+- **Outils d'audit** (A30, sur le PC seulement) : `tests/navigateur/audit/` — `controle.py` (captures clair et sombre de tous les écrans, contrastes, formes) et `annee.py` (une année de séances fictives : temps de rendu, taille de la sauvegarde).
+
+## 8.57 — toutes les cotations dans l'échelle de ta salle
+- **Harmonisation des cotations** (H55, « harmonise tout ») : partout où l'app affiche une cotation, c'est d'abord celle de ta salle de référence (Verviers en bloc), l'échelle de l'app à côté quand il y a la place (« 4 · ≈ 5+ »), seule dans les titres, tuiles et graphiques (« B 4 »).
+  - Plan de séance : « Essai sur Projet : bloc 5 · ≈ 6A+ », « Bloc 4 · ≈ 5+ », aussi « voie » et « Dévers en … » ; une cotation que la salle n'a pas prend la plus proche au-dessus (plan, objectifs).
+  - Feux verts, objectifs secondaires (« Dévers en 4 »), critères (« Réussite en bloc 5 en vertical ») : Progrès, fiche du bloc, assistant, Programme.
+  - Progrès : niveau consolidé, tuile Niveau, courbe, détail par cotation, meilleures cotations ; Historique : pyramide, jalons, courbe par mois. Pour ces comptes, une cotation venue d'une autre salle reste dans l'échelle de l'app (elle n'est pas arrondie).
+- Les comptes restent faits dans l'échelle de l'app, toutes salles confondues : rien ne change dans tes données.
+
+## 8.56 — journal gardé, grand objectif et jalons, cotations de la salle
+- **Le journal ne dépend plus du programme** (N15, étape 1 du chantier « Journal et entraîneur ») : chaque séance notée garde une copie de la séance prévue ; un nouveau programme n'efface plus tes séances ni tes mesures (seules les modifications de l'ancien plan repartent de zéro). Rien ne change à l'écran. Document 9 : la conversion se fait toute seule au premier lancement.
+- **Grand objectif** (N20, maquette validée) : en tête de Progrès, « Grand objectif · bloc 7 · voie 6b », le détail et les jours restants, la frise des jalons B1 → B5 (un par bloc d'entraînement) et le jalon en cours avec ses jauges. Fenêtre : cartes Bloc et Voie en cotations de ta salle, puis la liste des jalons, modifiables. Encadré « Jalon n sur N du grand objectif » en tête de la fiche du bloc et à l'étape 2 de l'assistant. L'ancien objectif de saison devient le grand objectif. Export CSV : `jalons.csv` (une ligne par jalon).
+- **Cotations de la salle** (N19) : le plan écrit « Bloc 5 · ≈ 6A+ » au lieu de « Bloc niveau 6A » (qui n'existe pas à Verviers : la plus proche au-dessus) ; feux verts et jalons en cotations de la salle (« Bloc 5 consolidé ») ; à l'étape 2 de l'assistant, une cotation que la salle n'a pas est grisée (« 6A · pas à Verviers »).
+
 ## 8.55 — retours du 7 décembre
 - **Bilan** : « Relier à un bloc » et « Réussites : aisance » réunis en une seule section repliée, « À compléter » (« 2 à relier · 3 aisances ») (R106) ; les blocs proposés pour relier sont les tuiles habituelles, 5 par ligne (R104).
 - **Programme** : le bouton « Fiche du bloc » prend toute la largeur, avec son détail dedans (R102).

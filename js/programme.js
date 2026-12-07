@@ -12,6 +12,7 @@ import { appliquerBlocs } from "./blocs.js";
 
 import { dateSeance, JOURS, ecartJours } from "./dates.js";
 import { etapesDe, decouper, texteDe, titreAction, genreRoutine } from "./parseur.js";
+import { seancesArchivees } from "./journal.js";
 
 export function programmeEffectif(data, doc) {
   const debut = doc.reglages.dateDebut || data.dateDebut;
@@ -31,6 +32,8 @@ export function programmeEffectif(data, doc) {
     } else if (o.op === "date") { const x = P.find(s => s.id === o.cible); if (x) x.dateFixee = o.date; }
   }
   P.forEach(s => { s.datePrevue = dateSeance(debut, s.semaine, s.jour); s.date = s.dateFixee || s.datePrevue; });
+  // 8.56 (N15) : les séances notées d'un ancien programme restent dans le journal (séances archivées)
+  P.push(...seancesArchivees(doc, new Set(P.map(s => s.id)), debut));
   P.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : JOURS.indexOf(a.jour) - JOURS.indexOf(b.jour) || a.id.localeCompare(b.id));
   return P;
 }

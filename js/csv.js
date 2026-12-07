@@ -1,4 +1,4 @@
-// csv.js — export « pour analyse » : un zip de 7 fichiers CSV (Excel, LibreOffice, Python…), chargé seulement à la demande.
+// csv.js — export « pour analyse » : un zip de fichiers CSV (9 depuis la 8.56, avec jalons.csv) (Excel, LibreOffice, Python…), chargé seulement à la demande.
 // Tout se fait sur le téléphone : rien ne part sur Internet. Le jeton GitHub n'est jamais dans le document, donc jamais ici.
 // Séparateur « ; » et BOM UTF-8 : Excel en français ouvre les fichiers directement, accents compris. La sauvegarde reste le JSON.
 
@@ -8,6 +8,7 @@ import { salleDe, secteurDe } from "./salles.js";
 import { feuxBloc, finBloc } from "./blocs.js";
 import { suiviTous } from "./suivi.js";
 import { dateSeance } from "./dates.js";
+import { jalonsGrand, avancementJalon } from "./objectif.js";
 
 const BOM = "﻿";
 const cellule = v => { if (v == null) return ""; if (typeof v === "boolean") return v ? "oui" : "non"; if (typeof v === "number") return String(v).replace(".", ",");
@@ -42,8 +43,13 @@ export function tables({ programme, doc, aujourdhui, dateDebut, notes = true, ex
   const blocs = (doc.blocs || []).flatMap(b => (dateDebut ? feuxBloc(b, { programme, doc, aujourdhui, dateDebut }) : []).flatMap(f => f.criteres.map(c => ({
     bloc: b.nom, titre: b.titre, semaines: `${b.debut}-${finBloc(b)}`, objectif: b.plan && b.plan.objectif ? `${b.plan.objectif.disc} ${b.plan.objectif.cot}` : "", feu: f.titre, role: f.role || "", feu_atteint: !!f.ok,
     critere: c.t, valeur: c.val, cible: c.cible, atteint: !!c.ok }))));
+  // 8.56 (N20) : le grand objectif, un jalon par ligne (critère du jalon, valeur aujourd'hui)
+  const jalons = !doc.grandObjectif || !dateDebut ? [] : jalonsGrand(doc, dateDebut, aujourdhui).map(j => { const J = j.jalon || {}, a = avancementJalon(j, { programme, doc, aujourdhui, dateDebut });
+    return { jalon: j.n, bloc: j.nom, construit: j.construit, debut: j.debut, fin: j.fin, bloc_cotation: (J.bloc || {}).cot || "", bloc_profil: (J.bloc || {}).profil || "", bloc_differents: (J.bloc || {}).nb || "", bloc_reussite: (J.bloc || {}).taux || "",
+      voie_cotation: (J.voie || {}).cot || "", voie_mode: (J.voie || {}).mode || "", etat: a ? a.etat : "", atteint: a ? a.atteint : "", grand_objectif: [doc.grandObjectif.texte, doc.grandObjectif.date].filter(Boolean).join(" · ") }; });
   const exercicesPerso = (doc.exos || []).map(x => ({ nom: x.nom, fiche_origine: x.base || "", categorie: x.categorie, niveau: x.niveau, discipline: x.discipline, but: x.but, comment: x.comment, securite: x.securite }));
   return {
+    "jalons.csv": versCSV(["jalon", "bloc", "construit", "debut", "fin", "bloc_cotation", "bloc_profil", "bloc_differents", "bloc_reussite", "voie_cotation", "voie_mode", "etat", "atteint", "grand_objectif"], jalons),
     "blocs.csv": versCSV(["bloc", "titre", "semaines", "objectif", "feu", "role", "feu_atteint", "critere", "valeur", "cible", "atteint"], blocs),
     "exercices.csv": versCSV(["nom", "fiche_origine", "categorie", "niveau", "discipline", "but", "comment", "securite"], exercicesPerso),
     "suivi_exercices.csv": versCSV(["exercice", "etat", "fois", "derniere", "dates"], suivi),

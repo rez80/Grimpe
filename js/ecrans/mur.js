@@ -140,6 +140,7 @@ export function menuEcran(ctx) { const s = salleDe(ctx.doc, ctx.state.salleId); 
   return { titre: s.nom, items: [
     ...(dem ? [] : [{ label: `+ Ajouter plusieurs ${motSalle(s)}…`, act: "ajoutPlusieursOuvrir" }]),
     { label: `Sélectionner plusieurs ${motSalle(s)}`, act: "classerDebut" },
+    { label: "Envoyer cette salle…", act: "salleEnvoyer", ico: "envoyer" },
     { label: dem ? `Voir les ${motSalle(s)} en place` : `Voir les ${motSalle(s)} démonté${s.type === "Bloc" ? "s" : "es"}`, act: "filtreDemontees" },
     // H50 (8.50) : Options, lieu central des modifications (les ✎ restent sur chaque secteur)
     ...(dem ? [] : [{ label: "+ Secteur", act: "secteurNouveau" }]), ...((s.secteurs || []).length ? [{ label: "Modifier un secteur…", act: "secteurChoisirOuvrir" }] : []),

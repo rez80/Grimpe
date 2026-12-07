@@ -1,5 +1,6 @@
 // ecrans/seance.js — l'écran Séance, vu du mur : rien n'est demandé pendant la séance.
 // Le plan se lit, un curseur dit où on en est, les voies se touchent, la douleur et la fin ont un bouton. C'est tout.
+import { texteCot, texteEnSalle } from "../objectif.js";
 import { h, si, classes, lier, ico, pictoProfil, pli, ouvert, liste as listeDeroulante } from "../html.js";
 import { etapesSeance, dureeEtape, dureeSeance, etatSeance, discipline, reposDefaut, seanceARegler, activiteAffichee, nomSeance } from "../programme.js";
 import { versionsDe, titreAction } from "../parseur.js";
@@ -72,13 +73,14 @@ export function rendre(ctx) {
   const s = courant(ctx);
   if (!s) return { html: h`<p class="carte">Aucune séance dans le programme.</p>`, titre: "Séance" };
   const sa = ctx.saisie(s.id), { data, doc, state } = ctx, auj = ctx.aujourdhui();
+  salleTexte = { Bloc: salleCourante(ctx, s, sa, "Bloc"), Voie: salleCourante(ctx, s, sa, "Voie") }; echTexte = data.echelles || {};
   const etapes = etapesSeance(s, sa), versions = versionsDe(s.contenu), etat = etatSeance(s, sa, auj), disc = discipline(s, sa);
   const enCours = etat === "encours", avant = !sa.debut && !sa.fin && etat !== "sautee", estGrimpe = ["Voie", "Bloc"].includes(disc);
   const duree = dureeSeance(s, etapes, data, doc.reglages), courante = etapeCourante(sa, etapes);
   let out = h``;
 
   // Feux verts tout juste atteints : une carte, une fois
-  for (const f of ctx.bilan.nouveauxFeux) out = h`${out}<div class="carte feu-carte"><div><b><span class="feu-pt ok"></span> Feu vert : ${f.titre}</b><br><span class="petit">${f.criteres.map(c => `${c.t} : ${c.val}${c.pct ? " %" : ""}`).join(" · ")}</span></div><button data-act="feuVu" data-id="${f.id}">Vu !</button></div>`;
+  for (const f of ctx.bilan.nouveauxFeux) out = h`${out}<div class="carte feu-carte"><div><b><span class="feu-pt ok"></span> Feu vert : ${texteCot(ctx, f.titre)}</b><br><span class="petit">${f.criteres.map(c => `${texteCot(ctx, c.t)} : ${c.val}${c.pct ? " %" : ""}`).join(" · ")}</span></div><button data-act="feuVu" data-id="${f.id}">Vu !</button></div>`;
   // Bandeau
   const sousTitre = sa.fin ? `✓ Faite en ${hm(dureeReelle(sa))} · prévu ≈ ${hm(duree)}` : etat === "sautee" ? `Sautée${sa.raison ? " · " + sa.raison : ""}` : `≈ ${hm(duree)} · ${actives(etapes).length} étapes${s.date === auj || etat === "aujourdhui" ? ` · fin vers ${hhmm(Date.now() + duree * 1000)}` : ""}`;   // R7 : l'heure de fin estimée
   const theme = etapes.find(e => e.type === "info" && /^thème/i.test(e.texte));
@@ -251,17 +253,23 @@ function boutonsEtape(ctx, s, sa, e, grands) {
 }
 
 // Une cible « bloc 5 » affiche aussi son équivalent dans la salle du jour : « 3 · ≈ 5 »
-function badgeCot(ctx, g) { const s = courant(ctx), sa = s ? ctx.saisie(s.id) : {}, salle = s ? salleCourante(ctx, s, sa, g.disc) : null; return deuxCot(salle, g.disc, "", g.cot); }
-const titreDe = e => e.type === "routine" ? e.nom : titreAction(e);
+function badgeCot(ctx, g) { const s = courant(ctx), sa = s ? ctx.saisie(s.id) : {}, salle = s ? salleCourante(ctx, s, sa, g.disc) : null; echTexte = ctx.data.echelles || {}; return cotProche(salle, g.disc, g.cot); }
+// N19 (8.56) : « Bloc niveau 6A » s'écrit dans la cotation de la salle du jour (« Bloc 5 · ≈ 6A+ ») ; une cotation que la salle n'a pas prend la plus proche au-dessus
+let salleTexte = { Bloc: null, Voie: null }, echTexte = {};
+const NIVEAU_TXT = /\b(Blocs?|blocs?|Voies?|voies?) (niveau )?[0-9]/;      // le texte dit déjà la cotation : pas de badge en double
+const cotProche = (salle, disc, cot) => { const p = cotesSalleProches(salle, disc, cot, echTexte[disc] || []); return deuxCot(salle, disc, "", p.length > 1 ? p[1] : p[0]); };
+// 8.57 (« harmonise tout ») : aussi « bloc 6A+ », « Dévers en 5+ », « voie 5c » (texteEnSalle, objectif.js), dans la salle du jour
+export const avecCot = t => texteEnSalle(null, null, t, { salles: (d, c) => cotProche(salleTexte[d], d, c) });
+const titreDe = e => e.type === "routine" ? e.nom : avecCot(titreAction(e));
 // R23 (8.41) : le nom d'une sous-étape de routine, avec ⓘ s'il existe une fiche du même nom dans la Bibliothèque
 export function nomFiche(nom, exercices) { const n = String(nom || "").toLowerCase(), k = exercices.findIndex(x => x.nom.toLowerCase() === n || (x.base && x.base.toLowerCase() === n));
   return k === -1 ? h`<b>${nom}</b>` : h`<button class="exo exo-titre" data-act="ficheExo" data-k="${k}">${exercices[k].nom} ⓘ</button>`; }
 function detailEtape(ctx, e) { const { data } = ctx;
   return e.type === "routine" ? h`<ol class="routine">${data.routines.filter(r => r.routine === e.nom).map(r => h`<li>${nomFiche(r.etape, data.exercices)}${r.duree ? h` <span class="petit">${hm(r.duree)}</span>` : ""}<div class="petit">${lier(r.quoi, data.exercices)}</div></li>`)}</ol>`
-    : h`<div class="texte">${e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(e.texte, data.exercices)}${e.grimpe && e.grimpe.cot ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}</div>`; }
+    : h`<div class="texte">${e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(avecCot(e.texte), data.exercices)}${e.grimpe && e.grimpe.cot && !NIVEAU_TXT.test(e.texte || "") ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}</div>`; }
 function ligneEtape(ctx, s, sa, e, num, actuelle, enCours) {
   const { data, state } = ctx, ouverte = state.ouverts.has("e" + e.k), finie = etapeFinie(sa, e);
-  const genre = e.type === "routine" ? e.genre || "echauffement" : e.genre, titre = e.type === "routine" ? e.nom : titreAction(e), duree = dureeEtape(e, s, data, ctx.doc.reglages);
+  const genre = e.type === "routine" ? e.genre || "echauffement" : e.genre, titre = titreDe(e), duree = dureeEtape(e, s, data, ctx.doc.reglages);
   const notees = e.grimpe ? (sa.tentatives || []).filter(t => t.k === e.k).length : 0;
   const mesure = e.mesure ? h`<span class="mesure-champ"><input type="number" inputmode="decimal" step="any" data-act="mesureSaisie" data-k="${e.k}" data-cle="${e.mesure}" value="${(sa.mesures || {})[e.mesure] ?? ""}" placeholder="—"></span>` : "";
   const ronds = avecRonds(e) && sa.debut ? h`<span class="ronds">${Array.from({ length: e.n }, (_, i) => h`<button class="rond ${i < nbFait(sa, e) ? "ok" : ""}" data-act="rond" data-k="${e.k}" data-i="${i}" aria-label="Passage ${i + 1}"></button>`)}</span>` : "";
@@ -274,7 +282,7 @@ function ligneEtape(ctx, s, sa, e, num, actuelle, enCours) {
     </div>
     ${si(ouverte, h`<div class="etape-detail">
       ${e.type === "routine" ? h`<ol class="routine">${data.routines.filter(r => r.routine === e.nom).map(r => h`<li>${nomFiche(r.etape, data.exercices)}${r.duree ? h` <span class="petit">${hm(r.duree)}</span>` : ""}<div class="petit">${lier(r.quoi, data.exercices)}</div></li>`)}</ol>`
-        : h`<div class="texte">${e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(e.texte, data.exercices)}${e.grimpe && e.grimpe.cot ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}</div>`}
+        : h`<div class="texte">${e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(avecCot(e.texte), data.exercices)}${e.grimpe && e.grimpe.cot && !NIVEAU_TXT.test(e.texte || "") ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}</div>`}
       <div class="actions-etape">${boutonsEtape(ctx, s, sa, e, false)}${si(enCours && !actuelle, h`<button data-act="allerA" data-k="${e.k}">J'en suis là</button>`)}</div></div>`)}
   </div>`;
 }
@@ -427,7 +435,7 @@ function listeAFaire(ctx, s, sa) {
     const det = e.type === "routine" && sous.length ? `${fait ? sous.length : fS.length}/${sous.length}` : e.type === "action" && e.n > 1 ? `× ${e.n}` : hm(dureeEtape(e, s, data, ctx.doc.reglages));
     return h`<div class="af-ligne genre-${genre} ${fait ? "fait" : ""}"><div class="af-tete"><span class="genre genre-${genre}" aria-hidden="true"></span><button class="af-nom" data-act="afPlier" data-k="${e.k}" aria-expanded="${String(ouv)}"><b>${titreDe(e)}</b> <span class="petit">${det}</span> <span class="pli-fleche" aria-hidden="true">${ouv ? "▾" : "▸"}</span></button>${caseBtn(fait, h`data-act="cocher" data-k="${e.k}"`, titreDe(e))}</div>
       ${si(ouv, () => e.type === "routine" && sous.length ? h`<ol class="af-sous">${sous.map((r0, i) => { const f = fait || fS.includes(i); return h`<li class="${f ? "fait" : ""}"><span class="af-sous-txt">${nomFiche(r0.etape, data.exercices)}${r0.quoi ? h`<span class="petit af-quoi">${r0.quoi}</span>` : ""}</span><button class="case af-case ${f ? "ok" : ""}" data-act="sousCocher" data-k="${e.k}" data-i="${i}" data-m="${sous.length}" aria-label="${f ? "Décocher" : "Marquer fait"} : ${r0.etape}">✓</button></li>`; })}</ol>`
-        : h`<div class="af-detail">${e.type === "action" && e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(e.texte || "", data.exercices)}${e.grimpe && e.grimpe.cot ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}</div>`)}</div>`; };
+        : h`<div class="af-detail">${e.type === "action" && e.n > 1 ? h`<b>${e.n}×</b> ` : ""}${lier(avecCot(e.texte || ""), data.exercices)}${e.grimpe && e.grimpe.cot && !NIVEAU_TXT.test(e.texte || "") ? h` <span class="badge">${badgeCot(ctx, e.grimpe)}</span>` : ""}</div>`)}</div>`; };
   const ligneX = (x, i) => { const ouv = state.ouverts.has(`afx-${i}`);
     return h`<div class="af-ligne genre-facile ${x.fait ? "fait" : ""}"><div class="af-tete"><span class="genre genre-facile" aria-hidden="true"></span><button class="af-nom" data-act="plier" data-k="afx-${i}" aria-expanded="${String(ouv)}"><b>${x.nom}</b> <span class="petit">ajouté</span> <span class="pli-fleche" aria-hidden="true">${ouv ? "▾" : "▸"}</span></button>${caseBtn(x.fait, h`data-act="extraCocher" data-i="${i}"`, x.nom)}</div>
       ${si(ouv, () => h`<div class="af-detail">${nomFiche(x.nom, data.exercices)} <button class="lien rouge-txt" data-act="extraRetirer" data-i="${i}">Retirer de la liste</button></div>`)}</div>`; };

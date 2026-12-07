@@ -68,7 +68,7 @@ export function jalons({ data, doc, aujourdhui }, ts, tsCalc) {
       out.push({ date, disc, type: "cote", texte: disc === "Bloc" ? `Premier bloc ${haut.cot} réussi` : `Première voie en ${haut.cot}` }); }
     const dv = d.filter(t => DEVERS.includes(t.profil));
     if (dv.length && !devers[disc]) { devers[disc] = true; const x = dv.reduce((a, t) => rang(ech, disc, t.cot) > rang(ech, disc, a.cot) ? t : a, dv[0]);
-      out.push({ date, disc, type: "devers", texte: `Premier${disc === "Bloc" ? " bloc réussi" : "e voie réussie"} en dévers (${x.cot})` }); }
+      out.push({ date, disc, type: "devers", texte: `Premier${disc === "Bloc" ? " bloc réussi" : "e voie réussie"} en dévers (${disc === "Bloc" ? "bloc" : "voie"} ${x.cot})` }); }
   }
   // Niveau consolidé : semaine par semaine depuis la première semaine avec des passages datés
   const td = tsCalc.filter(t => t.date).map(t => t.date).sort();
@@ -78,7 +78,7 @@ export function jalons({ data, doc, aujourdhui }, ts, tsCalc) {
       const fin = ajouterJours(dateSeance(dateDebut, w, "Lundi"), 6), quand = fin > aujourdhui ? aujourdhui : fin, n = niveauA(tsCalc, ech, params, quand);
       for (const [k, cot] of Object.entries(n)) { if (!cot) continue; const disc = k.startsWith("Voie") ? "Voie" : "Bloc";
         if (!avant[k] || rang(ech, disc, cot) > rang(ech, disc, avant[k])) { avant[k] = cot;
-          out.push({ date: quand, disc, type: "niveau", texte: `${cot} consolidé ${k.endsWith("Dévers") ? "en dévers" : "en vertical"}${disc === "Voie" ? " (voie)" : ""}` }); } }
+          out.push({ date: quand, disc, type: "niveau", texte: `${disc === "Bloc" ? "Bloc" : "Voie"} ${cot} consolidé ${k.endsWith("Dévers") ? "en dévers" : "en vertical"}` }); } }
     }
   }
   return out.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);

@@ -34,5 +34,7 @@ export function lireFichier(file) {
 }
 export function verifierImport(obj, data) {
   if (!obj || obj.format !== "grimpe-export" || !obj.doc) throw new Error("Ce fichier n'est pas une sauvegarde de l'app.");
-  return { doc: obj.doc, autreProgramme: obj.programmeId && obj.programmeId !== data.programmeId, exporteLe: obj.exporteLe };
+  // 9.0 (V1) : sans programme dans l'app, pas d'« autre programme »
+  return { doc: obj.doc, autreProgramme: !!(obj.programmeId && data.programmeId && obj.programmeId !== data.programmeId), exporteLe: obj.exporteLe,
+    nbCarnets: Array.isArray(obj.carnets) && obj.annuaire ? obj.carnets.length + 1 : 1, brut: Array.isArray(obj.carnets) && obj.annuaire ? obj : null };     // 8.70 (Q71) : tous les carnets
 }

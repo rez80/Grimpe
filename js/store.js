@@ -13,7 +13,9 @@
 //   store.restaurationAnnulable / annulerRestauration()  revenir au document d'avant la dernière restauration (A2)
 //   store.abonner(fn)                                  fn(doc, libellé) après chaque changement
 
-export const VERSION_DOC = 8;
+import { grandDepuisAncien } from "./objectif.js";
+import { profilVide } from "./profil.js";
+export const VERSION_DOC = 10;
 
 export const documentVide = () => ({
   version: VERSION_DOC,
@@ -32,7 +34,14 @@ export const documentVide = () => ({
   passagesAnciens: [],               // tentatives faites sans l'app : { id, date, disc, cot, profil, res, couleur, nom, salle }
   feuxVus: {},                       // feu vert → date à laquelle la carte « feu vert ! » a été vue
   favoris: [],
-  objectif: null,                    // 8.47 (N10) : objectif de saison { texte, disc, cot, date }
+  grandObjectif: null,               // 8.56 (N20) : { texte, date, bloc: { cot, nb, taux, devers }, voie: { cot, mode, consolider }, jalons: { n: { bloc, voie } } } (objectif.js)
+  debutMesures: null,                // 8.56 (N15) : la date de début à laquelle se rapportent les semaines de doc.mesures
+  // 8.60 (N16, N23, N28, Q60, Q64) : le carnet d'un grimpeur — son profil, son programme importé (plus rien dans data.js), le premier lancement
+  profil: null,                      // { id, prenom, debut, niveaux: { Voie, Bloc }, jours: [], partenaire: [], duree, salles: [], prudence }
+  programmeBase: null,               // { id, titre, dateDebut, modifsAppliquees, seances } : un fichier programme importé (grimpe.py, un coach)
+  programmeAImporter: null,          // l'identifiant du programme d'avant la 8.60, tant que son fichier n'est pas importé
+  debutJournal: null,                // la date de départ des semaines quand il n'y a pas de programme
+  accueilFait: false,                // le premier lancement est fait (ou passé)
   exosSuivi: {},                     // 8.47 (N13) : nom d'exercice → { etat, dates: [] } (ce que Red règle dans la fiche)
   dernierExport: null, derniereSync: null,
 });
@@ -53,6 +62,15 @@ export const MIGRATIONS = {
   4: doc => { doc.exos = doc.exos || []; },
   // 7 → 8 (8.47) : objectif de saison et suivi des exercices
   7: doc => { if (doc.objectif === undefined) doc.objectif = null; doc.exosSuivi = doc.exosSuivi || {}; },
+  // 8 → 9 (8.56) : l'objectif de saison devient le grand objectif (N20) ; le journal garde une copie des séances prévues (N15, complétée au démarrage)
+  // 9 → 10 (8.60) : le programme n'est plus dans data.js (Q60) ; un profil (Q64 : le carnet d'un grimpeur) ; un document déjà utilisé saute le premier lancement
+  9: doc => { const utilise = Object.keys(doc.seances || {}).length || (doc.salles || []).length || (doc.passagesAnciens || []).length;
+    const debut = doc.reglages.dateDebut || (/^\d{4}-\d{2}-\d{2}$/.test(doc.programmeId || "") ? doc.programmeId : "") || doc.debutMesures || "";
+    if (!doc.profil) doc.profil = profilVide();          // 9.0 (V3) : « Début de l'escalade » reste au grimpeur ; la date du programme va dans debutJournal
+    if (doc.programmeId && !doc.programmeBase && Object.keys(doc.seances || {}).some(k => !k.startsWith("a:"))) doc.programmeAImporter = doc.programmeId;
+    if (!doc.debutJournal) doc.debutJournal = debut || null;
+    if (utilise) doc.accueilFait = true; },
+  8: doc => { if (!doc.grandObjectif) doc.grandObjectif = grandDepuisAncien(doc.objectif); delete doc.objectif; if (doc.debutMesures === undefined) doc.debutMesures = null; },
   // 8.20 : un exercice ajouté aux séances voie était aussi recopié avant « ## Voie » ; ces blocs sont régénérés au démarrage (app.js)
   6: doc => { for (const b of doc.blocs || []) if (b.plan) b.aRegenerer = true; },       // 8.22 : plan B avec équivalents bloc, séances bonus au choix : tous les blocs construits sont réécrits
   5: doc => { for (const b of doc.blocs || []) if (b.plan && b.plan.exos && Object.values(b.plan.exos.ajouts || {}).some(l => l && l.length)) b.aRegenerer = true; },
@@ -79,28 +97,32 @@ export function migrer(doc) {
 
 // --- Adaptateurs de stockage ---
 // Chaque adaptateur garde aussi, à part, la copie faite juste avant une restauration (A2, 8.39) : lireCopie / ecrireCopie (null l'efface)
-export const memoire = () => { let v = null, c = null; return { async lire() { return v; }, async ecrire(x) { v = x; }, async lireCopie() { return c; }, async ecrireCopie(x) { c = x; } }; };
-const local = (cle = "grimpe-doc") => ({
-  async lire() { const t = localStorage.getItem(cle); return t ? JSON.parse(t) : null; },
-  async ecrire(d) { localStorage.setItem(cle, JSON.stringify(d)); },
-  async lireCopie() { const t = localStorage.getItem(cle + "-avant-restauration"); return t ? JSON.parse(t) : null; },
-  async ecrireCopie(d) { if (d) localStorage.setItem(cle + "-avant-restauration", JSON.stringify(d)); else localStorage.removeItem(cle + "-avant-restauration"); } });
-function idb(nom = "grimpe") {
+// 8.70 (Q70) : le stockage range plusieurs carnets (un par grimpeur) et l'annuaire des carnets, chacun sous sa clé.
+// Le premier carnet garde la clé d'avant (« doc ») : rien ne déménage. Un stockage = get / put / del par clé.
+const stMemoire = () => { const m = new Map(); return { type: "memoire", async get(k) { return m.has(k) ? m.get(k) : null; }, async put(k, v) { m.set(k, v); }, async del(k) { m.delete(k); } }; };
+const stLocal = () => ({ type: "local", async get(k) { const t = localStorage.getItem("grimpe-" + k); return t ? JSON.parse(t) : null; },
+  async put(k, v) { localStorage.setItem("grimpe-" + k, JSON.stringify(v)); }, async del(k) { localStorage.removeItem("grimpe-" + k); } });
+function stIdb(nom = "grimpe") {
   const ouvrir = () => new Promise((ok, ko) => { const r = indexedDB.open(nom, 1);
     r.onupgradeneeded = () => r.result.createObjectStore("docs"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
   const req = (mode, f) => ouvrir().then(db => new Promise((ok, ko) => { const tx = db.transaction("docs", mode), q = f(tx.objectStore("docs"));
     q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); tx.oncomplete = () => db.close();
-    tx.onabort = () => { ko(tx.error || new Error("écriture annulée")); try { db.close(); } catch { /* déjà fermée */ } }; }));   // A3 : stockage plein → la transaction est annulée (sans ça, la promesse restait en attente)
-  return { async lire() { return (await req("readonly", s => s.get("doc"))) || null; },
-           async ecrire(d) { await req("readwrite", s => s.put(d, "doc")); },
-           async lireCopie() { return (await req("readonly", s => s.get("avant-restauration"))) || null; },
-           async ecrireCopie(d) { await req("readwrite", s => d ? s.put(d, "avant-restauration") : s.delete("avant-restauration")); } };
+    tx.onabort = () => { ko(tx.error || new Error("écriture annulée")); try { db.close(); } catch { /* déjà fermée */ } }; }));   // A3 : stockage plein → la transaction est annulée
+  return { type: "idb", async get(k) { return (await req("readonly", s => s.get(k))) || null; }, async put(k, v) { await req("readwrite", s => s.put(v, k)); }, async del(k) { await req("readwrite", s => s.delete(k)); } };
 }
-export async function adaptateurParDefaut() {
-  if (typeof indexedDB !== "undefined") { try { const a = idb(); await a.lire(); return a; } catch { /* secours */ } }
-  if (typeof localStorage !== "undefined") return local();
-  return memoire();
+// L'adaptateur d'un carnet : son document et la copie faite juste avant une restauration (A2, 8.39) : lireCopie / ecrireCopie (null l'efface)
+export function adaptateurCarnet(st, cle = "doc") {
+  const kc = st.type === "idb" && cle === "doc" ? "avant-restauration" : `${cle}-avant-restauration`;      // les noms d'avant la 8.70, gardés
+  return { cle, stockage: st, lire: () => st.get(cle), ecrire: d => st.put(cle, d), lireCopie: () => st.get(kc), ecrireCopie: d => d ? st.put(kc, d) : st.del(kc) };
 }
+export const memoire = () => adaptateurCarnet(stMemoire());
+export const stockageMemoire = stMemoire;
+export async function stockageParDefaut() {
+  if (typeof indexedDB !== "undefined") { try { const a = stIdb(); await a.get("doc"); return a; } catch { /* secours */ } }
+  if (typeof localStorage !== "undefined") return stLocal();
+  return stMemoire();
+}
+export async function adaptateurParDefaut(cle = "doc") { return adaptateurCarnet(await stockageParDefaut(), cle); }
 
 export async function ouvrirStore(adaptateur, { instantanes = 30, surErreur = null } = {}) {
   const ad = adaptateur || await adaptateurParDefaut();

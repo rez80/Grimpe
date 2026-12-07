@@ -1,9 +1,10 @@
 // ecrans/hist.js — 8.47 : l'onglet Historique de Progrès (puces Mois · Année) et la ligne « Mon objectif » (N10).
 // Les calculs sont dans historique.js et suivi.js ; ici, seulement l'affichage.
 import { h, si, pli, brut, ecranVide, choix, lier, ico } from "../html.js";
-import { court, hm, jourMois, ecartJours } from "../dates.js";
+import { court, hm, jourMois, ecartJours, ajouterJours } from "../dates.js";
 import * as H from "../historique.js";
 import { suiviTous } from "../suivi.js";
+import * as O from "../objectif.js";
 
 const pct = x => x == null ? "—" : `${Math.round(x * 100)} %`;
 const signe = (n, u = "") => n > 0 ? h`<span class="hi-plus">▲ ${n}${u}</span>` : n < 0 ? h`<span class="hi-moins">▼ ${-n}${u}</span>` : h`<span class="petit">=</span>`;
@@ -18,17 +19,23 @@ const etatHist = ctx => { const s = ctx.state; if (s.hist) return s.hist;
 const E = ctx => ({ data: ctx.data, doc: ctx.doc, programme: ctx.programme, aujourdhui: ctx.aujourdhui() });
 const discs = (ctx, choisi) => choix("histDisc", ["Bloc", "Voie"], choisi, { classe: "compact hi-disc" });
 
-// --- R79 (8.50), compactée en R97 (8.52) : « Mon objectif » en tête de Progrès, sur deux lignes ---
+// --- 8.56 (N20) : « Grand objectif » en tête de Progrès : titre, détail, frise des jalons (un par bloc), jalon en cours avec ses jauges ---
+// (remplace « Mon objectif » de R79 / R97 ; même carte ocre foncé)
 export function ligneObjectif(ctx) {
-  const o = ctx.doc.objectif;
-  if (!o || !(o.texte || o.cot)) return h`<button class="carte-objectif vide ligne-objectif" data-act="objectifOuvrir"><span class="co-ico">${ico("cible")}</span><span class="co-txt"><b>Fixer un objectif de saison</b></span><span class="co-plus">+ Fixer</span></button>`;
-  const a = H.avancementObjectif(o, ctx.passages.ts, ctx.data, ctx.aujourdhui()), titre = o.texte || `${o.disc === "Bloc" ? "bloc" : "voie"} ${o.cot} consolidé`;
-  const reste = o.date ? ecartJours(ctx.aujourdhui(), o.date) : null, nOk = a ? Math.round(a.taux * a.essais) : 0;
-  const detail = !a ? "" : a.atteint ? "atteint ✓" : a.essais ? `${nOk}/${a.essais} en ${o.cot} · cible ${pct(a.cible)}` : `pas encore d'essai en ${o.cot}`;
-  const jours = reste !== null ? (reste >= 0 ? `${reste} j` : "échéance passée") : "";
-  return h`<div class="carte-objectif ligne-objectif"><div class="co-tete"><span class="co-ico">${ico("cible")}</span><span class="co-txt"><span class="co-etiq">Objectif</span> <b class="co-titre">${titre}</b></span><button class="co-modif" data-act="objectifOuvrir" aria-label="Modifier l'objectif">✎</button></div>
-    ${si(a, () => h`<span class="co-jauge"><i style="width:${Math.min(100, a.essais ? 100 * a.taux / a.cible : 0)}%"></i></span>`)}
-    <span class="co-detail">${detail}${jours ? ` · ${jours}` : ""}</span></div>`;
+  const g = ctx.doc.grandObjectif;
+  if (!g || !(g.texte || (g.bloc && g.bloc.cot) || (g.voie && g.voie.cot))) return h`<button class="carte-objectif vide ligne-objectif" data-act="objectifOuvrir"><span class="co-ico">${ico("cible")}</span><span class="co-txt"><b>Fixer un grand objectif</b></span><span class="co-plus">+ Fixer</span></button>`;
+  const auj = ctx.aujourdhui(), debut = ctx.doc.reglages.dateDebut || ctx.data.dateDebut, titre = O.titreGrand(ctx.doc, ctx.data) || g.texte;
+  const reste = g.date ? ecartJours(auj, g.date) : null, jours = reste !== null ? (reste >= 0 ? `${reste} j` : "échéance passée") : "";
+  const detail = [O.detailGrand(ctx.doc, ctx.data), jours].filter(Boolean).join(" · ");
+  const L = O.jalonsGrand(ctx.doc, debut, auj), cour = O.jalonEnCours(L, auj);
+  const E2 = { programme: ctx.programme, doc: ctx.doc, aujourdhui: auj, dateDebut: debut };
+  const vu = jalonVu(ctx, L, cour);
+  const point = j => { const a = j.fin < auj || j === cour ? O.avancementJalon(j, E2) : null, etat = a && a.atteint ? "atteint" : j === cour ? "encours" : j.fin < auj ? "passe" : "avenir";
+    return h`<button class="go-point go-${etat} ${vu && vu.n === j.n ? "go-vu" : ""}" data-act="jalonVoir" data-n="${j.n}" aria-pressed="${vu && vu.n === j.n ? "true" : "false"}" aria-label="Jalon ${j.n} · ${j.nom}"><span class="go-rond">${etat === "atteint" ? "✓" : ""}</span><b>${j.nom}</b><span class="go-date">${jourMois(j.fin)}</span></button>`; };
+  const frise = L.length ? h`<div class="go-frise" style="--n:${L.length}">${L.map(point)}</div>` : "";
+  const jalon = "";
+  return h`<div class="carte-objectif carte-grand ligne-objectif"><div class="co-tete"><span class="co-ico">${ico("cible")}</span><span class="co-txt"><span class="co-etiq">Mes objectifs ·</span> <b class="co-titre">${titre}</b></span><button class="co-modif" data-act="objectifOuvrir" aria-label="Modifier le grand objectif">✎</button></div>
+    ${si(detail, () => h`<span class="co-detail go-detail">${detail}</span>`)}${frise}${jalon}</div>`;
 }
 
 export function rendreHistorique(ctx) {
@@ -59,11 +66,11 @@ function vueMois(ctx, st, auj) {
     { resume: `${c.seances} séance${c.seances > 1 ? "s" : ""}`, classe: "carte" });
   // N4 : 3 derniers mois jusqu'au mois choisi
   const disc = st.disc, py = H.pyramide(ts, ctx.data.echelles, disc, H.debutMois(H.decalerMois(m, -2)), au), maxE = Math.max(1, ...py.map(x => x.essais));
-  const pyr = pli("hi-pyramide", true, "Pyramide", () => h`${discs(ctx, disc)}${py.length ? h`<div class="hi-pyr">${py.map(x => h`<div class="hi-pyr-l"><b>${x.cot}</b><span class="hi-pyr-b"><span class="hi-pyr-e hi-${disc.toLowerCase()}" style="width:${100 * x.essais / maxE}%"><span class="hi-pyr-r" style="width:${100 * x.reussis / x.essais}%"></span></span></span><span class="petit">${x.reussis}/${x.essais}</span></div>`)}</div>
+  const pyr = pli("hi-pyramide", true, "Pyramide", () => h`${discs(ctx, disc)}${py.length ? h`<div class="hi-pyr">${py.map(x => h`<div class="hi-pyr-l"><b>${O.cotRef(ctx.doc, ctx.data, disc, x.cot, { exact: true })}</b><span class="hi-pyr-b"><span class="hi-pyr-e hi-${disc.toLowerCase()}" style="width:${100 * x.essais / maxE}%"><span class="hi-pyr-r" style="width:${100 * x.reussis / x.essais}%"></span></span></span><span class="petit">${x.reussis}/${x.essais}</span></div>`)}</div>
       <p class="petit hi-leg"><span class="hi-carre hi-${disc.toLowerCase()} plein"></span> réussis <span class="hi-carre hi-${disc.toLowerCase()}"></span> essais</p>` : h`<p class="petit">Pas de ${disc === "Bloc" ? "bloc" : "voie"} noté sur ces 3 mois.</p>`}`, { resume: "3 derniers mois", classe: "carte" });
   // N5 : les jalons du mois ; « Tous les jalons » les montre tous
   const tous = H.jalons(e, ts, tsCalc), duMois = tous.filter(j => j.date >= du && j.date <= au), voirTout = ctx.state.ouverts.has("hi-jalons-tout"), l = voirTout ? tous : duMois;
-  const jal = si(tous.length, () => pli("hi-jalons", true, "Jalons", () => h`${l.length ? h`<ul class="hi-jalons">${l.map(j => h`<li><span class="petit hi-j-date">${voirTout ? court(j.date) : jourMois(j.date)}</span><span class="hi-pt hi-${j.disc.toLowerCase()}"></span><span>${j.texte} <span class="petit">· ${j.disc}</span></span></li>`)}</ul>` : h`<p class="petit">Pas de nouveau jalon ce mois-ci.</p>`}
+  const jal = si(tous.length, () => pli("hi-jalons", true, "Jalons", () => h`${l.length ? h`<ul class="hi-jalons">${l.map(j => h`<li><span class="petit hi-j-date">${voirTout ? court(j.date) : jourMois(j.date)}</span><span class="hi-pt hi-${j.disc.toLowerCase()}"></span><span>${O.texteEnSalle(ctx.doc, ctx.data, j.texte, { exact: true })} <span class="petit">· ${j.disc}</span></span></li>`)}</ul>` : h`<p class="petit">Pas de nouveau jalon ce mois-ci.</p>`}
     <button class="lien" data-act="plier" data-k="hi-jalons-tout">${voirTout ? "Ce mois-ci seulement" : `Tous les jalons (${tous.length})`}</button>`, { resume: duMois.length ? `${duMois.length} ce mois-ci` : "", classe: "carte" }));
   // N13 : les exercices faits ce mois-ci (séances guidées et « + Fait aujourd'hui »)
   const ex = H.exercicesPeriode(suiviTous(ctx.data.exercices, ctx.doc, ctx.faitsExos), du, au);
@@ -89,7 +96,7 @@ function vueAnnee(ctx, st, auj) {
       ${chiffre("Escalade", h`${hm(A.ici.minutes * 60)}${comparer ? h` ${signe(Math.round((A.ici.minutes - A.avant.minutes) / 60), " h")}` : ""}`)}
       ${chiffre("Bloc", niv("Bloc"), "niveau consolidé")}${chiffre("Voie", niv("Voie"), "niveau consolidé")}</div>
     <p class="petit">${comparer ? "▲ ▼ : par rapport aux 12 mois d'avant." : "Première année suivie : la comparaison viendra l'an prochain."}</p>`, { resume: `${A.ici.seances} séances`, classe: "carte" });
-  const courbe = pli("hi-an-courbe", true, "Niveau par mois", () => h`${discs(ctx, disc)}${courbeMois(A, disc, ech)}`, { resume: disc, classe: "carte" });
+  const courbe = pli("hi-an-courbe", true, "Niveau par mois", () => h`${discs(ctx, disc)}${courbeMois(A, disc, ech, c => O.cotCourte(ctx.doc, ctx.data, disc, c, { exact: true }))}`, { resume: disc, classe: "carte" });
   const cal = pli("hi-an-cal", true, "Calendrier", () => calendrier(A), { resume: `${Object.keys(A.jours).length} jours`, classe: "carte" });
   const inc = A.inclinaison[disc] || [];
   const incl = pli("hi-an-incl", false, "Réussite par inclinaison", () => h`${discs(ctx, disc)}${inc.length ? h`<div class="hi-incl"><span></span>${A.trimestres.map(([a], i) => h`<b class="petit" title="${H.libelleCourt(H.moisDe(a))}">T${i + 1}</b>`)}
@@ -105,7 +112,7 @@ function vueAnnee(ctx, st, auj) {
   return h`${tete}${bilan}${courbe}${cal}${incl}${doul}${mesures}`;
 }
 
-function courbeMois(A, disc, ech) {
+function courbeMois(A, disc, ech, lab = c => c) {
   const l = ech[disc], pts = A.courbe.map((x, i) => ({ i, n: x[disc] ? l.indexOf(String(x[disc])) : null, b: x.meilleure[disc] ? l.indexOf(String(disc === "Bloc" ? x.meilleure[disc] : String(x.meilleure[disc]).replace(/\+$/, ""))) : null, lib: x[disc] }));
   const rangs = pts.flatMap(p => [p.n, p.b]).filter(r => r != null && r >= 0);
   if (!rangs.length) return h`<p class="petit">Pas encore de niveau consolidé ni de réussite en ${disc === "Bloc" ? "bloc" : "voie"} sur ces 12 mois.</p>`;
@@ -116,7 +123,7 @@ function courbeMois(A, disc, ech) {
   A.blocs.forEach((b, k) => { const a = Math.max(0, iMois(b.du < H.debutMois(A.premier) ? H.debutMois(A.premier) : b.du)), z = iMois(b.au > H.finMois(A.dernier) ? H.finMois(A.dernier) : b.au);
     if (a < 0 || z < 0) return; s += `<rect x="${(g + a * largeur).toFixed(1)}" y="2" width="${((z - a + 1) * largeur).toFixed(1)}" height="${Hh - bas - 2}" class="hc-fond ${k % 2 ? "b2" : ""}"/><text x="${(g + (a + z + 1) / 2 * largeur).toFixed(1)}" y="11" class="hc-txt" text-anchor="middle">${b.nom}</text>`; });
   A.pauses.forEach(m => { const i = A.mois.indexOf(m); s += `<rect x="${(g + i * largeur).toFixed(1)}" y="2" width="${largeur.toFixed(1)}" height="${Hh - bas - 2}" class="hc-pause"/>`; });
-  for (let r = lo; r <= hi; r++) s += `<line x1="${g}" y1="${Y(r).toFixed(1)}" x2="${W - 4}" y2="${Y(r).toFixed(1)}" class="hc-grille"/><text x="${g - 5}" y="${(Y(r) + 4).toFixed(1)}" class="hc-txt" text-anchor="end">${l[r]}</text>`;
+  for (let r = lo; r <= hi; r++) s += `<line x1="${g}" y1="${Y(r).toFixed(1)}" x2="${W - 4}" y2="${Y(r).toFixed(1)}" class="hc-grille"/><text x="${g - 5}" y="${(Y(r) + 4).toFixed(1)}" class="hc-txt" text-anchor="end">${lab(l[r])}</text>`;
   let d = "", ouvert = false; for (const p of pts) { if (p.n == null || p.n < 0) { ouvert = false; continue; } d += `${ouvert ? "L" : "M"}${X(p.i).toFixed(1)} ${Y(p.n).toFixed(1)}`; ouvert = true; }
   s += `<path d="${d}" class="hc-ligne hc-d-${disc.toLowerCase()}"/>`;
   pts.forEach(p => { if (p.b != null && p.b >= 0) s += `<circle cx="${X(p.i).toFixed(1)}" cy="${Y(p.b).toFixed(1)}" r="4" class="hc-meil hc-d-${disc.toLowerCase()}"/>`;
@@ -140,6 +147,9 @@ function sparkline(v) {
 }
 
 export const actions = {
+  // 8.80 (Q79) : la frise choisit le jalon montré sous « Mes objectifs » ; un second appui revient au jalon en cours
+  jalonVoir: (ctx, d) => { const n = +d.n; ctx.state.filtre.jalonVu = ctx.state.filtre.jalonVu === n ? null : n; ctx.rendre(); },
+  objectifsVoir: (ctx, d) => { ctx.state.filtre.jalonVu = d.n ? +d.n : null; ctx.state.modal = null; ctx.ouvrir("progres"); },
   histVue: (ctx, d) => { etatHist(ctx).vue = d.valeur; ctx.rendre(); },
   histDisc: (ctx, d) => { etatHist(ctx).disc = d.valeur; ctx.rendre(); },
   histDecaler: (ctx, d) => { const st = etatHist(ctx), auj = moisActuel(ctx), n = +d.n;
@@ -149,5 +159,35 @@ export const actions = {
     try { const m = await import("../csv.js"), fichiers = m.tables({ programme: ctx.programme, doc: ctx.doc, aujourdhui: ctx.aujourdhui(), dateDebut: ctx.doc.reglages.dateDebut || ctx.data.dateDebut, notes: !ctx.state.filtre.csvSansNotes,
         exercices: ctx.data.exercices, faits: ctx.faitsExos, du: H.debutMois(st.mois), au: H.finMois(st.mois) });
       if (await m.partagerZip(m.zip(fichiers), m.nomZip(ctx.aujourdhui()).replace("analyse-", `analyse-${st.mois}-`))) ctx.toast("Export du mois prêt"); } catch (e) { console.error(e); ctx.toast(`Export CSV impossible : ${e.message}`); } },
-  objectifOuvrir: ctx => { const o = ctx.doc.objectif || {}; ctx.ouvrirModal({ type: "objectif", texte: o.texte || "", disc: o.disc || "Bloc", cot: o.cot || "", date: o.date || "", existe: !!ctx.doc.objectif }); },
+  objectifOuvrir: ctx => { const g = ctx.doc.grandObjectif || {}, b = g.bloc || {}, v = g.voie || {};
+    ctx.ouvrirModal({ type: "grandObjectif", texte: g.texte || "", date: g.date || "", bCot: b.cot || "", bNb: b.nb ?? 5, bTaux: b.taux ?? 50, bDevers: b.devers ?? 0,
+      vCot: v.cot || "", vMode: v.mode || "moulinette", vConsolider: v.consolider || "", jalons: JSON.parse(JSON.stringify(g.jalons || {})), existe: !!ctx.doc.grandObjectif }); },
 };
+
+// --- 8.56 (N20) : l'encadré « Jalon n sur N du grand objectif » (fiche du bloc, étape 2 de l'assistant) ---
+// blocId : le bloc construit ; sinon semaine : la semaine de début du bloc en construction
+// 8.80 (Q79) : le jalon montré sous « Mes objectifs » (celui touché dans la frise ; par défaut celui en cours)
+export function jalonVu(ctx, L, cour) { const n = ctx.state.filtre.jalonVu; return (n && L.find(j => j.n === n)) || cour || null; }
+export function jalonsDe(ctx) { const g = ctx.doc.grandObjectif, auj = ctx.aujourdhui(), debut = ctx.doc.reglages.dateDebut || ctx.data.dateDebut;
+  if (!g) return { L: [], cour: null, E2: null };
+  const L = O.jalonsGrand(ctx.doc, debut, auj); return { L, cour: O.jalonEnCours(L, auj), E2: { programme: ctx.programme, doc: ctx.doc, aujourdhui: auj, dateDebut: debut } }; }
+// Un jalon qui n'est pas celui du bloc en cours : son objectif, son état ; « Construire ce bloc » s'il n'est pas construit
+export function carteJalon(ctx, j, L, E2) {
+  const a = j.fin < ctx.aujourdhui() || j.debut <= ctx.aujourdhui() ? O.avancementJalon(j, E2) : null, etat = a ? a.etat : "à venir", lignes = O.texteJalon(ctx.doc, ctx.data, j, { long: true });
+  return h`<section class="carte mo-bloc"><div class="mo-tete"><b>Jalon ${j.n} · ${j.nom}</b><span class="mo-etat ${etat === "en retard" ? "retard" : etat === "à venir" ? "avenir" : "ok"}">${etat}</span></div>
+    <p class="petit">du ${jourMois(j.debut)} au ${jourMois(j.fin)}${j.construit ? "" : " · bloc pas encore construit"}</p>
+    ${lignes.length ? lignes.map(l => h`<p class="mo-l">${l}</p>`) : h`<p class="petit">Jalon à définir.</p>`}
+    <div class="mo-btns">${j.construit ? h`<button class="contour" data-act="ficheBlocOuvrir" data-id="${j.blocId}">Fiche du bloc ›</button>` : h`<button class="principal" data-act="assistantOuvrir">Construire ce bloc</button>`}<button class="contour" data-act="objectifOuvrir">✎ Jalon</button></div></section>`;
+}
+export function encadreJalon(ctx, { blocId, semaine, lien = false } = {}) {
+  const g = ctx.doc.grandObjectif; if (!g) return "";
+  const debut = ctx.doc.reglages.dateDebut || ctx.data.dateDebut, L = O.jalonsGrand(ctx.doc, debut, ctx.aujourdhui());
+  const d = semaine ? ajouterJours(debut, (semaine - 1) * 7) : "";
+  const j = L.find(x => blocId && x.blocId === blocId) || (d ? L.find(x => x.debut <= d && d <= x.fin) || L.find(x => !x.construit && x.debut >= d) : null);
+  if (!j) return "";
+  const lignes = O.texteJalon(ctx.doc, ctx.data, j, { long: true }), titre = O.titreGrand(ctx.doc, ctx.data) || g.texte || "";
+  // 8.80 (Q79) : dans la fiche du bloc, une ligne qui mène à « Mes objectifs » ; dans l'assistant, le but du jalon sur une ligne (sans quitter l'assistant)
+  if (lien) { const a = O.avancementJalon(j, { programme: ctx.programme, doc: ctx.doc, aujourdhui: ctx.aujourdhui(), dateDebut: debut });
+    return h`<button class="mo-lien" data-act="objectifsVoir" data-n="${j.n}"><span><b>Jalon ${j.n} sur ${L.length}</b>${a ? ` · ${a.etat}` : ""}</span><span class="mo-lien-fl">Mes objectifs ›</span></button>`; }
+  return h`<p class="mo-rappel"><b>Jalon ${j.n} sur ${L.length}</b> · ${lignes.length ? lignes.join(" · ") : "à définir"}</p>`;
+}

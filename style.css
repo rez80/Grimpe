@@ -800,7 +800,7 @@ html.grand .tuiles-cot .tuile-voie b { font-size: var(--t-xl); }
 .actions-colonne { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; }
 
 /* 8.30 — Séance : salle en tête, « Maintenant » en grand, ✓ Fait | Suivante fixes, cotes repliées, plan dans la carte */
-:root { --version-css: "8.55"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
+:root { --version-css: "9.0"; }      /* vérifiée au démarrage : une feuille de style restée d'une ancienne version est rechargée */
 .titre-seance { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .titre-seance h1 { margin: 0; }
 .salle-liste select.liste { width: auto; max-width: 100%; min-height: var(--h-c); margin: 0; padding: 4px 28px 4px 10px; font-size: var(--t-n); font-weight: 600; background-color: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.65); border-radius: var(--r-m); }
@@ -1982,3 +1982,199 @@ html.grand #modal .tuiles:has(> .tuile-voie), html.grand .pr-tuiles { grid-templ
 #ecran .segment.segment-filtre > button, .segment.segment-filtre > button { height: auto !important; min-height: 36px; align-self: stretch; }
 /* R107 : en séance guidée, le titre d'une étape à venir n'est plus coupé (deux lignes) */
 button.carte.ec-avenir .titre { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ===== 8.56 · grand objectif et jalons (N20) ; aucune couleur nouvelle : ocre foncé (--accent), violet foncé de l'en-tête (#261F30), blanc ===== */
+.carte-objectif.carte-grand { gap: 8px; }
+.carte-grand .go-detail { font-weight: 500; line-height: 1.3; }
+.go-frise { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); margin: 4px 0 2px; }
+.go-frise::before { content: ""; position: absolute; left: calc(50% / var(--n)); right: calc(50% / var(--n)); top: 13px; height: 2px; background: rgba(255,255,255,.55); }
+.go-point { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 0; min-height: 44px; color: #fff; font: inherit; cursor: pointer; }
+.go-point b { font-size: var(--t-m); } .go-point .go-date { font-size: var(--t-s); color: rgba(255,255,255,.88); }
+.go-rond { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #fff; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; box-sizing: border-box; }
+.go-encours .go-rond { background: #261F30; box-shadow: 0 0 0 2px #fff; }
+.go-atteint .go-rond { background: #fff; color: var(--accent); }
+.go-passe .go-rond { border-color: rgba(255,255,255,.6); }
+.go-jalon { background: rgba(255,255,255,.14); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.go-jalon p { margin: 0; }
+.go-j-tete { font-size: var(--t-m); line-height: 1.3; }
+.go-j-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 1.2fr) auto; align-items: center; gap: 10px; font-size: var(--t-m); }
+.go-j-lab { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.go-j-val { font-weight: 700; white-space: nowrap; }
+.carte-grand .go-j-jauge { height: 8px; }
+.go-j-sous { font-size: var(--t-s); text-align: center; }
+.go-j-txt { font-size: var(--t-m); }
+html.sombre .go-rond { background: #8A5F18; } html.sombre .go-atteint .go-rond { background: #fff; color: #8A5F18; } html.sombre .go-encours .go-rond { background: #261F30; }
+/* Fenêtre Grand objectif */
+#modal .go-carte { background: #fff; border: 1.5px solid var(--trait); border-radius: 14px; padding: 10px 12px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+html.sombre #modal .go-carte { background: var(--carte); }
+.go-c-titre { margin: 0; }
+.go-puces { display: flex; gap: 8px; flex-wrap: wrap; }
+.go-puces button { min-width: 52px; min-height: 40px; }
+.go-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+.go-ligne > span:first-child { flex: 1; }
+.go-ligne select.liste { width: auto; max-width: 72%; }
+.go-pas { display: inline-flex; align-items: center; gap: 4px; }
+.go-pas b { min-width: 44px; text-align: center; }
+.go-pas button { min-width: 36px; min-height: 36px; padding: 0; font-weight: 700; background: transparent; border: 0; color: var(--texte); font-size: var(--t-l); }
+.go-titre-jalons { margin: 14px 0 4px; padding-bottom: 6px; border-bottom: 1.5px solid var(--trait); }
+.go-liste { display: flex; flex-direction: column; }
+.go-j-ligne-f { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1.5px solid var(--trait); border-radius: 0; padding: 10px 0; min-height: 56px; font: inherit; color: var(--texte); }
+.go-j-txt-f { flex: 1; min-width: 0; line-height: 1.35; }
+.go-j-ligne-f .val { flex: none; color: var(--texte-2); }
+.go-num { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--accent); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; box-sizing: border-box; }
+.go-num.go-encours { background: #261F30; border-color: #261F30; color: #fff; }
+.go-j-edit { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 12px; }
+/* Encadré « Jalon n sur N » : fiche du bloc, étape 2 de l'assistant (blanc cerné de 2 px ocre foncé, comme les rappels) */
+.go-encadre { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 2px solid var(--accent); border-radius: 14px; padding: 10px 12px; margin: 8px 0 12px; }
+html.sombre .go-encadre { background: var(--carte); }
+.go-num-grand { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-txt); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+.go-enc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.go-enc-txt p { margin: 0; }
+.go-enc-lien { text-align: left; color: var(--texte-2); padding: 2px 0; font-size: var(--t-s); }
+/* 8.58 (relevé par l'outil d'audit) : en sombre, la carte du grand objectif prend l'ocre foncé du thème clair (#7E5612) : texte blanc ≥ 4,5:1 (4,2:1 avant) */
+html.sombre .carte-objectif:not(.vide) { background: #7E5612; }
+html.sombre .go-rond { background: #7E5612; } html.sombre .go-atteint .go-rond { color: #7E5612; }
+
+/* ===== 8.60 · premier lancement, profil, Programme sans programme (N16, N23, N28) ; aubergine #8A3E7A = le profil (Q68, nouvelle couleur demandée par Red) ===== */
+:root { --profil: #8A3E7A; } html.sombre { --profil: #B06AA0; }
+body.vue-accueil #onglets { display: none; }
+.accueil { padding-bottom: 12px; }
+.acc-etapes { display: flex; gap: 6px; justify-content: center; margin: 4px 0 10px; }
+.acc-etapes i { width: 28px; height: 6px; border-radius: 3px; background: var(--trait); } .acc-etapes i.on { background: var(--accent); }
+.acc-h { font-size: var(--t-xl); margin: 6px 0 4px; } .acc-p { margin: 0 0 12px; color: var(--texte-2); }
+.acc-choix { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+.acc-choix button { display: flex; gap: 12px; align-items: center; text-align: left; padding: 14px; min-height: 64px; border-radius: 14px; border: 2px solid var(--trait); background: var(--carte); font: inherit; color: var(--texte); }
+.acc-choix button.choisi { border-color: var(--accent); } .acc-choix .ico-svg { width: 28px; height: 28px; color: var(--accent); flex: none; }
+.acc-restaurer { display: inline-flex; gap: 6px; align-items: center; margin: 4px 0; }
+.acc-bas { display: flex; gap: 10px; margin-top: 18px; } .acc-bas button { flex: 1; min-height: 48px; }
+.choix.jours7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; } .choix.jours7 button { min-height: 44px; padding: 0; }
+/* Plus : 2 tuiles par ligne (Red, 8.60), Profil en tête */
+#ecran .menu-plus { grid-template-columns: 1fr 1fr; gap: 8px; }
+#ecran .menu-plus .tuile { flex-direction: column; align-items: flex-start; gap: 6px; min-height: 104px; padding: 12px; }
+#ecran .menu-plus .tuile .petit { white-space: normal; }
+#ecran .menu-plus .tuile-profil { border: 1.5px solid var(--profil) !important; background: color-mix(in srgb, var(--profil) 14%, var(--carte)) !important; }
+#ecran .menu-plus .tuile-profil .ico { background: var(--profil) !important; color: #fff !important; }
+/* Profil : sections aubergine (même forme que la Bibliothèque : contour, en-tête teinté à 14 %) */
+.profil .pf-sec { border-color: var(--profil) !important; }
+.profil .pf-sec > .pli-tete { background: color-mix(in srgb, var(--profil) 14%, var(--carte)); }
+.pf-corps { padding: 6px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.pf-corps > .petit { margin: 4px 0 0; }
+.pf-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1.5px solid var(--trait); }
+.pf-ligne > span { flex: 1; } .pf-ligne select.liste, .pf-input { width: auto; max-width: 60%; }
+.pf-salles { flex-wrap: wrap; }
+/* Programme sans programme, programme à importer */
+.carte-sans-prog { padding: 12px; } .carte-sans-prog p { margin: 4px 0 0; }
+.prog-vide-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; } .prog-vide-btns button { min-height: 44px; display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+.liste-mini { padding: 2px 12px; }
+.mini-seance { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid var(--trait); border-radius: 0; font: inherit; color: var(--texte); text-align: left; }
+.mini-seance:last-child { border-bottom: 0; }
+.carte-importer p { margin: 4px 0 8px; } .imp-prog { padding: 10px 12px; } .imp-prog p { margin: 4px 0 0; }
+
+/* ===== 8.70 · mode coach, Mes grimpeurs, séance de groupe (N17, N26, N30 ; Q65 : le grimpeur choisi bien visible). --gc = la couleur du grimpeur ===== */
+:root { --gr-act: #7E5612; } html.sombre { --gr-act: #E3B45A; }
+.gr-pt { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--t); height: var(--t); border-radius: 50%; color: #fff; font-weight: 800; font-size: calc(var(--t) * .45); line-height: 1; }
+#ecran .gr-sel { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0 0 12px; padding: 6px 12px; border: 2.5px solid var(--gc); border-radius: 12px; background: color-mix(in srgb, var(--gc) 10%, var(--carte)); color: var(--texte); font-size: var(--t-m, 16px); text-align: left; }
+#ecran .gr-sel .gr-changer { margin-left: auto; color: var(--gr-act); font-weight: 700; }
+.gr-bandeau { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 10px 14px; border: 3px solid var(--gc); border-radius: 14px; background: color-mix(in srgb, var(--gc) 18%, var(--carte)); color: var(--texte); }
+.gr-bandeau .gr-pour { display: flex; flex-direction: column; line-height: 1.1; }
+.gr-bandeau .gr-pour span { font-size: 14px; }
+.gr-bandeau .gr-pour b { font-size: 27px; }
+.gr-bandeau .gr-compte { margin-left: auto; text-align: right; font-size: 14px; }
+.gr-puces { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+#ecran .gr-puce { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 6px; border: 1.5px solid var(--trait, #CDB98A); border-radius: 22px; background: var(--carte); color: var(--texte); font-weight: 600; font-size: 15px; }
+#ecran .gr-puce.on { border: 3px solid var(--gc); padding: 2px 10px 2px 4px; background: color-mix(in srgb, var(--gc) 22%, var(--carte)); }
+.grimpeurs > .petit { margin: 0 2px 10px; }
+#ecran .gr-carte { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 10px; padding: 12px 14px; border: 1.5px solid var(--gc); border-radius: 14px; background: var(--carte); color: var(--texte); text-align: left; box-shadow: 0 1px 2px #0001; }
+#ecran .gr-carte.actif { border-width: 3px; padding: 10.5px 12.5px; }
+.gr-c-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.gr-c-txt b { font-size: 17px; }
+.gr-fl { font-size: 22px; color: var(--gr-act); }
+.gr-etat { align-self: flex-start; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-top: 2px; }
+.gr-etat.ok { background: #E3F1E4; color: #2E6B35; }
+.gr-etat.retard { background: #FBE6CF; color: #7A3F0A; }
+.gr-dou { color: #B3261E; font-weight: 600; font-size: 13px; }
+html.sombre .gr-dou { color: #FF8A80; }
+.gr-btns { display: flex; gap: 10px; margin: 6px 0 12px; }
+.gr-btns > button { flex: 1; }
+.gr-btns > .principal { flex: 1.3; }
+#ecran .gr-reprendre { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 12px; padding: 12px 14px; font-weight: 700; color: var(--texte); border: 2px solid var(--gr-act); }
+.gr-liste { display: flex; flex-direction: column; margin: 6px 0; }
+#modal .gr-case { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 4px; border: 0; border-bottom: 1px solid var(--trait, #E2CF9C); border-radius: 0; background: none; color: var(--texte); font-size: 17px; text-align: left; }
+#modal .gr-case b { flex: 1; }
+.gr-coche { color: var(--gr-act); font-weight: 800; }
+html.sombre .gr-cc.on { color: #1E1505; }
+.gr-cc { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--gr-act); color: #fff; font-weight: 800; }
+.gr-cc.on { background: var(--gr-act); }
+.gr-passages h3 { margin: 2px 0 8px; font-size: 17px; }
+.gr-ligne { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--trait, #E2CF9C); }
+.gr-l-txt { flex: 1; }
+.gr-ok { color: #2E7D32; font-weight: 800; } .gr-ko { color: #B3261E; font-weight: 800; } .gr-sec { color: #7E5612; font-weight: 700; }
+html.sombre .gr-ok { color: #7FD08A; } html.sombre .gr-ko { color: #FF8A80; } html.sombre .gr-sec { color: #E8C373; }
+#ecran .gr-donner { min-width: 36px; min-height: 36px; border: 0; background: none; color: var(--gr-act); font-weight: 700; font-size: 18px; }
+.accueil .acc-aussi { margin: 8px 2px 0; }
+
+/* ===== 8.80 · échange coach ↔ grimpeur (N18, N25, N27, N29), Mes objectifs (Q79) ===== */
+.gr-bloc { margin: 0 0 12px; }
+#ecran .gr-bloc .gr-carte { margin: 0; border-radius: 14px 14px 0 0; }
+#ecran .gr-envoyer { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; border: 1.5px solid var(--gc); border-top: 0; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--gc) 8%, var(--carte)); color: var(--texte); font-weight: 600; }
+#ecran .menu-plus .tuile-recevoir .ico { background: #2F80C0 !important; color: #fff !important; }
+.ech-lignes { margin: 6px 0 10px; }
+.ech-ligne { display: flex; justify-content: space-between; gap: 12px; padding: 7px 2px; border-bottom: 1px solid var(--trait); }
+.ech-q { font-weight: 700; margin: 10px 2px 4px; }
+.ech-plus { background: var(--carte) !important; border: 2px dashed var(--gr-act); color: var(--gr-act) !important; }
+#modal textarea.ech-mot { width: 100%; box-sizing: border-box; min-height: 120px; font-size: 16px; border-radius: 10px; border: 1.5px solid #D9C48E; padding: 10px; background: #fff; color: #1d2a2f; }
+.mot-coach, .mon-coach { border: 2px solid var(--gr-act); border-radius: 14px; background: var(--carte); padding: 10px 14px; margin: 0 0 12px; }
+html:not(.sombre) .mot-coach, html:not(.sombre) .mon-coach { background: #fff; }
+.mot-coach .mc-tete, .mon-coach .mc-titre { margin: 0 0 4px; }
+.mot-coach .mc-tete b, .mon-coach .mc-titre b { color: var(--gr-act); }
+.mot-coach .mc-txt { margin: 0; white-space: pre-wrap; }
+.mon-coach .mc-btns { display: flex; gap: 8px; margin: 8px 0 6px; }
+.mon-coach .mc-btns button { flex: 1; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+/* Mes objectifs (Q79) : le bloc en cours (ou le jalon touché) sous le grand objectif, cerné d'ocre foncé */
+#ecran .mo-bloc { border: 2px solid var(--gr-act) !important; margin: -2px 0 12px; }
+#ecran section.mo-bloc:not(.pli-bloc) { padding: 10px 12px; border-radius: 14px; background: var(--carte); }
+.mo-sous { margin: 0 0 4px; }
+.mo-cat { font-size: var(--t-m); font-weight: 700; color: var(--gr-act); margin: 12px 0 2px; }
+.mo-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 4px; }
+.mo-tete b { font-size: 17px; }
+.mo-etat { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.mo-etat.ok { background: #E3F1E4; color: #2E6B35; } .mo-etat.retard { background: #FBE6CF; color: #7A3F0A; } .mo-etat.avenir { background: #EEE6D3; color: #4E5458; }
+.mo-l { margin: 4px 0; }
+.mo-btns { display: flex; gap: 8px; margin: 12px 0 2px; }
+.mo-btns > button { flex: 1; min-height: 40px; }
+#ecran .go-point.go-vu .go-rond, #modal .go-point.go-vu .go-rond { outline: 3px solid #fff; outline-offset: 2px; }
+.mo-lien { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0 0 12px; padding: 8px 12px; border: 2px solid var(--gr-act); border-radius: 12px; background: var(--carte); color: var(--texte); font-size: var(--t-n); text-align: left; }
+html:not(.sombre) .mo-lien { background: #fff; }
+.mo-lien-fl { color: var(--gr-act); font-weight: 700; white-space: nowrap; }
+.mo-rappel { margin: 0 0 12px; padding: 8px 12px; border: 2px solid var(--gr-act); border-radius: 12px; }
+#ecran .mon-coach .mc-btns > button, #ecran .mo-btns > button { height: auto !important; min-height: 40px !important; padding-top: 6px; padding-bottom: 6px; }
+
+/* ===== 8.90 · assistant « Nouvel exercice » (N22), modèles de bloc (N24) ===== */
+.exercice .ax-ex { font-size: var(--t-s); color: var(--texte-2); margin: 3px 2px 10px; }
+.exercice textarea { width: 100%; box-sizing: border-box; font-size: 16px; border-radius: 10px; padding: 9px; }
+.ax-alerte { border: 2px solid var(--gr-act); border-radius: 12px; padding: 8px 12px; margin: 4px 0 10px; background: var(--carte); }
+html:not(.sombre) .ax-alerte { background: #fff; }
+.ax-alerte > b { color: var(--gr-act); }
+.ax-rec p { margin: 5px 0; }
+.ax-mot { display: inline-block; border: 1.5px solid #7A5BB5; border-radius: 14px; padding: 1px 9px; margin: 2px; font-size: var(--t-s); }
+html:not(.sombre) .ax-mot { color: #5B3F8C; }
+#ecran .biblio-modeles { border: 1.5px solid var(--gr-act) !important; margin: 0 0 12px; }
+.actions-colonne > button + button { margin-top: 8px; }
+
+/* ===== 9.0 · audit des contrastes (A32) : des teintes plus foncées des mêmes couleurs, aucune couleur nouvelle ===== */
+html:not(.sombre) :is(.chip-phase, .as-barre i).ph-base { background: #346E93; }
+html:not(.sombre) :is(.chip-phase, .as-barre i).ph-respiration { background: #3B7C55; }
+html.sombre .chip-phase.ph-construction { color: #1E1505; }
+html:not(.sombre) .ce.ko { color: #B3261E; } html.sombre .ce.ko { color: #FF8A80; }
+html:not(.sombre) button.btn-ajout, html:not(.sombre) .barre-mur .btn-ajout { color: #7E5612; }
+html:not(.sombre) :is(button.danger, button.principal.danger, button.gros.contour.danger) { color: #B3261E; border-color: #B3261E; }
+html.sombre :is(button.danger, button.principal.danger, button.gros.contour.danger) { color: #FF8A80; border-color: #FF8A80; }
+html.sombre .feu.ok .feu-titre { color: var(--ok-txt); }
+html:not(.sombre) .niv-tag.niv-bloc { color: #A33A2B; }
+.liens-bandeau .petit-blanc { background: rgba(0,0,0,.2); }
+html:not(.sombre) .courbe-niveau .cn-leg.cn-bloc { color: #A8382A; }
+html:not(.sombre) .pg-to:not(.actif) .pg-to-sous { color: #3E4447 !important; }
+.sem-trous, html.sombre .sem-trous { color: #8F3F06; }
+#ecran .mo-btns > button.principal, #ecran .mon-coach .mc-btns > button.principal { min-height: 40px !important; height: 40px !important; }
+#ecran .btn-ajout.gros[data-act=salleNouvelle] { min-height: 44px; height: 44px; }
+.pli-bloc.carte:has(> [data-cle="aide-demarrer"]) { --lis: var(--profil); }

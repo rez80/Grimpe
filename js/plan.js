@@ -84,8 +84,8 @@ export function niveauxVolume(E, d, L, O) { const i = rangDe(E, d, L), j = O ? r
 // --- Objectifs secondaires (2 au plus) : chacun ajoute du contenu dans les séances et son feu vert ---
 //   plan.secondaires = [{ type, niveau }] ; niveau : une cotation (bloc ou voie), ou des secondes (gainage)
 export const SECONDAIRES = {
-  devers: { label: "Dévers", disc: "Bloc", ou: "au volume (dimanche)", titre: n => `Dévers en ${n}`, feu: n => [{ type: "differents", disc: "Bloc", cot: n, profil: "devers", min: 5 }] },
-  dalle: { label: "Dalle / adhérence", disc: "Bloc", ou: "au volume (dimanche)", titre: n => `Dalle en ${n}`, feu: n => [{ type: "differents", disc: "Bloc", cot: n, profil: "dalle", min: 5 }] },
+  devers: { label: "Dévers", disc: "Bloc", ou: "à la séance volume", titre: n => `Dévers en ${n}`, feu: n => [{ type: "differents", disc: "Bloc", cot: n, profil: "devers", min: 5 }] },
+  dalle: { label: "Dalle / adhérence", disc: "Bloc", ou: "à la séance volume", titre: n => `Dalle en ${n}`, feu: n => [{ type: "differents", disc: "Bloc", cot: n, profil: "dalle", min: 5 }] },
   endurance: { label: "Endurance en voie", disc: "Voie", ou: "à la séance voie", titre: n => `Endurance en ${n}`, feu: n => [{ type: "memeJour", disc: "Voie", cot: n, min: 4 }] },
   avue: { label: "À vue", disc: "Voie", ou: "à la séance voie", titre: n => `À vue en ${n}`, feu: n => [{ type: "avue", disc: "Voie", cot: n, min: 3 }] },
   voie: { label: "Niveau en voie", disc: "Voie", ou: "à la séance voie", titre: n => `Voie ${n} consolidée`, feu: n => [{ type: "essais", disc: "Voie", cot: n, min: 8 }, { type: "taux", disc: "Voie", cot: n, min: 70 }, { type: "differents", disc: "Voie", cot: n, min: 3 }] },
@@ -128,7 +128,7 @@ export function fourchette(plan, k, col) { const t = plan.semaines[k].type, f = 
   const m = col === "essais" ? f : col === "volume" ? Math.min(f, 1.2) : 1; return [Math.round(r[0] * m), Math.round(r[1] * m)]; }
 export const proposeSemaine = (plan, k, col) => (semainesParDefaut(plan.profil, plan.semaines.length)[k] || {})[col];
 
-// --- Le plan vide, et le modèle préparé avec Red (« Le 5 en bloc ») ---
+// --- Le plan vide (semaine type par défaut, remplacée par celle du profil du grimpeur, 8.60), et le modèle « Le 5 en bloc » ---
 export function planVide({ nom = "B2", debut = 1, profil = "debutant", depart = { Voie: "5a", Bloc: "4" } } = {}) {
   return { version: 2, modele: "", profil, nom, titre: "", depart: { ...depart }, objectif: { disc: "Bloc", cot: "" }, secondaires: [], fil: "",
     jours: { Lundi: "repos", Mardi: "course", Mercredi: "voie", Jeudi: "prevention", Vendredi: "dure", Samedi: "repos", Dimanche: "volume" },
@@ -141,8 +141,9 @@ export function normaliser(plan) {
   delete p.secondaire; p.version = 2; return p;
 }
 export const MODELES = [
-  { id: "cinq-bloc", titre: "Le 5 en bloc (débutant)", resume: "Objectif bloc 5 consolidé · dévers facile · hauteur en voie · 3 séances (mer voie, ven dur, dim volume)",
-    plan: () => ({ ...planVide({ nom: "B1", debut: 2 }), modele: "cinq-bloc", titre: "Le 5 en bloc", objectif: { disc: "Bloc", cot: "5" }, secondaires: [{ type: "devers", niveau: "4" }], fil: "hauteur", premiere: 2, debut: 2, remplace: true }) },
+  // 8.90 (Q84) : l'ancien « Le 5 en bloc » devient un exemple neutre ; son objectif part du niveau du grimpeur (+ 1 cran, Q83)
+  { id: "cinq-bloc", titre: "Premier bloc (débutant)", resume: "exemple de l'app · objectif : son niveau + 2 crans en bloc (ex. 4 → 5) · dévers en dessous · hauteur en voie · 3 séances", ecart: 2,
+    plan: () => ({ ...planVide({ nom: "B1", debut: 1, depart: { Voie: "5a", Bloc: "4" } }), modele: "cinq-bloc", titre: "Premier bloc", objectif: { disc: "Bloc", cot: "5" }, secondaires: [{ type: "devers", niveau: "4" }], fil: "hauteur" }) },
 ];
 export const modele = id => MODELES.find(m => m.id === id) || null;
 

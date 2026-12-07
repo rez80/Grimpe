@@ -1,11 +1,15 @@
 // ecrans/assistant.js — « Construire un bloc » : 7 étapes, chargé seulement quand on l'ouvre.
 // Présentation de l'app : des lignes « Libellé ……… valeur › » ; un appui ouvre les choix dans un cadre, choisir le referme.
 // Les alertes sont des conseils : rien n'est jamais bloqué, « Suivant » reste toujours possible. C'est le grimpeur qui décide.
-import { h, si, liste, forcerOuvert } from "../html.js";
+import { texteCot, niveauEnSalle, echellesSalle } from "../objectif.js";
+import { h, si, liste, forcerOuvert, ico } from "../html.js";
 import { JOURS, semaineDe, dateSeance, jourMois, hm } from "../dates.js";
 import { programmeEffectif, etapesSeance, dureeSeance } from "../programme.js";
 import { lignesDe } from "../parseur.js";
 import { salleDe, salleParDefautPour, cotationDe, deuxCot } from "../salles.js";
+import { encadreJalon } from "./hist.js";
+import { modelesDe, adapterObjectif, resumeModele } from "./modeles.js";
+import { departDe, semaineDuProfil } from "../profil.js";
 import { libelleCritere, finBloc, feuxBloc } from "../blocs.js";
 import { FAMILLES, NOMS_FAMILLES, sansAccent } from "./plus.js";
 import { PHASES, ORDRE_PHASES, ROLES, PROFILS, MODELES, modele, planVide, normaliser, semainesParDefaut, feuxParDefaut, genererBloc, crans,
@@ -25,14 +29,19 @@ const POURQUOI = [
 
 // --- Démarrer l'assistant ---
 export function initial(ctx, d = {}) {
-  const { doc, data } = ctx, debutProg = doc.reglages.dateDebut || data.dateDebut, wNow = Math.max(1, semaineDe(debutProg, ctx.aujourdhui()));
-  const B = ctx.bilan, c = B.consolides || {}, depart = { Voie: (c["Voie-Vertical"] || {}).niveau || "5a", Bloc: (c["Bloc-Vertical"] || {}).niveau || "4" };
-  const existant = d.bloc && (doc.blocs || []).find(b => b.id === d.bloc);
+  const { doc, data } = ctx, existant = d.bloc && (doc.blocs || []).find(b => b.id === d.bloc), debutProg = doc.reglages.dateDebut || data.dateDebut, wNow = Math.max(1, semaineDe(debutProg, ctx.aujourdhui()));
+  // 8.60 (N23, A31) : départ, semaine, prudence et durée viennent du profil du grimpeur (plus de valeurs écrites dans le code)
+  const B = ctx.bilan, c = B.consolides || {}, pf = doc.profil || {}, depart = departDe(pf, { Voie: (c["Voie-Vertical"] || {}).niveau, Bloc: (c["Bloc-Vertical"] || {}).niveau }, data.echelles || {});
+  const duProfil = p => { const sem = semaineDuProfil(pf); if (sem && !existant) p.jours = sem; if (pf.prudence && PROFILS[pf.prudence] && !existant && p.profil !== pf.prudence) { p.profil = pf.prudence; p.semaines = semainesParDefaut(p.profil, (p.semaines || []).length || 8); } if (pf.duree && !existant) p.duree = +pf.duree; return p; };
   let plan, etape = 0;
   if (existant && existant.plan) { plan = normaliser(existant.plan); plan.id = existant.id; if (d.etape != null && d.etape !== "") etape = Math.max(0, Math.min(6, +d.etape || 0)); }   // N14 (8.49) : rouvert à l'étape choisie depuis la fiche du bloc
-  else if (d.modele && modele(d.modele)) { plan = modele(d.modele).plan(); etape = d.recap ? 6 : 0; }
+  else if (d.modele && (modele(d.modele) || String(d.modele).startsWith("m:"))) {           // 8.90 (N24, Q83) : un modèle de l'app ou un modèle enregistré
+    const enr = String(d.modele).startsWith("m:") ? modelesDe(ctx).find(m => `m:${m.id}` === d.modele) : null, M0 = enr || modele(d.modele); if (!M0) return initial(ctx, {});
+    const der = derniereSemaine(ctx), base = enr ? normaliser(enr.plan) : M0.plan();
+    plan = duProfil(adapterObjectif(data.echelles, { ...base, depart, modele: d.modele, nom: nomPour(ctx, der + 1, false), debut: der + 1, remplace: false, premiere: 1 }, M0.ecart));
+    etape = d.recap ? 6 : 0; }
   else if (d.suite && (doc.blocs || []).some(b => b.id === d.suite)) plan = planSuite(ctx, doc.blocs.find(b => b.id === d.suite));
-  else { const der = derniereSemaine(ctx); plan = planVide({ nom: nomPour(ctx, der + 1, false), debut: der + 1, depart }); }
+  else { const der = derniereSemaine(ctx); plan = duProfil(planVide({ nom: nomPour(ctx, der + 1, false), debut: der + 1, depart })); }
   return { etape, plan, apercu: (plan.premiere || 1) - 1, pourquoi: false, section: null, wNow, edition: !!existant };
 }
 // « Partir du bloc précédent » : mêmes jours, réglages et exercices ; niveaux mis à jour ; objectif suivant s'il est atteint, sinon le même
@@ -44,7 +53,8 @@ function planSuite(ctx, b, supposeReussi = false) {      // supposeReussi : bloc
   for (const d of ["Voie", "Bloc"]) { const n = (c[`${d}-Vertical`] || {}).niveau; if (n && rang(d, n) > rang(d, p.depart[d])) p.depart[d] = n; }
   const F = feuxBloc(b, { programme: ctx.programme, doc: ctx.doc, aujourdhui: ctx.aujourdhui(), dateDebut: debutProg }), o = q.objectif, atteint = supposeReussi || (F.find(f => f.role === "objectif") || {}).ok;
   if (atteint && rang(o.disc, o.cot) > rang(o.disc, p.depart[o.disc])) p.depart[o.disc] = o.cot;
-  p.objectif = { disc: o.disc, cot: atteint || rang(o.disc, o.cot) <= rang(o.disc, p.depart[o.disc]) ? (E[o.disc] || [])[rang(o.disc, p.depart[o.disc]) + 1] || o.cot : o.cot };
+  const suivante = (echellesSalle(ctx.doc, E)[o.disc] || []).find(x => rang(o.disc, x) > rang(o.disc, p.depart[o.disc]));      // A29 (8.58) : le cran suivant parmi les cotations de la salle
+  p.objectif = { disc: o.disc, cot: atteint || rang(o.disc, o.cot) <= rang(o.disc, p.depart[o.disc]) ? suivante || o.cot : o.cot };
   p.secondaires = (q.secondaires || []).map(x => x.type === "devers" || x.type === "dalle" ? { ...x, niveau: p.depart.Bloc } : x);
   const filFait = supposeReussi || (F.find(f => f.role === "fil") || {}).ok; if (filFait) p.fil = "";
   p.supposeReussi = supposeReussi;
@@ -76,6 +86,11 @@ const pas = (chemin, val, { min = 0, max = 99, d = 1, suffixe = "" } = {}) => h`
 const salleEq = (ctx, disc) => salleDe(ctx.doc, salleParDefautPour(ctx.doc, disc)) || (ctx.doc.salles || []).find(s => (s.type === disc || s.type === "Bloc et voie") && cotationDe(s, disc).mode === "liste") || null;
 const eq = (ctx, disc, cot) => cot ? deuxCot(salleEq(ctx, disc), disc, "", cot) : cot;
 const eqOptions = (ctx, disc, l) => l.map(c => [c, eq(ctx, disc, c)]);
+// N19 (8.56) : une cotation que la salle de référence n'a pas (6A, 6C à Verviers) est grisée, « pas à Verviers »
+const nomCourt = salle => String(salle.nom || "").split(/\s+/).pop();
+const eqOptionsSalle = (ctx, disc, l) => { const s = salleEq(ctx, disc); if (!s || cotationDe(s, disc).mode !== "liste") return eqOptions(ctx, disc, l);
+  const apps = new Set(cotationDe(s, disc).liste.map(x => String(x.app)));
+  return l.map(c => apps.has(String(c)) ? [c, eq(ctx, disc, c)] : [c, `${c} · pas à ${nomCourt(s)}`, true]); };
 const deroulant = (chemin, options, valeur, vide = null) => liste("", options, valeur, { act: "asChamp", vide, data: { chemin } });
 const champTexte = (chemin, valeur, ph, max = 40) => h`<input type="text" class="as-texte" value="${valeur || ""}" placeholder="${ph}" data-act="asChamp" data-chemin="${chemin}" maxlength="${max}">`;
 const rangee = (label, contenu) => h`<div class="as-rangee"><span>${label}</span>${contenu}</div>`;
@@ -105,7 +120,7 @@ function etapeDepart(ctx, A, P, E) {
   quand.push(["apres", `Après le programme (semaine ${der + 1})`]);
   const valQuand = P.remplace ? `remplace dès la semaine ${P.debut}` : `après le programme (sem. ${P.debut})`;
   const precedents = (ctx.doc.blocs || []).filter(b => b.plan && b.id !== P.id).map(b => [`suite:${b.id}`, `Partir de ${b.nom} · ${b.titre}`, "mêmes jours et exercices, niveaux à jour, objectif suivant s'il est atteint"]);
-  const choixModeles = [...precedents, ...MODELES.map(m => [m.id, m.titre, m.resume]), ["", "Partir de zéro", "tous les choix à faire"]], nomModele = (choixModeles.find(x => x[0] === (P.modele || "")) || [, "Partir de zéro"])[1];
+  const choixModeles = [...precedents, ...modelesDe(ctx).map(m => [`m:${m.id}`, m.nom, `modèle enregistré · ${resumeModele(m)}`]), ...MODELES.map(m => [m.id, m.titre, m.resume]), ["", "Partir de zéro", "tous les choix à faire"]], nomModele = (choixModeles.find(x => x[0] === (P.modele || "")) || [, "Partir de zéro"])[1];
   return h`${si(!A.edition, () => groupe("Point de départ du plan", ligne(A, "modele", "Modèle", nomModele, () => h`<div class="liste">${choixModeles.map(([id, t, r]) => h`<button class="item" data-act="asModele" data-id="${id}"><span><b>${t}</b><br><span class="petit">${r}</span></span><span>${(P.modele || "") === id ? "✓" : ""}</span></button>`)}</div>`)))}
     ${(() => { const src = !A.edition && String(P.modele || "").startsWith("suite:") && (ctx.doc.blocs || []).find(b => `suite:${b.id}` === P.modele);
       if (!src || finBloc(src) < A.wNow) return "";      // bloc fini : ses feux verts décident
@@ -136,14 +151,14 @@ function cadreAutre(x, n, E, P) {
 }
 function etapeObjectif(ctx, A, P, E) {
   const o = P.objectif, secs = P.secondaires || [], libres = Object.keys(SECONDAIRES).filter(t => t === "autre" || !secs.some(x => x.type === t));
-  return h`${groupe("Objectif principal", h`${ligne(A, "disc", "Discipline", o.disc, () => puces("objectif.disc", ["Bloc", "Voie"], o.disc))}
-      ${ligne(A, "cot", "Cotation à consolider", o.cot ? eq(ctx, o.disc, o.cot) : "à choisir", () => deroulant("objectif.cot", eqOptions(ctx, o.disc, plage(E, o.disc, P.depart[o.disc], 1, 6)), o.cot, "Cotation…"))}`)}
+  return h`${encadreJalon(ctx, { blocId: P.id, semaine: P.debut })}${groupe("Objectif principal", h`${ligne(A, "disc", "Discipline", o.disc, () => puces("objectif.disc", ["Bloc", "Voie"], o.disc))}
+      ${ligne(A, "cot", "Cotation à consolider", o.cot ? eq(ctx, o.disc, o.cot) : "à choisir", () => deroulant("objectif.cot", eqOptionsSalle(ctx, o.disc, plage(E, o.disc, P.depart[o.disc], 1, 6)), o.cot, "Cotation…"))}`)}
     ${alertes(alertesObjectif(P, E))}
     ${groupe("Objectifs secondaires", h`${secs.map((x, n) => { const S = SECONDAIRES[x.type];
         return ligne(A, `sec-${n}`, x.type === "autre" ? (x.titre || "Objectif à toi") : S.label, x.type === "autre" ? (ROLES_PERSO[x.ou || "volume"] || "").toLowerCase() : x.type === "gainage" ? `${x.niveau} s` : eq(ctx, S.disc, x.niveau), () => h`${x.type === "autre" ? cadreAutre(x, n, E, P)
           : x.type === "gainage" ? rangee("Planche visée", pas(`secondaires.${n}.niveau`, x.niveau, { min: 30, max: 300, d: 10, suffixe: " s" }))
           : h`<label class="champ">Niveau</label>${deroulant(`secondaires.${n}.niveau`, eqOptions(ctx, S.disc, plage(E, S.disc, x.niveau, 3, 4)), x.niveau)}`}
-          ${si(x.type !== "autre", () => h`<p class="petit">Travaillé ${S.ou}. Feu vert : ${S.feu(x.niveau).map(c => libelleCritere(c) + (c.min != null ? ` ≥ ${c.min}` : "")).join(" · ")}.</p>`)}
+          ${si(x.type !== "autre", () => h`<p class="petit">Travaillé ${S.ou}. Feu vert : ${S.feu(x.niveau).map(c => texteCot(ctx, libelleCritere(c)) + (c.min != null ? ` ≥ ${c.min}` : "")).join(" · ")}.</p>`)}
           <button class="petit-btn danger" data-act="asSecRetirer" data-n="${n}">Retirer cet objectif</button>`); })}
       ${si(secs.length < 2, () => h`<div class="as-ajout-sec">${liste("", libres.map(t => [t, `${SECONDAIRES[t].label}${t !== "autre" ? ` · ${SECONDAIRES[t].ou}` : ""}`]), "", { act: "asSecAjouter", vide: "+ Ajouter un objectif secondaire…" })}</div>`)}
       ${si(!secs.length, h`<p class="petit">Aucun pour l'instant.</p>`)}`, "(2 au plus)")}
@@ -200,7 +215,7 @@ function etapeSeances(ctx, A, P, E) {
         <span class="as-exo-act">${R.includes(nom) || M[nom] ? h`<button class="petit-btn" data-act="asExoGarder" data-type="${t}" data-nom="${nom}">Rétablir</button>` : h`<button class="petit-btn" data-act="asExoFenetre" data-mode="remplacer" data-type="${t}" data-nom="${nom}">Remplacer</button><button class="petit-btn danger" data-act="asExoRetirer" data-type="${t}" data-nom="${nom}">Retirer</button>`}</span></div>`)}
       ${aj.map((a, n) => h`<div class="as-exo ajout"><span>+ ${ligneAjout(a).replace(/\s*\{[^}]*\}/g, "").replace(/[«»]/g, "").replace(/\s+/g, " ")}${a.phase ? h` <span class="petit">(${PHASES[a.phase].label} seulement)</span>` : ""}</span><span class="as-exo-act"><button class="petit-btn danger" data-act="asExoAjoutRetirer" data-type="${t}" data-n="${n}">Retirer</button></span></div>`)}</div>
       <button class="petit-btn btn-ajout" data-act="asExoFenetre" data-mode="ajout" data-type="${t}">+ Ajouter un exercice</button>`; };
-  const devers = secs.includes("devers"), bloc = genererBloc(P, E), wA = Math.max(A.apercu, p0), duJour = bloc.seances.filter(s => s.semaine === P.debut + wA - p0);
+  const devers = secs.includes("devers"), bloc = genererBloc(P, echellesSalle(ctx.doc, E, P)), wA = Math.max(A.apercu, p0), duJour = bloc.seances.filter(s => s.semaine === P.debut + wA - p0);
   return h`${alertes(doublons(bloc))}<p class="as-note">Ces chiffres viennent de ton profil (${PROFILS[P.profil].label}) et de la phase de la semaine, pas de ta cotation : ils montent en Construction, baissent en Respiration et en Décharge. Touche une semaine pour voir le détail et les fourchettes conseillées.</p>${groupe("Chiffres par semaine", P.semaines.map((s, k) => k < p0 ? "" : ligne(A, `sem-${k}`, h`<b>S${k + 1}</b> <span class="petit">${PHASES[s.type].label}</span>`, resume(s), () => col.map(([c, l, , mx]) => { const f = fourchette(P, k, c), pr = proposeSemaine(P, k, c), hors = f && (s[c] < f[0] || s[c] > f[1]);
         return h`<div class="as-chiffre">${rangee(l, pas(`semaines.${k}.${c}`, s[c], { max: mx }))}<p class="petit">${OU_CHIFFRE[c]} · proposé : ${pr ?? "—"}${f ? ` · conseillé en ${PHASES[s.type].label.toLowerCase()} : ${f[0] === f[1] ? f[0] : `${f[0]} à ${f[1]}`}` : ""}</p>${si(hors, h`<div class="avert">Hors de la fourchette conseillée : c'est possible, mais surveille la fatigue et les doigts.</div>`)}</div>`; })))
       , "un appui pour régler")}
@@ -227,7 +242,7 @@ const CONSEIL_CRITERE = {
 };
 // Seuils peu cohérents ou irréalistes : des conseils, rien n'est bloqué
 function alertesSeuils(feux, P, E) {
-  const a = [], bloc = genererBloc(P, E), prevus = {};
+  const a = [], bloc = genererBloc(P, E), prevus = {};      // E : déjà les échelles de la salle (echellesSalle, à l'appel)
   for (const s of bloc.seances) for (const l of lignesDe(s.contenu.split("\n## Remplacement")[0])) if (l.type === "action" && l.grimpe && l.grimpe.cot) { const k = `${l.grimpe.disc}|${l.grimpe.cot}`; prevus[k] = (prevus[k] || 0) + l.n; }
   for (const f of feux) { const c = t => f.criteres.find(x => x.type === t), e = c("essais"), d = c("differents"), t = c("taux");
     if (e && d && e.min < d.min) a.push(`${f.titre} : moins d'essais exigés (${e.min}) que de ${e.disc === "Voie" ? "voies" : "blocs"} différents (${d.min}).`);
@@ -239,20 +254,20 @@ function alertesSeuils(feux, P, E) {
 function etapeFeux(ctx, A, P) {
   const E = ctx.data.echelles;
   const feux = P.feux || feuxParDefaut(P);
-  return h`${feux.map((f, n) => h`<div class="carte as-groupe"><div class="as-feu-tete"><h3 class="as-sous">${f.titre}</h3><span class="petit">${ROLES_FEU[f.role] || ""}</span></div>
+  return h`${feux.map((f, n) => h`<div class="carte as-groupe"><div class="as-feu-tete"><h3 class="as-sous">${texteCot(ctx, f.titre)}</h3><span class="petit">${ROLES_FEU[f.role] || ""}</span></div>
       ${f.criteres.map((c, m) => c.type === "coche" ? h`<div class="fiche-ligne"><span>${c.label}</span><span class="val">à cocher dans Progrès</span></div>`
-        : c.type === "douleur" ? ligne(A, `fc-${n}-${m}`, libelleCritere(c), `≤ ${c.max ?? 2}/10`, () => rangee("Douleur maximale", pas(`feux.${n}.criteres.${m}.max`, c.max ?? 2, { max: 10, suffixe: "/10" })))
-        : ligne(A, `fc-${n}-${m}`, c.label || libelleCritere(c), `≥ ${c.min ?? 0}${c.type === "taux" ? " %" : c.type === "mesure" ? " s" : ""}`, () => rangee("Seuil", pas(`feux.${n}.criteres.${m}.min`, c.min ?? 0, { max: c.type === "taux" ? 100 : c.type === "mesure" ? 600 : 50, d: c.type === "taux" ? 5 : c.type === "mesure" ? 10 : 1, suffixe: c.type === "taux" ? " %" : "" }))))}
+        : c.type === "douleur" ? ligne(A, `fc-${n}-${m}`, texteCot(ctx, libelleCritere(c)), `≤ ${c.max ?? 2}/10`, () => rangee("Douleur maximale", pas(`feux.${n}.criteres.${m}.max`, c.max ?? 2, { max: 10, suffixe: "/10" })))
+        : ligne(A, `fc-${n}-${m}`, c.label || texteCot(ctx, libelleCritere(c)), `≥ ${c.min ?? 0}${c.type === "taux" ? " %" : c.type === "mesure" ? " s" : ""}`, () => rangee("Seuil", pas(`feux.${n}.criteres.${m}.min`, c.min ?? 0, { max: c.type === "taux" ? 100 : c.type === "mesure" ? 600 : 50, d: c.type === "taux" ? 5 : c.type === "mesure" ? 10 : 1, suffixe: c.type === "taux" ? " %" : "" }))))}
       <p class="petit as-conseil-feu">${[...new Set(f.criteres.map(c => CONSEIL_CRITERE[c.type]).filter(Boolean))].join(" ")}</p>
       <button class="petit-btn danger as-retirer" data-act="asFeuRetirer" data-n="${n}">Retirer ce feu</button></div>`)}
     <div class="as-boutons"><button class="petit-btn btn-ajout" data-act="asFeuFenetre">+ Ajouter un feu vert</button>${si(P.feux, h`<button class="petit-btn" data-act="asFeuxDefaut">Rétablir les feux proposés</button>`)}</div>
-    ${alertes([...alertesFeux(feux), ...alertesSeuils(feux, P, E)])}
-    <p class="petit">Comptés depuis le début du bloc. Garde-fou : douleur maximale notée sur les 4 dernières semaines.</p>`;
+    ${alertes([...alertesFeux(feux), ...alertesSeuils(feux, P, echellesSalle(ctx.doc, E, P))])}
+    <p class="petit">Essais et blocs différents comptés depuis le début du bloc ; réussite sur les 4 dernières semaines. Garde-fou : douleur maximale notée sur les 4 dernières semaines.</p>`;
 }
 
 // 7. Récapitulatif
 function etapeRecap(ctx, A, P, E) {
-  const bloc = genererBloc(P, E), fin = bloc.debut + bloc.nb - 1, autres = (ctx.doc.blocs || []).filter(b => b.id !== P.id);
+  const bloc = genererBloc(P, echellesSalle(ctx.doc, E, P)), fin = bloc.debut + bloc.nb - 1, autres = (ctx.doc.blocs || []).filter(b => b.id !== P.id);
   const chevauche = autres.filter(b => !(finBloc(b) < bloc.debut || b.debut > fin));
   const avant = programmeEffectif(ctx.data, { ...ctx.doc, blocs: autres }), apres = programmeEffectif(ctx.data, { ...ctx.doc, blocs: [...autres.filter(b => !chevauche.includes(b)), bloc] });
   const regl = ctx.doc.reglages, mesure = (Pg, w) => { const l = Pg.filter(s => s.semaine === w && !s.bonus);
@@ -270,7 +285,7 @@ function etapeRecap(ctx, A, P, E) {
     <div class="carte as-groupe"><table class="tableau as-table"><tr><th>Sem.</th><th>Séances</th><th>Temps</th><th>Essais ${P.objectif.cot}</th></tr>
       ${lignes.map(x => h`<tr><td>${x.w}<br><span class="petit">${x.ph.replace(/^[^·]*·\s*/, "")}</span></td><td>${cel(x.a.n, x.b.n)}</td><td>${cel(x.a.min, x.b.min, hmc)}</td><td>${cel(x.a.essais, x.b.essais)}</td></tr>`)}</table>
       <p class="petit">${compare ? "Avant → après, sans" : "Sans"} les séances bonus (course, prévention). Le temps est estimé d'après les repos et les routines.</p></div>
-    <div class="carte as-groupe"><h3 class="as-sous">Feux verts</h3><ul class="as-liste">${bloc.feux.map(f => h`<li>${f.titre} : ${f.criteres.map(c => c.type === "coche" ? c.label : `${c.label || libelleCritere(c)}${c.type === "douleur" ? ` ≤ ${c.max ?? 2}/10` : ` ≥ ${c.min}${c.type === "taux" ? " %" : c.type === "mesure" ? " s" : ""}`}`).join(" · ")}</li>`)}</ul></div>
+    <div class="carte as-groupe"><h3 class="as-sous">Feux verts</h3><ul class="as-liste">${bloc.feux.map(f => h`<li>${texteCot(ctx, f.titre)} : ${f.criteres.map(c => c.type === "coche" ? c.label : `${c.label || texteCot(ctx, libelleCritere(c))}${c.type === "douleur" ? ` ≤ ${c.max ?? 2}/10` : ` ≥ ${c.min}${c.type === "taux" ? " %" : c.type === "mesure" ? " s" : ""}`}`).join(" · ")}</li>`)}</ul></div>
     ${si(toutes.length, () => h`<details class="as-apercu"><summary>${toutes.length} conseil${toutes.length > 1 ? "s" : ""} non suivi${toutes.length > 1 ? "s" : ""}</summary>${alertes(toutes)}</details>`)}`;
 }
 
@@ -279,7 +294,7 @@ export function ficheBloc(ctx, M = ctx.state.modal) {
   const b = (ctx.doc.blocs || []).find(x => x.id === M.id); if (!b) return h`<h2>Bloc introuvable</h2><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
   const P = normaliser(b.plan || planVide()), E = ctx.data.echelles, debutProg = ctx.doc.reglages.dateDebut || ctx.data.dateDebut, fin = finBloc(b), wNow = semaineDe(debutProg, ctx.aujourdhui());
   const sec = (titre, k, contenu, cle) => h`<section class="carte fb-sec fb-${cle}"><div class="fb-tete"><b>${titre}</b><button class="petit-btn" data-act="assistantOuvrir" data-bloc="${b.id}" data-etape="${k}" aria-label="Modifier : ${titre}">✎</button></div><div class="fb-corps">${contenu}</div></section>`;
-  const secs = (P.secondaires || []).map(x => SECONDAIRES[x.type] ? SECONDAIRES[x.type].titre(x.niveau) : "").filter(Boolean);
+  const secs = (P.secondaires || []).map(x => SECONDAIRES[x.type] ? texteCot(ctx, SECONDAIRES[x.type].titre(x.niveau)) : "").filter(Boolean);
   const o = P.objectif || {};
   const objectif = h`<p>${o.cot ? h`<b>${o.disc} ${eq(ctx, o.disc, o.cot)}</b>` : "Pas d'objectif de cotation"}${secs.length ? ` · ${secs.join(" · ")}` : ""}</p>
     ${P.fil && FILS[P.fil] ? h`<p>Fil rouge : ${FILS[P.fil].label.toLowerCase()}</p>` : ""}<p class="petit">Départ : voie ${P.depart.Voie}, bloc ${eq(ctx, "Bloc", P.depart.Bloc)} · ${(PROFILS[P.profil] || PROFILS.debutant).label}</p>`;
@@ -288,13 +303,13 @@ export function ficheBloc(ctx, M = ctx.state.modal) {
   const phases = h`<div class="fb-phases">${groupes.map(g => h`<span class="chip-phase ph-${g.type}">${g.debut === g.fin ? `S${g.debut}` : `S${g.debut}–${g.fin}`} ${(PHASES[g.type] || {}).label || g.type}</span>`)}</div>`;
   const wEx = wNow >= b.debut && wNow <= fin ? wNow : b.debut, semEx = ctx.programme.filter(s => s.bloc === b.id && s.semaine === wEx && !s.bonus);
   const seances = semEx.length ? h`${semEx.map(s => { const et = etapesSeance(s, {}).filter(e => e.type !== "info").map(e => e.type === "routine" ? e.nom : (e.texte || e.nom || "").replace(/«|»/g, "").split(/[.:(]/)[0].trim()).filter(Boolean);
-      return h`<p><b>${s.jour.slice(0, 3)}. ${s.activite}</b> : ${et.slice(0, 6).join(" · ")}${et.length > 6 ? " …" : ""}</p>`; })}<p class="petit">Semaine ${wEx}${wEx === wNow ? " (cette semaine)" : ""} ; les autres semaines suivent la phase.</p>`
+      return h`<p><b>${s.jour.slice(0, 3)}. ${s.activite}</b> : ${niveauEnSalle(ctx.doc, ctx.data, et.slice(0, 6).join(" · "))}${et.length > 6 ? " …" : ""}</p>`; })}<p class="petit">Semaine ${wEx}${wEx === wNow ? " (cette semaine)" : ""} ; les autres semaines suivent la phase.</p>`
     : h`<p class="petit">Aucune séance de salle.</p>`;
   const F = feuxBloc(b, { programme: ctx.programme, doc: ctx.doc, aujourdhui: ctx.aujourdhui(), dateDebut: debutProg }).filter(f => !f.info);
-  const feux = F.length ? h`<ul class="fb-feux">${F.map(f => h`<li class="${f.ok ? "ok" : ""}"><span aria-hidden="true">${f.ok ? "✓" : "○"}</span> ${f.titre} <span class="petit">${f.criteres.map(c => `${c.val}${c.pct ? " %" : ""}/${c.cible}${c.pct ? " %" : ""}`).join(" · ")}</span></li>`)}</ul>` : h`<p class="petit">Pas de feu vert.</p>`;
+  const feux = F.length ? h`<ul class="fb-feux">${F.map(f => h`<li class="${f.ok ? "ok" : ""}"><span aria-hidden="true">${f.ok ? "✓" : "○"}</span> ${texteCot(ctx, f.titre)} <span class="petit">${f.criteres.map(c => `${c.val}${c.pct ? " %" : ""}/${c.cible}${c.pct ? " %" : ""}`).join(" · ")}</span></li>`)}</ul>` : h`<p class="petit">Pas de feu vert.</p>`;
   return h`<h2>${b.nom.replace(/^B(\d+)$/, "Bloc $1")}${b.titre ? ` · ${b.titre}` : ""}</h2><p class="petit">Semaines ${b.debut} → ${fin}${wNow >= b.debut && wNow <= fin ? " · en cours" : wNow > fin ? " · terminé" : " · à venir"}</p>
-    ${sec("Objectif", 1, objectif, "obj")}${sec("Disponibilités", 2, jours, "jours")}${sec("Phases", 3, phases, "phases")}${sec("Séances types", 4, seances, "seances")}${sec("Feux verts", 5, feux, "feux")}
-    <div class="actions-colonne"><button class="gros contour danger" data-act="blocRetirer" data-id="${b.id}">Retirer ce bloc</button></div>
+    ${encadreJalon(ctx, { blocId: b.id, lien: true })}${sec("Objectif", 1, objectif, "obj")}${sec("Disponibilités", 2, jours, "jours")}${sec("Phases", 3, phases, "phases")}${sec("Séances types", 4, seances, "seances")}${sec("Feux verts", 5, feux, "feux")}
+    <div class="actions-colonne"><button class="contour" data-act="modeleEnregistrerOuvrir" data-id="${b.id}">${ico("copier")} Enregistrer comme modèle…</button><button class="gros contour danger" data-act="blocRetirer" data-id="${b.id}">Retirer ce bloc</button></div>
     <div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 }
 
@@ -366,7 +381,7 @@ export const actions = {
   asQuitter: ctx => { ctx.state.assistant = null; ctx.ouvrir("programme"); },
   asModele: (ctx, d) => { const A = ctx.state.assistant;
     if (d.id && d.id.startsWith("suite:")) A.plan = planSuite(ctx, ctx.doc.blocs.find(b => b.id === d.id.slice(6)));
-    else if (d.id) A.plan = modele(d.id).plan(); else { const der = derniereSemaine(ctx); A.plan = planVide({ nom: nomPour(ctx, der + 1, false), debut: der + 1, depart: A.plan.depart }); }
+    else if (d.id) A.plan = initial(ctx, { modele: d.id }).plan; else { const der = derniereSemaine(ctx); A.plan = planVide({ nom: nomPour(ctx, der + 1, false), debut: der + 1, depart: A.plan.depart }); }
     A.apercu = (A.plan.premiere || 1) - 1; A.section = null; ctx.rendre(); },
   asValeur: (ctx, d) => { const A = ctx.state.assistant; appliquer(ctx, A, d.chemin, d.num ? +d.valeur : d.valeur); if (!d.garder) A.section = null; ctx.rendre(); },
   asChamp: (ctx, d, el) => { const A = ctx.state.assistant; appliquer(ctx, A, d.chemin, el.value); ctx.rendre(); },
@@ -413,7 +428,7 @@ export const actions = {
     const feux = feuxDe(P), g = feux.findIndex(f => f.role === "garde"), nouveau = { id: `libre-${Date.now().toString(36)}`, role: "libre", titre, criteres: [c] };
     if (g < 0) feux.push(nouveau); else feux.splice(g, 0, nouveau);                 // le garde-fou reste en dernier
     ctx.fermerModal(); },
-  asCreer: ctx => { const A = ctx.state.assistant, P = A.plan, bloc = genererBloc(P, ctx.data.echelles), ancien = (ctx.doc.blocs || []).find(b => b.id === P.id);
+  asCreer: ctx => { const A = ctx.state.assistant, P = A.plan, bloc = genererBloc(P, echellesSalle(ctx.doc, ctx.data.echelles, P)), ancien = (ctx.doc.blocs || []).find(b => b.id === P.id);
     if (ancien) bloc.coches = { ...(ancien.coches || {}) };
     const fin = bloc.debut + bloc.nb - 1;
     ctx.modifier(A.edition ? `bloc ${bloc.nom} modifié` : `bloc ${bloc.nom} créé`, d => { d.blocs = (d.blocs || []).filter(b => b.id !== bloc.id && (finBloc(b) < bloc.debut || b.debut > fin)); d.blocs.push(bloc); });

@@ -31,6 +31,8 @@ export const lier = (texte, exercices) => brut(esc(texte).replace(/«\s*(.+?)\s*
 
 // Icônes dessinées (SVG) : sur iPhone, ▶ ⏱ ⚠ s'affichent en émojis colorés ; ces icônes prennent la couleur du texte
 const ICONES = {
+  groupe: '<circle cx="9" cy="8.5" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.5-3.3 2.6-5.2 5.5-5.2s5 1.9 5.5 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 12.6c2.6-.3 4.5 1.4 5 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  personne: '<circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',      // 8.60 (Q69) : le profil
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
   pause: '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>',
   repos: '<circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l2.8 1.8M9.5 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -96,7 +98,7 @@ export const ligneChoix = (M, cle, label, valeur, contenu) => h`<button class="f
 // Listes déroulantes : au-delà de 4 options (règle de l'app), un <select> — le sélecteur natif de l'iPhone.
 // options : [valeur, libellé] ou valeur, ou { groupe, options } pour des sous-titres. data-champ met à jour la fenêtre ; data-act (au changement) redessine ou agit.
 const optionsDe = (options, est) => options.map(o => o && o.groupe ? h`<optgroup label="${o.groupe}">${optionsDe(o.options, est)}</optgroup>`
-  : (([v, l]) => h`<option value="${v}" ${est(v) ? "selected" : ""}>${l}</option>`)(Array.isArray(o) ? o : [o, o]));
+  : (([v, l, off]) => h`<option value="${v}" ${est(v) ? "selected" : ""} ${off && !est(v) ? "disabled" : ""}>${l}</option>`)(Array.isArray(o) ? o : [o, o]));      // 8.56 : un 3e élément vrai = option grisée
 export const liste = (champ, options, valeur, { act = "mListe", vide = "—", label = "", data = {} } = {}) =>
   h`${label ? h`<label class="champ">${label}</label>` : ""}<select class="liste" data-act="${act}" data-champ="${champ}" ${brut(Object.entries(data).map(([k, x]) => `data-${k}="${esc(x)}"`).join(" "))}>${vide !== null ? h`<option value="">${vide}</option>` : ""}${optionsDe(options, v => String(v) === String(valeur ?? ""))}</select>`;
 // Choix multiples (caractéristiques) : <select multiple>, la sélection est lue au changement (action « mListeMulti »)

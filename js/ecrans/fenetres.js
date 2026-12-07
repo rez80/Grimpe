@@ -5,9 +5,14 @@ import { ficheDe, motsDe, voirAussi, LEXIQUE } from "../bibliotheque.js";
 import { INFOS } from "../infos.js";
 import { discipline, etapesSeance, nouvelId, idsAPauser, opsCopieSeance, opsCopieSemaine, activiteAffichee, nomSeance } from "../programme.js";
 import { RES_LABEL, resLabel, choixResultat, refPassage, ajouterTentative, cleRattachement, fenetreNoter, tuileVoie, actions as ACTIONS_SEANCE } from "./seance.js";
-import { court, semaineDe, nomJour, ajouterJours, mmss, hhmm, duree as dureeTexte } from "../dates.js";
+import { court, semaineDe, nomJour, ajouterJours, mmss, hhmm, jourMois, duree as dureeTexte } from "../dates.js";
 import { voiesEnPlace, rattacherPassage } from "../salles.js";
-import { verifierImport, lireTexte } from "../export.js";
+import { verifierImport, lireTexte, lireFichier } from "../export.js";
+import { carnetsDuFichier, carnetActif as carnetActifA } from "../carnets.js";
+import { ficheNettoyee, sauverFiche, retirerFiche } from "./exercice.js";
+import { demarrerNouveauProgramme, importerProgramme, completerJournal } from "../journal.js";
+import { verifierProgramme } from "../profil.js";
+import * as O from "../objectif.js";
 import { ETATS, suiviExo, choisirEtat, faitAujourdhui, retirerJour, PROPOSER_MAITRISE } from "../suivi.js";
 import { cotesSalleProches, salleDe, couleursDe, hexDe, texteSur, cotationDe, cotApp, nouvelleVoie, voieExistante, tentativeDe, libelleVoie, secteurDe, renouveler, profilHabituel, inclinaisonSecteur, categorieInclinaison, FONDS_SALLE, fondSalle, ranger, PALETTE, CARACTERISTIQUES, salleParDefautPour, retenirSalle, sallesPour, passagesDe, supprimerVoies, dupliquerVoie, deplacerVoieSalle, deplacerSecteur, supprimerSecteur, supprimerSalle, renommerCouleur, supprimerCouleur, voiesDeCouleur, cotSalleDe, deuxCot } from "../salles.js";
 import { parVoie, tentatives as toutesTentatives, causePrincipale, essaisPrecedents, essaisAvantReussite, dejaReussie, AISANCES, seanceDuJour, dateDe } from "../analyse.js";
@@ -234,20 +239,13 @@ export function rendre(ctx) {
       return h`<h2>Ajouter un exercice</h2><p class="petit aide-1">Il s'ajoute à la liste du jour ; coché, il compte comme fait.</p>
         <label class="champ">Exercice</label><select class="liste" data-act="mListe" data-champ="nom"><option value="">Choisir…</option>${cats.map(c => h`<optgroup label="${c}">${ex.filter(x => x.categorie === c).sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map(x => h`<option value="${x.nom}" ${M.nom === x.nom ? "selected" : ""}>${x.nom}</option>`)}</optgroup>`)}</select>
         ${actionsBas("Ajouter", "extraAjouter", !M.nom)}`; }
-    // N10 (8.47) : l'objectif de saison — un texte, et (facultatif) la discipline, la cotation et la date visées
-    case "objectif": return h`<h2>Objectif de saison</h2>
-      <label class="champ">En quelques mots <span class="petit">(facultatif)</span></label><input type="text" data-champ="texte" value="${M.texte}" placeholder="Le 6A+ en bloc avant l'été">
-      <label class="champ">Discipline</label>${choix("mChamp", ["Bloc", "Voie"], M.disc, { data: { champ: "disc" } })}
-      <label class="champ">Cotation visée <span class="petit">(pour suivre l'avancement)</span></label>${selecteurCot(ctx, M.disc, M.cot)}
-      <label class="champ">D'ici le <span class="petit">(facultatif)</span></label><input type="date" data-champ="date" value="${M.date}">
-      <p class="petit">L'avancement : ta réussite sur cette cotation ces 8 dernières semaines, jusqu'au seuil d'un niveau consolidé.</p>
-      ${si(M.existe, h`<button class="lien rouge-txt" data-act="objectifEffacer">Retirer l'objectif</button>`)}
-      ${actionsBas("Enregistrer", "objectifOk")}`;
+    // 8.56 (N20) : le grand objectif — en quelques mots, une date, une carte Bloc et une carte Voie (cotations de la salle de référence), puis les jalons
+    case "grandObjectif": return fenetreGrand(ctx, M);
 
     case "menu": return h`<h2>${court(sa.dateReelle || s.date)} · ${nomSeance(s, sa)}</h2><div class="menu">
       ${si(!M.surPage, h`<button data-act="menuBilan">${ico("seance")} Bilan / terminer</button>`)}<button data-act="menuEditer">${ico("crayon")} Modifier le plan</button><button data-act="menuDeplacer">${ico("calendrier")} Déplacer</button><button data-act="menuCopier">${ico("copier")} Copier vers une autre date</button>
       ${si(sa.debut && !sa.fin && ["Voie", "Bloc"].includes(discipline(s, sa)), () => sa.mode === "noter" ? h`<button data-act="modeGuide">${ico("programme")} Séance guidée (le plan)</button>` : h`<button data-act="modeNoter">${ico("prise")} Noter seulement</button>`)}
-      ${si(sa.fin, h`<button data-act="menuReprendre">${ico("play")} Reprendre la séance</button>`)}${si(!(M.surPage && M.avant) && !(sa.debut && !sa.fin), h`<button data-act="menuSauter">${ico("pause")} Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
+      ${si(ctx.coach, () => h`<button data-act="motCoachOuvrir">${ico("crayon")} Mot du coach…</button>`)}${si(sa.fin, h`<button data-act="menuReprendre">${ico("play")} Reprendre la séance</button>`)}${si(!(M.surPage && M.avant) && !(sa.debut && !sa.fin), h`<button data-act="menuSauter">${ico("pause")} Séance sautée</button>`)}${si(ctx.store.annulable, h`<button data-act="annuler">${ico("annuler")} Annuler : ${ctx.store.annulable}</button>`)}
       <button class="danger" data-act="menuReinit">${ico("alerte")} Effacer les saisies de cette séance</button>${si(s.libre || s.copie, h`<button class="danger" data-act="menuSupprimerSeance">${ico("alerte")} Supprimer cette séance</button>`)}</div><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
 
     case "echelleSalle": { const s = salleDe(ctx.doc, ctx.state.salleId); return s ? echelleHtml(ctx, s) : ""; }     // R39 (8.42)
@@ -441,15 +439,24 @@ export function rendre(ctx) {
       ${infoSeance}
       ${actionsBas(plusieurs && nb > 1 ? `Ajouter ${nb * (v ? 1 : M.n || 1)} passages` : "Ajouter", "passageAncienOk", !M.res || (plusieurs ? !nb : !M.date && !M.dateInconnue))}`; }
 
-    case "nouveauProgramme": return h`<h2>Nouveau programme</h2><p>Le programme a changé (${data.programmeId}). Les saisies de l'ancien programme ne lui correspondent plus.</p>
-      <p class="petit">Exporte d'abord (sauvegarde complète), puis démarre : les séances de l'ancien programme sont effacées ; réglages, salles, passages hors séance et favoris sont gardés.</p>
-      <div class="actions"><button data-act="exporter">${ico("envoyer")} Exporter</button><button class="principal danger" data-act="nouveauProgrammeOk">Démarrer le nouveau programme</button></div>`;
+    case "nouveauProgramme": return h`<h2>Nouveau programme</h2><p>Le programme a changé (${data.programmeId}).</p>
+      <p class="petit">Tes séances notées restent dans ton journal (Progrès, Historique, export), avec tes mesures, réglages, salles et passages. Seules les modifications de l'ancien plan repartent de zéro. Exporte d'abord si tu veux une copie.</p>
+      <div class="actions"><button data-act="exporter">${ico("envoyer")} Exporter</button><button class="principal" data-act="nouveauProgrammeOk">Démarrer le nouveau programme</button></div>`;
 
     case "coller": return h`<h2>Restaurer en collant le texte</h2><p class="petit">Colle ici le texte copié avec « Copier les données » (depuis Notes ou un mail).</p>
       <textarea data-champ="texte" rows="8" placeholder="{ &quot;format&quot;: &quot;grimpe-export&quot;, … }">${M.texte || ""}</textarea>${actionsBas("Continuer", "collerOk")}`;
 
+    // 8.60 (Q60) : importer un programme (fichier de grimpe.py ou d'un coach)
+    case "importProgramme": { const p = M.prog, meme = p && doc.programmeId === p.id, notees = Object.keys(doc.seances || {}).filter(k => !k.startsWith("a:")).length;
+      return h`<h2>Importer un programme</h2><p class="petit">Un fichier reçu d'un coach, ou fabriqué par <code>grimpe.py app</code> sur ton PC (programme-….json).</p>
+      ${p ? h`<div class="carte imp-prog"><b>${p.titre} · ${p.seances.length} séances</b><p class="petit">Semaines ${Math.min(...p.seances.map(s => s.semaine))} à ${Math.max(...p.seances.map(s => s.semaine))} · à partir du ${court(p.dateDebut)}${p.genereLe ? ` · fait le ${p.genereLe}` : ""}</p></div>
+        <label class="champ">Pour</label><div class="choix"><button class="choisi">${(doc.profil && doc.profil.prenom) || "moi"}</button></div>
+        <label class="champ">Tes séances déjà notées</label><p class="petit">${meme ? "Elles retrouvent leur place dans ce programme (mêmes séances)." : notees ? "Elles restent dans ton journal ; les modifications de l'ancien programme repartent de zéro." : "Aucune pour l'instant."}</p>`
+        : h`<label class="gros contour fichier">${ico("recevoir")} Choisir le fichier…<input type="file" accept=".json,.txt,application/json,text/plain" data-act="progFichier"></label>`}
+      ${si(M.erreur, h`<p class="rouge-txt">${M.erreur}</p>`)}
+      ${actionsBas("Importer", "progImporterOk", !p)}`; }
     case "import": return h`<h2>Restaurer une sauvegarde</h2><p>Sauvegarde du ${(M.exporteLe || "").slice(0, 16).replace("T", " ")}${M.autreProgramme ? h` · <b>d'un autre programme</b>` : ""}${M.source ? ` (${M.source})` : ""}.</p>
-      <p class="petit">Tout ce qui est dans l'app sera remplacé.</p><div class="actions"><button data-act="mFermer">Annuler</button><button class="principal danger" data-act="importOk">Remplacer</button></div>`;
+      <p class="petit">${M.nbCarnets > 1 ? `Elle contient ${M.nbCarnets} carnets (grimpeurs) : tout ce qui est dans l'app sera remplacé.` : (ctx.annuaire && ctx.annuaire.carnets.length > 1 ? `Elle contient un seul carnet : il remplacera celui de ${(carnetActifA(ctx.annuaire) || {}).prenom || "ce grimpeur"}, les autres grimpeurs restent.` : "Tout ce qui est dans l'app sera remplacé.")}</p><div class="actions"><button data-act="mFermer">Annuler</button><button class="principal danger" data-act="importOk">Remplacer</button></div>`;
     default: return h`<p>Fenêtre inconnue : ${M.type}</p><div class="actions"><button data-act="mFermer">Fermer</button></div>`;
   }
 }
@@ -493,10 +500,28 @@ export const actions = {
     ctx.modifier("état de l'exercice", doc => choisirEtat(doc, nom, actuel === d.valeur ? "" : d.valeur)); ctx.rendre(); },
   exoFait: ctx => { const nom = ctx.data.exercices[+M(ctx).k].nom, j = ctx.aujourdhui(), manuel = (((ctx.doc.exosSuivi || {})[nom] || {}).dates || []).includes(j);
     ctx.modifier(manuel ? "exercice : pas fait aujourd'hui" : "exercice fait", doc => manuel ? retirerJour(doc, nom, j) : faitAujourdhui(doc, nom, j)); ctx.rendre(); },
-  objectifOk: ctx => { const m = M(ctx); if (!String(m.texte || "").trim() && !m.cot) return ctx.toast("Écris ton objectif ou choisis une cotation.");
-    const o = { texte: String(m.texte || "").trim(), disc: m.disc, cot: m.cot || "", date: m.date || "" };
-    ctx.modifier("objectif de saison", doc => { doc.objectif = o; }); ctx.fermerModal(); },
-  objectifEffacer: ctx => { ctx.modifier("objectif retiré", doc => { doc.objectif = null; }); ctx.fermerModal(); },
+  progFichier: async (ctx, d, el) => { const f = el.files && el.files[0]; if (!f) return; const m = M(ctx);
+    try { m.prog = verifierProgramme(await lireFichier(f)); m.erreur = ""; } catch (e) { m.prog = null; m.erreur = e.message; } ctx.rendre(); },
+  progImporterOk: ctx => { const m = M(ctx); if (!m.prog) return; const ancien = ctx.programme, avaitNotees = Object.keys(ctx.doc.seances || {}).some(k => !k.startsWith("a:")); let r = "";
+    ctx.modifier("programme importé", d => { r = importerProgramme(d, m.prog, { ancienProgramme: ancien }); }); ctx.fermerModal();
+    // 9.0 (V2) : les séances notées gardent tout de suite une copie de leur séance prévue (N15), sans attendre le prochain lancement
+    { const prog = ctx.programme, n0 = completerJournal(JSON.parse(JSON.stringify(ctx.doc)), prog, ctx.doc.programmeId);
+      if (n0) ctx.modifier("journal", d => { completerJournal(d, prog, d.programmeId); d.debutMesures = ctx.data.dateDebut; }, { annulable: false }); }
+    ctx.toast(r === "repris" && avaitNotees ? "Programme importé : tes séances notées ont retrouvé leur place" : "Programme importé"); ctx.ouvrir("programme"); },
+  objectifOk: ctx => { const m = M(ctx), g = grandDeFenetre(m); if (!g.texte && !g.bloc && !g.voie) return ctx.toast("Écris ton objectif ou choisis une cotation.");
+    for (const [n, j] of Object.entries(g.jalons)) if (!j || (!(j.bloc && j.bloc.cot) && !(j.voie && j.voie.cot) && !j.vide)) delete g.jalons[n];
+    ctx.modifier("grand objectif", doc => { doc.grandObjectif = g; }); ctx.fermerModal(); },
+  objectifEffacer: ctx => { ctx.modifier("objectif retiré", doc => { doc.grandObjectif = null; }); ctx.fermerModal(); },
+  mPas: (ctx, d) => { const m = M(ctx); if (d.chemin.startsWith("jalons.")) jalonModifiable(ctx, m, d.chemin.split(".")[1]);
+    const v = Math.max(+d.min, Math.min(+d.max, (+lireChemin(m, d.chemin) || 0) + +d.pas)); fixerChemin(m, d.chemin, v); ctx.rendre(); },
+  mChemin: (ctx, d, el) => { const m = M(ctx), chemin = d.chemin || d.champ, v = el && el.tagName === "SELECT" ? el.value : d.valeur;
+    if (chemin.startsWith("jalons.")) jalonModifiable(ctx, m, chemin.split(".")[1]);
+    const parent = chemin.replace(/\.[^.]+$/, ""), cle = chemin.split(".").pop();
+    if ((cle === "cot") && !v) fixerChemin(m, parent, null);
+    else { if (!lireChemin(m, parent)) fixerChemin(m, parent, parent.endsWith(".bloc") ? { cot: "", profil: "", nb: 5, taux: 70 } : { cot: "", mode: "moulinette" }); fixerChemin(m, chemin, v); }
+    ctx.rendre(); },
+  goJalonOuvrir: (ctx, d) => { const m = M(ctx), k = `j${d.n}`; m.section = m.section === k ? "" : k; ctx.rendre(); },
+  goJalonAuto: (ctx, d) => { const m = M(ctx); if (m.jalons) delete m.jalons[d.n]; ctx.rendre(); },
   collerOk: ctx => { try { const v = verifierImport(lireTexte(M(ctx).texte || ""), ctx.data); ctx.ouvrirModal({ type: "import", ...v, source: "texte collé" }); } catch (e) { ctx.toast(e.message); } },
   mListe: (ctx, d, el) => { const m = M(ctx); m[d.champ] = el.value; m.section = "";
     if (m.type === "passageAncien" && d.champ === "salle") m.cotSalle = m.cot ? cotSalleDe(salleDe(ctx.doc, m.salle), m.disc, m.cot).split(" / ")[0] || "" : "";     // l'autre salle : sa cotation à elle
@@ -622,17 +647,17 @@ export const actions = {
     ctx.toast(`${ids.length} séance${ids.length > 1 ? "s" : ""} décalée${ids.length > 1 ? "s" : ""}${gardees ? ` ; ${gardees} déjà commencée${gardees > 1 ? "s" : ""} ou faite${gardees > 1 ? "s" : ""} reste${gardees > 1 ? "nt" : ""} en place` : ""}`, () => ctx.store.annuler()); },
   mesuresOk: ctx => { const m = M(ctx); ctx.modifier("mesures", d => { d.mesures[m.semaine] = Object.fromEntries(MESURES.map(([k]) => [k, m[k]]).filter(([, v]) => v !== "" && v != null)); }); ctx.fermerModal(); },
   // Bibliothèque modifiable : tes fiches (doc.exos), qui complètent ou modifient celles du programme
-  exoNouveau: ctx => ctx.ouvrirModal({ type: "exoEdit", ...ficheDe({}), niveau: "Débutant", discipline: "Voie et bloc", edition: false }),
+  exoNouveau: ctx => ctx.agir("exerciceOuvrir"),                     // 8.90 (Q82) : l'assistant « Nouvel exercice », pas à pas ; « Modifier » garde la fenêtre complète
   exoEditer: (ctx, d) => { const x = ctx.data.exercices[+d.k]; ctx.ouvrirModal({ type: "exoEdit", ...ficheDe(x), edition: true }); },
   exoEnregistrer: ctx => { const m = M(ctx), nom = (m.nom || "").trim();
     if (!nom) { ctx.toast("Donne un nom à l'exercice"); return; } if (!m.categorie) { ctx.toast("Choisis une catégorie"); return; }
     const autre = ctx.data.exercices.find(e => e.nom.toLowerCase() === nom.toLowerCase() && (e.persoId || "") !== (m.id || "") && e.nom !== m.base);
     if (autre) { ctx.toast(`« ${nom} » existe déjà dans la bibliothèque`); return; }
-    const fiche = { id: m.id || nouvelId("x"), base: m.base || "", nom, categorie: m.categorie, niveau: m.niveau || "", discipline: m.discipline || "Voie et bloc", but: (m.but || "").trim(), comment: (m.comment || "").trim(), securite: (m.securite || "").trim(), erreurs: (m.erreurs || "").trim(), facile: (m.facile || "").trim(), difficile: (m.difficile || "").trim(), ensuite: m.ensuite || "", duree: +m.duree > 0 ? Math.min(180, Math.round(+m.duree)) : "" };
-    ctx.modifier(m.edition ? `exercice « ${nom} » modifié` : `exercice « ${nom} » ajouté`, x => { x.exos = (x.exos || []).filter(e => e.id !== fiche.id); x.exos.push(fiche); });
+    const fiche = ficheNettoyee(m, m.id);          // 8.90 : dose et « réussi quand » enregistrés aussi (ils manquaient) ; en mode coach, chez tous les grimpeurs (Q81)
+    sauverFiche(ctx, fiche, m.edition ? `exercice « ${nom} » modifié` : `exercice « ${nom} » ajouté`);
     ctx.fermerModal(); ctx.toast(m.edition ? "Fiche enregistrée" : "Exercice ajouté à la bibliothèque", () => ctx.agir("annuler")); },
-  exoRetablir: ctx => { const m = M(ctx); ctx.modifier(`fiche « ${m.base} » rétablie`, x => { x.exos = (x.exos || []).filter(e => e.id !== m.id); }); ctx.fermerModal(); ctx.toast("Fiche d'origine rétablie", () => ctx.agir("annuler")); },
-  exoSupprimer: ctx => { const m = M(ctx); ctx.modifier(`exercice « ${m.nom} » supprimé`, x => { x.exos = (x.exos || []).filter(e => e.id !== m.id); }); ctx.fermerModal(); ctx.toast("Exercice supprimé", () => ctx.agir("annuler")); },
+  exoRetablir: ctx => { const m = M(ctx); retirerFiche(ctx, m.id, `fiche « ${m.base} » rétablie`); ctx.fermerModal(); ctx.toast("Fiche d'origine rétablie", () => ctx.agir("annuler")); },
+  exoSupprimer: ctx => { const m = M(ctx); retirerFiche(ctx, m.id, `exercice « ${m.nom} » supprimé`); ctx.fermerModal(); ctx.toast("Exercice supprimé", () => ctx.agir("annuler")); },
   favori: (ctx, d) => { ctx.modifier("favori", x => { const i = x.favoris.indexOf(d.nom); i >= 0 ? x.favoris.splice(i, 1) : x.favoris.push(d.nom); }); ctx.rendre(); },
   ajoutRapideOk: ctx => { const m = M(ctx), n = +m.nb || 1; forcerOuvert(`sec-${m.salleId}-${m.secteurId || ""}`);
     ctx.modifier(`${n} voie${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}`, d => { const sl = salleDe(d, m.salleId);
@@ -725,8 +750,9 @@ export const actions = {
   infoOuvrir: (ctx, d) => ctx.ouvrirModal({ type: "info", k: d.k, precedent: ctx.state.modal }),
   infoFermer: ctx => { const p = M(ctx).precedent; ctx.fermerModal(); if (p) ctx.ouvrirModal(p); },
   menuItem: (ctx, d) => { const x = M(ctx).items[+d.i]; ctx.fermerModal(); ctx.agir(x.act, x.data || {}); },
-  nouveauProgrammeOk: ctx => { ctx.modifier("nouveau programme", d => { d.seances = {}; d.ops = []; d.mesures = {}; d.competences = {}; d.feuxVus = {}; d.programmeId = ctx.data.programmeId; }); ctx.state.seanceId = null; ctx.fermerModal(); },
-  importOk: ctx => { const m = M(ctx); ctx.store.remplacer(m.doc); ctx.state.seanceId = null; ctx.state.modal = null; ctx.ouvrir("programme");
+  nouveauProgrammeOk: ctx => { const ancien = ctx.programme; ctx.modifier("nouveau programme", d => demarrerNouveauProgramme(d, { programmeId: ctx.data.programmeId, ancienProgramme: ancien, nouveauDebut: d.reglages.dateDebut || ctx.data.dateDebut })); ctx.state.seanceId = null; ctx.fermerModal(); },
+  importOk: async ctx => { const m = M(ctx), plusieurs = m.brut && carnetsDuFichier(m.brut);
+    if (plusieurs) await ctx.restaurerCarnets(plusieurs); else ctx.store.remplacer(m.doc); ctx.state.seanceId = null; ctx.state.modal = null; ctx.ouvrir("programme");
     ctx.toast("Sauvegarde restaurée", null, { label: "Annuler la restauration", action: () => ctx.agir("annulerRestauration", { sansQuestion: true }) }); },   // A2
   annulerRestauration: (ctx, d = {}) => { const r = ctx.store.restaurationAnnulable; if (!r) return;
     if (!d.sansQuestion && !confirm(`Revenir aux données d'avant la restauration du ${new Date(r.quand).toLocaleString("fr-BE")} ? Les données actuelles seront remplacées.`)) return;
@@ -827,4 +853,51 @@ function enregistrerApresReussite(ctx, m) {
 function fenetreMot(ctx) {
   const M = ctx.state.modal || {}, l = LEXIQUE.find(([m]) => m === M.m) || [M.m, ""];
   return h`<h2>${l[0]}</h2><p>${l[1]}</p><div class="actions"><button data-act="motTous">Tous les mots</button><button class="fermer" data-act="mFermer">Fermer</button></div>`;
+}
+
+// --- 8.56 (N20) : fenêtre « Grand objectif » ---
+const pas = (chemin, val, { min = 0, max = 99, step = 1, suffixe = "" } = {}) => h`<span class="go-pas"><button data-act="mPas" data-chemin="${chemin}" data-pas="${-step}" data-min="${min}" data-max="${max}" aria-label="moins">‹</button><b>${val}${suffixe}</b><button data-act="mPas" data-chemin="${chemin}" data-pas="${step}" data-min="${min}" data-max="${max}" aria-label="plus">›</button></span>`;
+const ligneGo = (label, contenu) => h`<div class="go-ligne"><span>${label}</span>${contenu}</div>`;
+export const grandDeFenetre = M => ({ texte: String(M.texte || "").trim(), date: M.date || "",
+  bloc: M.bCot ? { cot: String(M.bCot), nb: +M.bNb || 0, taux: +M.bTaux || 0, devers: +M.bDevers || 0 } : null,
+  voie: M.vCot ? { cot: String(M.vCot), mode: M.vMode || "moulinette", consolider: M.vConsolider || "" } : null, jalons: M.jalons || {} });
+function fenetreGrand(ctx, M) {
+  const { data, doc } = ctx, ech = d => (data.echelles || {})[d] || [], debut = doc.reglages.dateDebut || data.dateDebut, auj = ctx.aujourdhui();
+  const niv = d => { const c = Object.values(ctx.bilan.consolides || {}).find(x => x.disc === d && x.groupe === "Vertical"); return c && c.niveau; };
+  const PB = O.cotesProposees(doc, "Bloc", ech("Bloc"), niv("Bloc"), M.bCot), PV = O.cotesProposees(doc, "Voie", ech("Voie"), niv("Voie"), M.vCot);
+  const puces = (champ, P, val) => h`<div class="choix go-puces">${P.cotes.map(([v, l]) => h`<button data-act="mBascVal" data-champ="${champ}" data-valeur="${v}" class="${String(val) === v ? "choisi" : ""}">${l}</button>`)}</div>
+    ${si(val && !P.cotes.some(([v]) => v === String(val)), () => liste(champ, P.toutes, val, { vide: "Autre cotation…" }))}`;
+  const carteBloc = h`<div class="carte go-carte"><p class="go-c-titre"><b>Bloc${PB.salle ? ` · ${PB.salle}` : ""}</b></p>${puces("bCot", PB, M.bCot)}
+    ${si(M.bCot, () => h`${ligneGo("Blocs différents", pas("bNb", M.bNb, { min: 0, max: 30 }))}${ligneGo("Réussite visée", pas("bTaux", M.bTaux, { min: 0, max: 100, step: 10, suffixe: " %" }))}${ligneGo("Dont en dévers", pas("bDevers", M.bDevers, { min: 0, max: 30 }))}`)}</div>`;
+  const carteVoie = h`<div class="carte go-carte"><p class="go-c-titre"><b>Voie${PV.salle ? ` · ${PV.salle}` : ""}</b></p>${puces("vCot", PV, M.vCot)}
+    ${si(M.vCot, () => h`${ligneGo("Réussir", liste("vMode", O.MODES_VOIE, M.vMode, { vide: null }))}${ligneGo("Et consolider", liste("vConsolider", PV.toutes, M.vConsolider, { vide: "—" }))}`)}</div>`;
+  const tmp = { ...doc, grandObjectif: grandDeFenetre(M) }, L = O.jalonsGrand(tmp, debut, auj), cour = O.jalonEnCours(L, auj);
+  const editeurJalon = j => { const J = (M.jalons || {})[j.n] || JSON.parse(JSON.stringify(j.jalon)), b = J.bloc || {}, v = J.voie || {}, k = `jalons.${j.n}`;
+    return h`<div class="fiche-contenu go-j-edit">
+      <p class="go-c-titre"><b>Bloc</b></p>${liste(`${k}.bloc.cot`, PB.toutes, b.cot, { act: "mChemin", vide: "pas de bloc" })}
+      ${si(b.cot, () => h`<div class="choix compact">${[["vertical", "Vertical"], ["devers", "Dévers"]].map(([p, l]) => h`<button data-act="mChemin" data-chemin="${k}.bloc.profil" data-valeur="${b.profil === p ? "" : p}" class="${b.profil === p ? "choisi" : ""}">${l}</button>`)}</div>
+        ${ligneGo("Blocs différents", pas(`${k}.bloc.nb`, b.nb || 0, { max: 30 }))}${ligneGo("Réussite visée", pas(`${k}.bloc.taux`, b.taux || 0, { max: 100, step: 10, suffixe: " %" }))}`)}
+      <p class="go-c-titre"><b>Voie</b></p>${liste(`${k}.voie.cot`, PV.toutes, v.cot, { act: "mChemin", vide: "pas de voie" })}
+      ${si(v.cot, () => ligneGo("Réussir", liste(`${k}.voie.mode`, O.MODES_VOIE, v.mode || "moulinette", { act: "mChemin", vide: null })))}
+      ${si((M.jalons || {})[j.n], () => h`<button class="lien" data-act="goJalonAuto" data-n="${j.n}">Reprendre ${j.construit ? "les feux verts du bloc" : "la proposition"}</button>`)}</div>`; };
+  const ligneJalon = j => { const J = (M.jalons || {})[j.n] || j.jalon, ouvert = M.section === `j${j.n}`;
+    return h`<button class="go-j-ligne-f ${ouvert ? "ouvert" : ""}" data-act="goJalonOuvrir" data-n="${j.n}"><span class="go-num go-${j === cour ? "encours" : j.fin < auj ? "passe" : "avenir"}">${j.n}</span>
+      <span class="go-j-txt-f"><b>${j.nom} · ${j.construit ? j.titre || "bloc construit" : "à construire"}</b> <span class="petit">· → ${jourMois(j.fin)}</span><br>${O.texteJalon(doc, data, { jalon: J })}</span><span class="val">${ouvert ? "▾" : "›"}</span></button>
+      ${si(ouvert, () => editeurJalon(j))}`; };
+  return h`<h2>Grand objectif</h2>
+    <label class="champ">En quelques mots <span class="petit">(facultatif)</span></label><input type="text" data-champ="texte" value="${M.texte}" placeholder="Ma première année : bloc 7, voie 6b">
+    <label class="champ">D'ici le</label><input type="date" data-champ="date" value="${M.date}">
+    ${carteBloc}${carteVoie}
+    <p class="go-titre-jalons"><b>Jalons</b> <span class="petit">· un par bloc d'entraînement</span></p>
+    ${L.length ? h`<div class="go-liste">${L.map(ligneJalon)}</div><p class="petit aide-1">Rempli à la création d'un bloc (son feu vert principal) ; modifiable ici.</p>` : h`<p class="petit aide-1">Choisis une date : un jalon par bloc de 8 semaines jusque-là.</p>`}
+    ${si(M.existe, h`<button class="lien rouge-txt" data-act="objectifEffacer">Retirer l'objectif</button>`)}
+    ${actionsBas("Enregistrer", "objectifOk")}`;
+}
+const fixerChemin = (o, chemin, v) => { const k = chemin.split("."), der = k.pop(); let x = o; for (const c of k) x = x[c] = x[c] && typeof x[c] === "object" ? x[c] : {}; x[der] = v; };
+const lireChemin = (o, chemin) => chemin.split(".").reduce((x, c) => x == null ? x : x[c], o);
+// Un jalon modifié à la main part du jalon calculé (feux verts, proposition)
+function jalonModifiable(ctx, m, n) {
+  m.jalons = m.jalons || {}; if (m.jalons[n]) return;
+  const L = O.jalonsGrand({ ...ctx.doc, grandObjectif: grandDeFenetre(m) }, ctx.doc.reglages.dateDebut || ctx.data.dateDebut, ctx.aujourdhui()), j = L.find(x => x.n === +n);
+  m.jalons[n] = JSON.parse(JSON.stringify(j ? j.jalon : { bloc: null, voie: null }));
 }

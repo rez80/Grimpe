@@ -14,6 +14,8 @@ import { dateSeance, ajouterJours, semaineDe } from "./dates.js";
 
 export const blocsDe = doc => doc.blocs || [];
 export const finBloc = b => b.debut + b.nb - 1;
+// A28 (8.58) : la réussite d'un feu vert se mesure sur les dernières semaines, pour que les premiers échecs du bloc ne pèsent pas jusqu'au bout
+export const TAUX_SEMAINES = 4;
 
 // Programme effectif : on retire les séances de base que le bloc remplace (pas celles déjà faites), puis on ajoute les siennes
 export function appliquerBlocs(P, doc) {
@@ -63,13 +65,15 @@ export function feuxBloc(b, { programme, doc, aujourdhui, dateDebut }) {
     for (const s of programme) { const ds = dateDe(s, doc); if (ds < limite || ds > aujourdhui) continue; const d = (doc.seances[s.id] || {}).douleur || {};
       m = Math.max(m, +d.avant || 0, +d.apres || 0, ...(d.pendant || []).map(x => +x.niveau || 0)); }
     return m; };
+  const recent = ajouterJours(aujourdhui, -7 * TAUX_SEMAINES + 1);
   const crit = (c, val, cible, pct = false) => ({ t: c.label || libelleCritere(c), val, cible, pct, ok: val >= cible });
   return (b.feux || []).map(f => {
     const criteres = f.criteres.map((c, n) => {
       const l = ["essais", "taux", "differents", "memeJour", "avue"].includes(c.type) ? filtre(c) : [];
       switch (c.type) {
         case "essais": return crit(c, l.length, c.min ?? 10);
-        case "taux": return crit(c, l.length ? Math.round(100 * l.filter(reussi).length / l.length) : 0, c.min ?? 70, true);
+        case "taux": { const r = l.filter(t => t.date >= recent);      // A28 (8.58) : la réussite sur les 4 dernières semaines (les essais et les blocs différents comptent depuis le début du bloc)
+          return { ...crit(c, r.length ? Math.round(100 * r.filter(reussi).length / r.length) : 0, c.min ?? 70, true), t: `${c.label || libelleCritere(c)} · ${TAUX_SEMAINES} dern. sem.` }; }
         case "differents": return crit(c, differentes(l.filter(reussi)), c.min ?? 5);
         case "memeJour": { const j = {}; for (const t of l.filter(reussi)) j[t.date] = (j[t.date] || 0) + 1; return crit(c, Math.max(0, ...Object.values(j)), c.min ?? 4); }
         case "avue": return crit(c, differentes(l.filter(t => reussi(t) && (t.style === "À vue" || t.style === "Flash"))), c.min ?? 3);
